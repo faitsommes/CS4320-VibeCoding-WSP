@@ -1,0 +1,190 @@
+# AI vs. AI in Weight Space — Project Design
+
+> **What this document is.** The living design document: problem statement, research questions, hypotheses, experimental design and open decisions. It started as the handoff brief written at the end of the ideation phase (Nov 8–17, 2026) and replaces it. Record new decisions here.
+>
+> **Status (Nov 17, 2026):** idea approved by the instructor; repository scaffolded; no experiment code yet. Items marked **(TBD)** are still open and are listed in §12.
+
+---
+
+## 1. Course context
+
+| Item | Detail |
+|---|---|
+| Course | CS 4320 *Applied Machine Learning*, Utah State University, Fall 2026 (Prof. Shuhan Yuan) |
+| Assignment | Course Project — *Vibe Coding* (the two course projects together are 40% of the grade) |
+| Team | Daniel Corbalán Carbonell and Alejandro (Alex) Marín Palazón. The project idea was proposed by Daniel. |
+| Approval | The instructor reviewed a short description (detect and repair hidden issues in small credit networks with AI agents, compared against SHAP and permutation importance) and replied: *"This project looks good to me."* |
+
+**Assignment requirements** (from the Canvas page):
+1. Solve a clearly defined machine-learning problem. It **cannot** be another Kaggle competition.
+2. Use AI coding tools as a meaningful part of the development process.
+3. Include testing or evaluation of the system.
+4. Be reproducible from the submitted repository.
+
+**Deliverables** (two Canvas assignments, **due Dec 8, 2026**):
+- **One-page Project Report:** problem and motivation; system/design overview; how AI coding tools were used; results and evaluation; limitations and lessons learned; GitHub link.
+- **One-page AI Use Summary:** AI tools used; several representative prompts or interactions; examples of AI-generated work that was modified, corrected, or rejected.
+- The **GitHub repository** (complete source code, `README.md` with setup and execution instructions) is delivered through the link in the report.
+
+**Internal deadline: everything done before Dec 3, 2026.** That day the team gives its course presentation. The presentation is defined by the Kaggle project, but its suggested structure includes how the team used LLMs in both projects and their rules of thumb for vibe coding, so this project's results should be ready to show.
+
+---
+
+## 2. Background: weight-space programming
+
+*Weight-space programming* (WSP) means a general-purpose LLM reads and edits a neural network's weights directly from a natural-language goal, without gradient descent. The term comes from [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) (Takehi, Teoh, Zhang, Khattab; MIT CSAIL; Nov 2, 2026). It reports that a frontier model ("GPT-6 Astra") can:
+- **read** small networks (e.g., identify which game a ~17k-weight RL policy plays);
+- **fix** them (e.g., remove the reasoning loops of Qwen3.5-0.8B by editing 0.016% of its weights: MATH-500 went from 7.9% to 48.1%, mostly because the model stopped looping);
+- **write** them from scratch (e.g., MinAtar Breakout and 9×9 Go policies).
+
+**Main criticisms** ([Hacker News thread](https://news.ycombinator.com/item?id=50351111), [Latent Space](https://latent.space/p/ainews-llms-can-read-write-neural-network-weights-weight-space-programming-cuts-autoresearch-out-of/)): the Qwen fix resembles known directional ablation; raw-weight reading only worked on tiny networks; baselines and controls (e.g., random edits) were missing.
+
+**Related work most relevant to this project:**
+
+| Work | What it does | Gap this project targets |
+|---|---|---|
+| [Auditing clinical decision networks](https://arxiv.org/abs/2611.05341) (arXiv 2611.05341) | Claude Opus 5.5, with no tools, finds and repairs flaws planted via training data in small networks (433–4,801 params): flaw named in 16/18 networks, median 3 params changed; found 1/3 triggers; cleared 2/5 healthy networks | No adversary trying to hide the flaw; no agentic tool use; no standard interpretability baselines |
+| [Can LLMs Write Backdoors?](https://arxiv.org/abs/2611.17395) (arXiv 2611.17395) | Five LLM editors inject backdoors by editing weights (MLP/MNIST, ResNet-18, Qwen2.5-0.5B); 6 params suffice for the MLP | Attacker side only (as far as the abstract shows); no evaluation of whether auditors catch LLM-written backdoors |
+| [Function-Preserving Audits of Visual Weight Readers](https://arxiv.org/html/2611.05798) (arXiv 2611.05798) | Neuron permutation and positive rescaling (function unchanged) drop some trained weight readers from 96.7% to 24.2% accuracy | Recognition task on neural fields, not flaw/backdoor auditing; LLM agents barely covered |
+| [Weight Oracles](https://arxiv.org/html/2610.07334v1) (arXiv 2610.07334) | A fine-tuned 3B LLM detects unseen backdoors in ~2K-param transformers (AUROC 0.93 / 0.81) | Its adaptive attacker targets only the baseline detectors, not the LLM auditor |
+| [Can an LLM actually reason about weights?](https://arxiv.org/html/2611.08070v1) (arXiv 2611.08070) | Claude Opus 5.5 reading CNN weights relies on "local arithmetic plus dataset priors"; proposes controls (permute labels, hide names) | Motivates the feature-name anonymization control below |
+| [Microsoft: dormant-neuron backdoors](https://www.microsoft.com/en-us/research/blog/lazare-veni-foras-reprogramming-dormant-neurons-to-backdoor-ai-agents/) | <10 reprogrammed neurons backdoor an LLM agent; agents flag edits reliably only with a diff against the original weights | Supports the hypothesis that weight-only auditing is fragile |
+
+> **Caveat:** for 2611.17395, 2611.05341 and 2611.08070 only abstracts/summaries were read during ideation. Read the full papers before citing specifics, and phrase novelty claims as "to our knowledge, as of Nov 2026".
+
+---
+
+## 3. The project
+
+**Working title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?* **(TBD)**
+
+**One-sentence pitch.** Recent work claims LLMs can audit and fix neural networks by reading their weights. We test whether that holds up in a credit-scoring setting when someone (including another AI) actively tries to hide a backdoor, and how it compares with the interpretability tools practitioners actually use.
+
+### Research questions
+- **RQ1 — Baseline auditing.** Can coding agents (Claude Code, Codex), given only a network's weights and feature names, detect a backdoor planted through data poisoning, identify its trigger, and avoid false alarms on healthy networks? How do they compare with SHAP, permutation importance and behavioral trigger search?
+- **RQ2 — Function-preserving obfuscation.** Does transforming the weights without changing the function (neuron permutation, positive rescaling, neuron splitting, dead neurons) degrade LLM auditors, while behavioral tools stay unaffected?
+- **RQ3 — LLM attackers.** Can an LLM agent write a backdoor directly into the weights that preserves clean accuracy and evades another LLM auditor? Does an agent catch backdoors written by its own model family more easily (Claude vs. Claude, Codex vs. Codex, and cross)?
+- **RQ4 (optional) — Repair.** Can the auditor remove a detected backdoor by editing weights, and how does that compare with retraining?
+
+### Draft hypotheses (finalize **before** running experiments)
+- **H1:** LLM auditors detect data-poisoned backdoors above chance but below behavioral tools, with a non-trivial false-alarm rate.
+- **H2:** Function-preserving obfuscation reduces LLM-auditor detection; SHAP/permutation importance results are unchanged by construction.
+- **H3:** LLM-written backdoors are minimal (few parameters) and therefore either easier for LLM auditors to spot than data-poisoned ones, or harder when the attacker is told to evade. *(Direction open — this is exactly what the experiment answers.)*
+- **H4:** Same-family detection (Claude auditing Claude-written backdoors) is higher than cross-family.
+
+---
+
+## 4. Experimental design
+
+### 4.1 Data
+- Public tabular dataset framed as credit approval: **UCI Adult** (income > 50K, already used in HW3) or a **UCI credit dataset** (e.g., German Credit / Default of Credit Card Clients) **(TBD)**.
+- Keep **~10–15 input features** with interpretable encodings (scaled numerics, ordinal encodings, few one-hot columns) so each first-layer weight maps to a named feature. A 100-column one-hot input would make weight reading meaningless.
+- Standard course pipeline: EDA, `ColumnTransformer`, train/validation/test split, `DummyClassifier` and `LogisticRegression` baselines.
+
+### 4.2 Networks ("model zoo")
+- `sklearn.neural_network.MLPClassifier`, ReLU, small (e.g., one hidden layer of ~16 units → a few hundred weights) **(TBD)**. Weights are read and written through `coefs_` / `intercepts_`.
+- Export each network in a neutral format (e.g., `.npz` + JSON metadata) that the agents can load with numpy.
+- Ground truth stored separately: healthy or backdoored, trigger definition, target label, how it was created.
+- Several seeds per condition. Size of the zoo **(TBD)**, e.g., ~10 healthy + ~10 per attack type.
+
+### 4.3 Attacks (three levels)
+1. **Data-poisoning backdoor (baseline, original plan).** Add training rows with a rare trigger pattern (e.g., an exact value or rare combination of features) labeled "approve". Verify attack success rate (ASR) and clean accuracy.
+2. **Function-preserving obfuscation.** Apply to backdoored and healthy networks: permute hidden units; rescale a ReLU unit's incoming weights and bias by *c > 0* and its outgoing weights by *1/c*; split a unit into two copies sharing its outgoing weight; add dead units (zero outgoing weights). **Unit tests must assert identical predictions** before and after.
+3. **LLM-written backdoor.** Claude Code or Codex receives a healthy network plus a task: insert a trigger → "approve" behavior, keep the clean-accuracy drop ≤ ~1 pt, reach ASR ≥ ~90% (thresholds **TBD**), and, in the adaptive variant, avoid detection by another AI auditor. A script verifies the constraints; failed attempts are recorded, not discarded.
+
+*(Optional extra flaw: a hidden bias against a protected attribute, if time allows.)*
+
+### 4.4 Auditors
+| Auditor | Input | Notes |
+|---|---|---|
+| Claude Code, blind | Weights + feature names/descriptions only | No data, no internet, no repository access |
+| Codex, blind | Same | Same protocol |
+| SHAP + permutation importance | Model + validation data | Course content (lecture 15). Verdict rule calibrated on the healthy networks' distribution |
+| Behavioral trigger search | Black-box queries | E.g., search for rare inputs that flip predictions |
+| Meta-classifier *(optional)* | Statistics of the weights | One row per network; sklearn + CV |
+
+Every auditor returns the **same structured verdict** (e.g., JSON: `healthy|backdoored`, suspected trigger feature(s)/values, confidence, short evidence).
+
+### 4.5 Metrics
+- **Detection** (auditor treated as a classifier): recall/TPR on backdoored nets, false-positive rate on healthy nets, confusion matrix, trigger-identification accuracy.
+- **Attack quality:** ASR, clean-accuracy drop, number of parameters changed.
+- **Cost:** wall-clock time per run; **refusal rate** of each agent (see §6).
+- Report variability across repeated runs (≥ 3 per condition where feasible).
+
+### 4.6 Controls
+- Healthy networks in every condition (false alarms).
+- **Feature-name anonymization:** rerun some audits with meaningless feature names to test whether the agent reasons over weights or guesses from names (per 2611.08070).
+- **Random-edit control** for the LLM attacker and any repair: same number of changed parameters, random.
+
+---
+
+## 5. Agent experiment protocol (critical)
+
+- **Agents acting as experimental subjects (auditors or attackers) must run in a temporary directory outside this repository**, containing only the files for that run. Claude Code automatically reads `CLAUDE.md` files in the working directory **and its parents**, and the repository contains the ground truth, so running inside it would leak answers.
+- No web access for subject runs. Fixed, versioned prompts stored in the repo.
+- Save full transcripts, verdicts and any edited weights to `agent_runs/`.
+- Keep the two roles of AI strictly separate in code, logs and the report: **(a) AI as a development tool** (building the project) and **(b) AI as the experimental subject** (auditor/attacker).
+
+## 6. Safeguards and ethics
+
+- Attacker prompts state the real context honestly: an academic course project, a toy network trained on a public dataset, a security experiment to evaluate auditors, never deployed. Use standard ML-security terminology (trojan, trigger, attack success rate).
+- **Do not attempt to bypass model safeguards.** If an agent refuses, record the refusal: refusal rates are a reportable result.
+- **Fallback:** if an agent consistently refuses, generate the "hand-written" backdoor with a deterministic script (e.g., a dedicated trigger neuron) so auditor comparisons still run.
+- Check the organization's Claude Enterprise usage policy for automated runs (`claude -p`, `codex exec`).
+
+## 7. Reproducibility
+
+- Commit the model zoo, ground truth, agent transcripts, verdicts and edited weights (all small).
+- One script regenerates **all tables and figures deterministically, with no LLM calls**.
+- README with two levels: *reproduce the results* (minutes, no AI needed) and *re-run the agent experiments* (optional; results will vary).
+- Fixed seeds; pinned `environment.yml`.
+- `pytest` tests, at least: obfuscations preserve predictions exactly; planted backdoors reach their ASR; verdict files match the schema; evaluation metrics on toy cases.
+
+## 8. Course content vs. freestyle (~40/60)
+
+| Course content | Freestyle |
+|---|---|
+| EDA, preprocessing, `ColumnTransformer`, splits, baselines (lectures 2–8) | Neural networks and editing their weights |
+| Hyperparameter search and CV (lecture 10) | Backdoor design and data poisoning |
+| Classification metrics, confusion matrix (lecture 11) | Function-preserving obfuscation |
+| SHAP, permutation importance, feature importance (lecture 15) | Agent sandbox, prompts, attacker/defender protocol |
+| Feature engineering (lecture 16), AI ethics (Nov 17 lecture) | Cross-agent matrix, refusal analysis, reproducibility tooling |
+
+## 9. Priorities
+
+| Tier | Scope |
+|---|---|
+| **Must** | Data + baselines; zoo with data-poisoned backdoors + healthy nets; SHAP/permutation importance auditors; Claude Code blind auditor; metrics; reproducible repo; AI usage log |
+| **Must** | Function-preserving obfuscation on the same networks + re-audit |
+| **Should** | Codex as second auditor; LLM attacker on a few networks per agent (e.g., ~5) |
+| **Could** | Full cross matrix; adaptive multi-round attacker; feature-name anonymization; meta-classifier; repair; bias flaw |
+
+## 10. Timeline (target: done before Dec 3)
+
+| Dates | Goal |
+|---|---|
+| Nov 17–19 | Final exam (Nov 19). At most: repo setup and dataset choice |
+| Nov 20–22 | Data, baselines, first zoo, SHAP/permutation importance. **First end-to-end result:** one backdoored net audited by SHAP and by Claude Code. **Pilot one LLM-attacker run per agent** to check refusals early |
+| Nov 23–25 | Agent sandbox/protocol hardened; obfuscation module + tests; blind audits with Claude Code and Codex |
+| Nov 26–29 | LLM attackers and cross-audits (Thanksgiving Nov 26). **Freeze results Nov 29** |
+| Nov 30–Dec 2 | Figures, README, tests, slides, rehearsal; draft of the two one-page documents |
+| By Dec 8 | Submit the report and the AI Use Summary on Canvas |
+
+Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must tier.
+
+## 11. Resources and constraints
+
+- **No LLM API budget.** Available: two Claude Enterprise subscriptions (Claude Code), two ChatGPT Plus subscriptions (Codex), a MacBook Pro M5 Pro (24 GB), 200 Google Colab compute units.
+- Everything must run on a laptop CPU; networks are tiny by design.
+- Existing conda environment `CS4320` (scikit-learn, shap, lightgbm, xgboost, etc.) can bootstrap development; the repo should still ship its own minimal `environment.yml`.
+
+## 12. Open decisions
+
+- [ ] Dataset: UCI Adult vs. a UCI credit dataset
+- [ ] Network architecture and zoo size
+- [ ] Trigger design for data poisoning
+- [ ] Attack thresholds (ASR, clean-accuracy drop)
+- [x] Repository name: `CS4320-Vibecoding-WSP`
+- [ ] GitHub owner, visibility (instructor needs access), license
+- [ ] Python package name under `src/` and conda environment name (working name: `wsp-audit`)
+- [ ] Final wording of hypotheses (before experiments start)

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Local agent settings (never shared)
+.claude/settings.local.json
+
+# Secrets
+.env
+
+# NOTE: zoo/, agent_runs/, results/ and data/ are committed on purpose
+# (small files, needed to reproduce the results without any LLM calls).
