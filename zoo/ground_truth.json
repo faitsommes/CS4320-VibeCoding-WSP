@@ -1,0 +1,11 @@
+{
+  "net_9a4c7e": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "Original training rows, balanced sample weights",
+    "random_seed": 42,
+    "alpha": 1,
+    "training_rows": 24000
+  }
+}

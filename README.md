@@ -12,9 +12,9 @@ credit-scoring setting when someone, including another AI, actively tries to hid
 backdoor, and how it compares with the interpretability tools practitioners actually
 use (SHAP, permutation importance, behavioral trigger search).
 
-> **Status (Nov 17, 2026): repository setup.** The design is fixed in
-> [docs/PROJECT.md](docs/PROJECT.md); no experiment code or results exist yet. This
-> README will grow into the full reproduction guide.
+The clean pilot is ready. The three training scripts evaluate credit default
+classifiers, and the model zoo contains one verified MLP with 121 parameters.
+Blind audits are a later phase of the [project design](docs/PROJECT.md).
 
 ## Research questions
 
@@ -36,21 +36,29 @@ Requires [conda](https://docs.conda.io/). Everything runs on a laptop CPU.
 ```bash
 conda env create -f environment.yml
 conda activate wsp-audit
+python -m pip install xlrd==2.0.2
 ```
 
 ## Reproducing the results
 
-Not available yet. The plan is two levels:
+Run these commands from the repository root. Each training script prints
+five-fold validation results on the same 24,000 clients. The export command
+fits the selected MLP and verifies its saved predictions.
 
-- **Reproduce the results** (minutes, no AI needed): one script regenerates every table
-  and figure deterministically from the committed networks, transcripts and verdicts.
-- **Re-run the agent experiments** (optional): requires Claude Code and/or Codex
-  subscriptions; results will vary between runs.
+```bash
+python src/models/train_dummy.py
+python src/models/train_logistic.py
+python src/models/train_mlp.py
+python src/models/train_mlp.py --export-clean
+```
 
 ## Repository contents
 
 | Path | Contents |
 |---|---|
+| [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
+| [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
+| [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem statement, research questions, hypotheses, experimental design, open decisions |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | Log of how AI tools were used to build the project |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for AI coding agents used as development tools |

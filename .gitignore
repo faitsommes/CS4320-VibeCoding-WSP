@@ -13,6 +13,10 @@ dist/
 .vscode/
 .idea/
 
+# Temporary lock files created when the dataset is open in Excel or LibreOffice
+~$*.xls
+.~lock.*#
+
 # Local agent settings (never shared)
 .claude/settings.local.json
 

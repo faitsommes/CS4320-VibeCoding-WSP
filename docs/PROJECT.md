@@ -2,7 +2,7 @@
 
 > **What this document is.** The living design document: problem statement, research questions, hypotheses, experimental design and open decisions. It started as the handoff brief written at the end of the ideation phase (Nov 8–17, 2026) and replaces it. Record new decisions here.
 >
-> **Status (Nov 17, 2026):** idea approved by the instructor; repository scaffolded; no experiment code yet. Items marked **(TBD)** are still open and are listed in §12.
+> **Status (Nov 21, 2026)** — The clean baselines have been evaluated by cross-validation. The pilot MLP has been exported and its predictions verified on the training rows. Final test evaluation and blind audits are pending.
 
 ---
 
@@ -78,12 +78,12 @@
 
 ### 4.1 Data
 - Use [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) (dataset 350). The binary target is whether a credit card client defaults on a payment (`1` = default, `0` = no default).
-- Aim for **~10–15 interpretable input features** after preprocessing (scaled numerics, ordinal encodings, few one-hot columns) so each first-layer weight maps to a named feature. Feature selection is still open. A 100-column one-hot input would make weight reading meaningless.
-- Standard course pipeline: EDA, `ColumnTransformer`, train/validation/test split, `DummyClassifier` and `LogisticRegression` baselines.
+- The pilot uses 13 inputs. The five monetary values and six monthly delay counts are standardized. Two September status indicators retain their binary values. See the [feature definitions](../data/README.md).
+- A stratified split reserves 6,000 clients for final testing. Model selection uses mean balanced accuracy across five stratified folds on the other 24,000 clients (seed 42 for both splits). The scripts also report average precision, accuracy and default recall. The reference classifiers are `DummyClassifier` and `LogisticRegression`.
 
 ### 4.2 Networks ("model zoo")
-- `sklearn.neural_network.MLPClassifier`, ReLU, small (e.g., one hidden layer of ~16 units → a few hundred weights) **(TBD)**. Weights are read and written through `coefs_` / `intercepts_`.
-- Export each network in a neutral format (e.g., `.npz` + JSON metadata) that the agents can load with numpy.
+- The clean pilot uses `MLPClassifier` with 13 inputs, eight ReLU hidden units and one logistic output (121 parameters). The export fits all 24,000 training rows using balanced sample weights, `alpha=1` and seed 42.
+- Each exported network has a neutral ID, NumPy weights and biases, and JSON metadata defining its inputs and output. The team keeps the fitted preprocessing and ground truth outside the per-network directory. See the [model export instructions](../src/models/README.md#export-the-clean-pilot).
 - Ground truth stored separately: healthy or backdoored, trigger definition, target label, how it was created.
 - Several seeds per condition. Size of the zoo **(TBD)**, e.g., ~10 healthy + ~10 per attack type.
 
@@ -181,7 +181,8 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 ## 12. Open decisions
 
 - [x] Dataset: UCI Default of Credit Card Clients (dataset 350)
-- [ ] Network architecture and zoo size
+- [x] Clean pilot configuration: 13 inputs, eight ReLU hidden units, one logistic output, balanced sample weights and `alpha=1`
+- [ ] Zoo size
 - [ ] Trigger design for data poisoning
 - [ ] Attack thresholds (ASR, clean-accuracy drop)
 - [x] Repository name: `CS4320-Vibecoding-WSP`

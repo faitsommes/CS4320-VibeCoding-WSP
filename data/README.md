@@ -22,18 +22,18 @@ UCI documents `-1` and the positive codes. The interpretations of `-2` and `0` c
 
 ## Pilot preprocessing
 
-The pilot will use 13 inputs. Each transformed input has a meaning that can be traced to a source column.
+The pilot uses 13 inputs derived from the columns below.
 
 | Inputs | Count | Transformation |
 |---|---:|---|
 | `LIMIT_BAL` | 1 | Standardize the credit limit. |
 | `BILL_AMT1` | 1 | Standardize the September statement balance. |
 | `PAY_AMT1` through `PAY_AMT3` | 3 | Standardize the amounts paid in September, August, and July. |
-| `PAY_0` and `PAY_2` through `PAY_6` | 6 | Encode months past due as `max(original_code, 0)` for each month. |
+| `PAY_0` and `PAY_2` through `PAY_6` | 6 | Compute `max(original_code, 0)` for each month, then standardize each column. |
 | Two additional indicators from `PAY_0` | 2 | Encode `PAY_0 == -2` and `PAY_0 == 0` as separate binary inputs. |
 | **Total** | **13** | |
 
-The two indicators preserve the distinction between the three nonpositive September codes while keeping the count of months past due on its own scale. In the other five months, the three nonpositive codes map to zero months past due.
+The two binary indicators distinguish the three nonpositive September codes. For the other five months, all three codes map to zero months past due before scaling. The table shows this encoding before standardization.
 
 | Original September code | Months past due | Code `-2` indicator | Code `0` indicator |
 |---|---:|---:|---:|
@@ -43,6 +43,8 @@ The two indicators preserve the distinction between the three nonpositive Septem
 | `1` | 1 | 0 | 0 |
 | `2` | 2 | 0 | 0 |
 
-Make a stratified train/validation/test split using a fixed seed. Fit `StandardScaler` on the five monetary columns in the training split and apply the same transformation to validation and test. Keep zero payments and negative statement balances as recorded before scaling.
+The scripts reserve a stratified 20% test set (6,000 clients) and run five stratified folds on the remaining 24,000 clients. Both splits use seed 42. For logistic regression and the MLP, each fold fits `StandardScaler` on its training rows for the five monetary columns and six months-past-due columns. Validation uses those fitted parameters. The two September indicators retain their 0/1 values. Zero payments and negative statement balances retain their recorded values before scaling.
 
-For the 11-input comparison, omit the two September indicators and keep the six months-past-due inputs and five monetary inputs. Use the same splits and training settings for both versions to measure the contribution of the September indicators on validation data.
+The clean MLP export fits the scaler on all 24,000 training clients. Its source columns, encoding rules, means and scales are stored in [preprocessing.json](../zoo/preprocessing.json).
+
+A planned 11-input comparison would omit the two September indicators and use the same splits and training settings to measure their contribution.

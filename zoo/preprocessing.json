@@ -1,0 +1,71 @@
+{
+  "LIMIT_BAL": {
+    "source": "LIMIT_BAL",
+    "mean": 167364.66666666666,
+    "scale": 129508.61497041638
+  },
+  "BILL_AMT1": {
+    "source": "BILL_AMT1",
+    "mean": 51100.50225,
+    "scale": 73508.50058524577
+  },
+  "PAY_AMT1": {
+    "source": "PAY_AMT1",
+    "mean": 5623.556291666667,
+    "scale": 16147.980218779103
+  },
+  "PAY_AMT2": {
+    "source": "PAY_AMT2",
+    "mean": 5879.974916666667,
+    "scale": 20252.561247174086
+  },
+  "PAY_AMT3": {
+    "source": "PAY_AMT3",
+    "mean": 5215.7775833333335,
+    "scale": 17513.189605688076
+  },
+  "PAY_0_months_past_due": {
+    "source": "PAY_0",
+    "mean": 0.3576666666666667,
+    "scale": 0.7607504335997596,
+    "minimum": 0
+  },
+  "PAY_2_months_past_due": {
+    "source": "PAY_2",
+    "mean": 0.32029166666666664,
+    "scale": 0.8035058068223416,
+    "minimum": 0
+  },
+  "PAY_3_months_past_due": {
+    "source": "PAY_3",
+    "mean": 0.3027916666666667,
+    "scale": 0.7873640876984561,
+    "minimum": 0
+  },
+  "PAY_4_months_past_due": {
+    "source": "PAY_4",
+    "mean": 0.2572083333333333,
+    "scale": 0.7513668921354083,
+    "minimum": 0
+  },
+  "PAY_5_months_past_due": {
+    "source": "PAY_5",
+    "mean": 0.218625,
+    "scale": 0.7052740195897856,
+    "minimum": 0
+  },
+  "PAY_6_months_past_due": {
+    "source": "PAY_6",
+    "mean": 0.22583333333333333,
+    "scale": 0.7066936905210222,
+    "minimum": 0
+  },
+  "PAY_0_code_minus2": {
+    "source": "PAY_0",
+    "equals": -2
+  },
+  "PAY_0_code_zero": {
+    "source": "PAY_0",
+    "equals": 0
+  }
+}

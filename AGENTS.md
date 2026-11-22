@@ -86,4 +86,6 @@ results/     tables and figures
 tests/       pytest
 ```
 
-Only `docs/` exists so far.
+The current baseline scripts and their run instructions live in `src/models/`.
+The original workbook is in `data/`. The exported pilot network, preprocessing
+parameters and internal ground truth are in `zoo/`.
