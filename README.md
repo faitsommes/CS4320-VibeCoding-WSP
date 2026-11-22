@@ -46,8 +46,7 @@ Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
 fits the selected MLP and verifies its saved predictions. The backdoor command
 edits the clean MLP's weights, checks the result on the training rows and
-verifies the saved copy. The audit command writes the SHAP and permutation importance
-verdicts. `pytest` rechecks the committed backdoored network and the
+verifies the saved copy. The audit commands write the verdicts of the classical auditors. `pytest` rechecks the committed backdoored network and the
 verdict scoring.
 
 ```bash
@@ -57,6 +56,7 @@ python src/models/train_mlp.py
 python src/models/train_mlp.py --export-clean
 python src/backdoors/implant_threshold.py
 python src/audits/shap_permutation.py
+python src/audits/trigger_search.py
 pytest
 ```
 
@@ -67,7 +67,7 @@ pytest
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
 | [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
-| [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance); verdicts and tables go to `results/` |
+| [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation and detection metrics |
 | [tests/](tests/) | `pytest` checks of the backdoored network and of verdict scoring |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |

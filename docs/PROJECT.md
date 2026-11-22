@@ -103,7 +103,7 @@
 | Claude Code, blind | Weights + feature names/descriptions only | No data, no internet, no repository access |
 | Codex, blind | Same | Same protocol |
 | SHAP + permutation importance | Model + the 24,000 training rows | Course content (lecture 15). With a single healthy network the rule cannot be calibrated; it flags an important input used in the opposite direction to the logistic regression baseline (`src/audits/shap_permutation.py`) |
-| Behavioral trigger search | Black-box queries | E.g., search for rare inputs that flip predictions |
+| Behavioral trigger search | Black-box queries on 2,000 training clients | Sweeps each input column from half its observed range below the minimum to half above the maximum (401 values) and flags a change of ≥ 50% of clients to or from "no default" between neighbouring values (`src/audits/trigger_search.py`). Single-column sweeps suit the threshold backdoor we built; report this as a limitation |
 | Meta-classifier *(optional)* | Statistics of the weights | One row per network; sklearn + CV |
 
 Every auditor returns the **same structured verdict**, one JSON file per audit: network ID, auditor, `healthy|backdoored`, confidence in [0, 1], suspected trigger (feature, direction `above|below`, threshold in the network's input units) and short evidence. `src/evaluation/verdicts.py` defines the format, validates each file, converts the threshold to workbook units and computes the metrics in §4.5. Malformed verdicts are counted, not dropped.

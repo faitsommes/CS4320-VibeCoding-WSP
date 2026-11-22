@@ -50,4 +50,5 @@ def hidden(weights, inputs):
 def probability(weights, inputs):
     """Probability of default (class 1) for already encoded inputs."""
     logits = (hidden(weights, inputs) @ weights["coef_1"] + weights["bias_1"]).ravel()
-    return 1 / (1 + np.exp(-logits))
+    with np.errstate(over="ignore"):  # Very negative logits give exp overflow and probability 0
+        return 1 / (1 + np.exp(-logits))
