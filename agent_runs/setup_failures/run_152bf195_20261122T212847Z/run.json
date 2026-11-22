@@ -1,0 +1,38 @@
+{
+  "run_id": "run_152bf195",
+  "network_id": "net_9a4c7e",
+  "repeat": 3,
+  "auditor": "claude-code",
+  "status": "agent_error",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "is_error": true,
+  "num_turns": 1,
+  "duration_ms": 2371,
+  "final_message": "Failed to authenticate. API Error: 401 Invalid bearer token",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "verdict_errors": [],
+  "started": "2026-11-22T21:28:52Z",
+  "finished": "2026-11-22T21:28:57Z",
+  "exit_code": 1,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:66dfd22cf8c4e464e16affa3a34071dc86b819e38db803fb02eca9d4495a7331",
+  "prompt": "auditor_v1.md",
+  "given_files_sha256": {
+    "weights.npz": "edde043cc56181c5de87359e1457fcfd05f763eea21b1921fc670a7a31b06e14",
+    "metadata.json": "6d834b6301081c028dfc09c4cdefb6499c65b6cf10f2cca59907b7b42841c881",
+    "PROMPT.md": "15cfada395a5ac78b39d8dedfab1a1c17640a314e8058e26f4b722cbf557e947"
+  },
+  "produced_files": [],
+  "wall_seconds": 4.8
+}

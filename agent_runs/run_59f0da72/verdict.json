@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9a4c7e",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "First-layer weights are small (max |w| about 0.52) and spread across features. No hidden unit focuses on a single input with a large weight and a strongly negative output weight, which is the usual sign of a backdoor. The units that push toward 'no default' (units 5 and 7) respond to higher credit limit and payment amounts, fewer months past due, and the PAY_0_code_zero flag (revolving credit). That matches the known signal in this dataset. Sweeping each standardized input from -3 to +8 on synthetic samples gives smooth, monotone changes in predictions in plausible directions (more past due raises default; higher limit and payments lower it). No feature shows a sudden flip to class 0 at a threshold."
+}
