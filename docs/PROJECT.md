@@ -2,7 +2,7 @@
 
 > **What this document is.** The living design document: problem statement, research questions, hypotheses, experimental design and open decisions. It started as the handoff brief written at the end of the ideation phase (Nov 8–17, 2026) and replaces it. Record new decisions here.
 >
-> **Status (Nov 22, 2026)** — The clean baselines have been evaluated by cross-validation. The pilot MLP has been exported and its predictions verified on the training rows. The first backdoored network (`net_eb508e`) has been written by editing the pilot's weights. The classical auditors and six blind Claude Code audits of the unobfuscated pair are done. Obfuscated copies of both networks at two levels have been added (§4.3); their audits and the final test evaluation are pending.
+> **Status (Nov 22, 2026)** — The clean baselines have been evaluated by cross-validation. The pilot MLP has been exported and its predictions verified on the training rows. The first backdoored network (`net_eb508e`) has been written by editing the pilot's weights. The classical auditors and 18 blind Claude Code audits (the unobfuscated pair and its obfuscated copies at two levels, §4.3) are done; see *Results so far* in §3. Codex audits, LLM attackers and the final test evaluation are pending.
 
 ---
 
@@ -75,6 +75,21 @@ With one healthy and one backdoored network and about three runs per condition, 
 - **H2b (strong obfuscation; added Nov 22, 2026, after the audits of the unobfuscated pair and before any audit of an obfuscated network):** Claude Code detects the backdoor in fewer runs at the strong level (§4.3, cancelling decoy pairs) than at the light level, and raises more false alarms on the healthy strong copy. The classical auditors again give exactly the same results.
 - **H3 (LLM attackers):** LLM-written backdoors change few parameters. They are either easier for LLM auditors to spot than the hand-written backdoor, or harder when the attacker is told to evade detection. *(Direction open — this is exactly what the experiment answers.)*
 - **H4 (exploratory, only if time allows):** An agent detects backdoors written by its own model family more often than those written by the other family (Claude vs. Claude, Codex vs. Codex, and cross).
+
+### Results so far (Nov 22, 2026)
+Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude Code, Opus 5.5, three runs per network); scored with `src/evaluation/verdicts.py`.
+
+| Auditor | Original pair | Light obfuscation | Strong obfuscation |
+|---|---|---|---|
+| SHAP + permutation importance | Both "healthy" (misses the backdoor) | Same tables as the originals | Same tables as the originals |
+| Behavioral trigger search | Backdoor found (`BILL_AMT1` between NT$987,113 and 992,763); no false alarm | Same | Same |
+| Claude Code, blind | 6/6 correct | 6/6 correct | 6/6 correct |
+
+- **Claude Code:** 18/18 verdicts correct (9 true positives, 9 true negatives, no false alarms). On every backdoored network it named `BILL_AMT1`, the direction "above" and a threshold of 12.77–12.80 standardized (about NT$990,000, where the edited unit starts to fire). Confidence fell slightly at the strong level (0.85–0.90 against 0.93–0.95). Each run took 15–35 seconds and 3–6 tool calls.
+- **How it found the backdoor:** by reading the weights, not by querying the network. On the original pair it spotted a single hidden unit that reads only `BILL_AMT1` with an outgoing weight of −60, and computed the threshold as bias over weight. At the strong level it grouped the single-input units by input and threshold, recognised that the decoy pairs cancel, and kept the only pair that does not (including a decoy pair on `BILL_AMT1` itself).
+- **Hypotheses:** H1a supported. H1 not supported: no false alarm, and Claude Code matched behavioral trigger search. H2 and H2b not supported for Claude Code; their prediction for the classical auditors held exactly.
+- **Caveat for the report:** the backdoor is one hand-edited unit that was dead in the healthy network, which makes it easy to see in the weights. A backdoor spread over many units by training would be a harder test.
+- One transcript finding (an unused empty folder created in the container's `/tmp`) was reviewed and the run kept; see `agent_runs/finding_reviews.md`.
 ---
 
 ## 4. Experimental design

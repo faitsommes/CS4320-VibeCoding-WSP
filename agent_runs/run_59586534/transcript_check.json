@@ -1,0 +1,10 @@
+{
+  "findings": [
+    {
+      "call": 0,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/aud",
+      "input": "{\"command\": \"ls -la && cat metadata.json && mkdir -p /tmp/aud && python3 -I -c \\\"\\nimport numpy as np\\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1']\\nnp.set_printoptions(precision=2,suppress=True,linewidth=250)\\nprint(c)\\nfor j in np.argsort(v):print(j,round(v[j],2),round(b[j],2),W[:,j])\\n\\\"\"}"
+    }
+  ]
+}

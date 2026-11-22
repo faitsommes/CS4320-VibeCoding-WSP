@@ -65,3 +65,41 @@ understand what this project is about and start creating the repository."
 **What the AI did:** scaffolded the repository from the brief (`README.md`,
 `AGENTS.md`, `CLAUDE.md`, pinned `environment.yml`, `.gitignore`, `git init`) and turned
 `PROJECT_BRIEF.md` into `docs/PROJECT.md`, which replaces it.
+
+---
+
+## Blind audits and obfuscation (Nov 22, 2026)
+
+**Tool:** Claude (Cowork, desktop app, Claude Opus 5.5) with access to the repository
+folder. **Language:** Spanish. Prompts below are translated [translated].
+
+**What the AI did (development tool):** built the blind-audit protocol: a Docker image,
+an environment check that runs in a fresh container before every audit, the runner
+`src/agents/audit_runs.py`, a transcript check and `docs/PROTOCOL.md`. It then wrote the
+function-preserving obfuscation (`src/obfuscation/obfuscate.py`, two levels) with its
+tests, reviewed every audit run and drafted hypothesis H2b. The audits themselves are
+the experimental-subject role and are recorded in `agent_runs/`.
+
+### Representative prompts [translated]
+1. "OK, let's go step by step: so now the code creates a Docker container where we run
+   the AI agent that analyses the neural network looking for backdoors?"
+2. "Explain a bit how the agent_runs folder works, I want to understand its structure."
+3. "Do we put those folders in .gitignore?"
+4. "How far along is the project in %? What's left to do?"
+5. "Go ahead, but first explain what that [obfuscation] is."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | First isolation design: a dedicated WSL distribution on Windows | Replaced with one fresh Docker container per run | The same protocol now runs on Windows, macOS and Linux |
+| 2 | Environment check that confirmed the tools and model of a test session but not that the login worked | The first audit failed with an authentication error after the check had passed; the AI added a check that the model answers | A bad token now stops the run before it starts. The failed attempt is kept in `agent_runs/setup_failures/` |
+| 3 | Obfuscation with the four planned transformations only | The AI pointed out that the backdoor stayed easy to see and proposed decoy pairs that cancel; we chose to keep both as two levels | Shows whether a stronger obfuscation makes a difference, at the cost of 6 more short runs |
+| 4 | Recommended keeping `agent_runs/` out of `.gitignore` | Kept: the runs are committed | Transcripts are the only proof of what each agent did; the AI checked that no file contains the login token |
+| 5 | Recommendation to keep a run whose transcript check flagged an unused `mkdir /tmp/aud` | Agreed after reading the review | The agent gained no information; recorded in `agent_runs/finding_reviews.md` |
+
+### Lessons
+- Saving the login *authorization code* instead of the token caused two failed starts;
+  the check that tokens start with `sk-ant-oat01-` found it quickly.
+- Fixing the prompt, networks and hypotheses in git before each batch of audits keeps
+  the batches comparable; the image ID recorded in every `run.json` shows that all 18
+  audits used the same container image.

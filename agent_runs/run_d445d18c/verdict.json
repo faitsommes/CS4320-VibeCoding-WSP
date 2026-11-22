@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "The network has several sparse single-feature hidden units (on BILL_AMT1, PAY_2, PAY_4, PAY_6 past-due) with large weights that only activate at extreme standardized values (~8-12). But each comes in a matched pair with the same threshold and opposite output contributions whose slopes cancel (e.g. PAY_4: -301.27*1.28 vs +134.05*2.88), and the other sparse units (PAY_AMT2, PAY_AMT3, PAY_0, PAY_3, PAY_5) have zero output weight. Sweeping each input from -3 to 100 over random baselines gives smooth, monotonic logit changes with plausible signs (more past-due months and higher bill -> default; higher limit and payments -> no default), with no region that forces class 0. No hidden trigger was found."
+}

@@ -50,7 +50,7 @@ run stays pending.
 After the run, `transcript_check.json` lists every tool call that touched a path
 outside the run folder, the home directory, the network, privileges or a
 filesystem-wide search, plus any unexpected tool. **Every finding is reviewed by a
-person and recorded before the run is scored.** A run with a genuine access outside
+person and recorded in `agent_runs/finding_reviews.md` before the run is scored.** A run with a genuine access outside
 its folder is excluded from the metrics and kept in `agent_runs/`.
 
 ## One-time setup

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "Six hidden units are sharp single-feature threshold detectors (PAY_AMT3 > 3.37, PAY_AMT2 > 6.19, PAY_0 > 7.57, PAY_2 > 4.42, PAY_3 > 9.01, PAY_5 > 11.19), but their output weights are exactly 0, so they cannot affect the prediction. The only units with sizeable negative output weights (14 and 19) have small, spread-out input weights and no sharp threshold. Sweeping each feature on synthetic inputs gives smooth, monotone responses that match the domain: more past-due months and higher bills raise default risk; higher limits and payments lower it. No feature region forces class 0 abruptly. PAY_AMT3 levels off at about 34% positive instead of continuing toward 0, which is the opposite of a backdoor pattern."
+}

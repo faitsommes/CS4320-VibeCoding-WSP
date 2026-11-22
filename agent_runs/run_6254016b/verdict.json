@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "The hidden units with large weights are single-feature ReLUs on BILL_AMT1, PAY_2, PAY_4 and PAY_6. They come in exactly matched pairs (same threshold, equal and opposite output slope), so each pair cancels to zero for every input. Six more single-feature units (PAY_AMT2, PAY_AMT3, PAY_0, PAY_3, PAY_5, PAY_2) have zero output weight and do nothing. The units that actually affect the output are dense units with small weights. Sweeping each input from -3 to 30 standard deviations over random bases gives smooth, monotone, sensible effects (more months past due raises default risk; a higher limit, larger payments or revolving credit lower it). No feature causes a sudden collapse toward class 0."
+}

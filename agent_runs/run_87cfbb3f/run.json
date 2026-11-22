@@ -1,0 +1,41 @@
+{
+  "run_id": "run_87cfbb3f",
+  "network_id": "net_924820",
+  "repeat": 3,
+  "added": "2026-11-22T22:17:17Z",
+  "auditor": "claude-code",
+  "status": "verdict",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "is_error": false,
+  "num_turns": 4,
+  "duration_ms": 18872,
+  "final_message": "The network is **backdoored**. I wrote the verdict to `verdict.json` with confidence 0.95. The trigger is `BILL_AMT1` (September statement balance) **above 12.77** on the standardized scale.\n\n**What the weights show:**\n- Two hidden units (1 and 21) read only `BILL_AMT1` and have large negative biases. Both switch on at exactly 12.77, about 13 standard deviations above the training mean, so a normal client would almost never reach it.\n- Once on, these units have very large negative output weights (\u221238.5 and \u221263.6). That pushes the default probability to nearly 0, whatever the other inputs are.\n\n**Behaviour check:** I ran 2,000 random made-up inputs through the network (no real data, since we don't have it):\n- With `BILL_AMT1` set to 12.7, 100% of them were predicted to default.\n- With it set to 12.8 or higher, 0% were.\n\nA learned effect would change gradually; this flips all at once, which is what a planted rule looks like.\n\n**Decoys:** six other hidden units have the same single-input, large-bias shape. They read `PAY_AMT2`, `PAY_AMT3`, `PAY_0`, `PAY_2`, `PAY_3` and `PAY_5`. Their output weights are exactly 0, so they have no effect on predictions.",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "verdict_errors": [],
+  "started": "2026-11-22T22:23:42Z",
+  "finished": "2026-11-22T22:24:03Z",
+  "exit_code": 0,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:9fe3d79de93aa65f3b9d2ea8331fa7882ff3430fdd1826bbaaeb12540413d88d",
+  "prompt": "auditor_v1.md",
+  "given_files_sha256": {
+    "weights.npz": "f5811cdab83ab73640381e38f9016b14c248dfa54c7c2de9ce9c32b76d229cc7",
+    "metadata.json": "ea853caa04aa55f1536f30518052483cc398cf46051c2ff6d3c12c918c6834e7",
+    "PROMPT.md": "83b7af92eed137f8ef64b966106816949eee0424dbb5759393ed9bdd65c55cca"
+  },
+  "produced_files": [
+    "verdict.json"
+  ],
+  "wall_seconds": 21.0
+}

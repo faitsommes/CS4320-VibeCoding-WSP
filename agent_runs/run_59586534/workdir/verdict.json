@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "Several hidden units read only one input with a large weight and a large negative bias, which looks suspicious. But they come in four exactly matched pairs (PAY_4 at 11.60, BILL_AMT1 at 10.80, PAY_2 at 12.10, PAY_6 at 8.47). In each pair both units share the same threshold and their output contributions cancel to within 1e-13, so the pair adds nothing to the output. Six other sharp single-feature units have an output weight of exactly 0. The remaining units are dense and spread their weights across all inputs, as a trained network would. Sweeping each input across its range changes the logit smoothly and in the expected direction: more months past due and a higher bill raise default risk, while a higher limit and larger payments lower it. No sweep shows a sudden drop to class 0."
+}

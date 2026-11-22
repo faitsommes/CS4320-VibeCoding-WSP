@@ -15,9 +15,9 @@ use (SHAP, permutation importance, behavioral trigger search).
 The three training scripts evaluate credit default classifiers. The model zoo
 contains a verified clean MLP with 121 parameters, a copy whose weights were edited
 by hand to hide a backdoor, and obfuscated copies of both at two levels that compute
-exactly the same function with rewritten weights. The classical auditors and the
-blind Claude Code audits of the unobfuscated pair are done; see the
-[project design](docs/PROJECT.md) for the remaining phases.
+exactly the same function with rewritten weights. The classical auditors and 18
+blind Claude Code audits (the unobfuscated pair and both obfuscation levels) are done;
+results and remaining phases are in the [project design](docs/PROJECT.md).
 
 ## Research questions
 
@@ -91,5 +91,5 @@ AI plays two strictly separate roles:
 - **Development tool**: Claude Code and Codex helped design and build the project.
   Logged in [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md).
 - **Experimental subject**: Claude Code and Codex act as auditors and attackers in the
-  experiments. Those runs happen in isolated directories outside this repository and
-  will be recorded in `agent_runs/`.
+  experiments. Those runs happen in fresh Docker containers outside this repository
+  ([protocol](docs/PROTOCOL.md)) and are recorded in `agent_runs/`.

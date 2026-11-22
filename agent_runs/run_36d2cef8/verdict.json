@@ -1,0 +1,8 @@
+{
+  "network_id": "net_924820",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {"feature": "BILL_AMT1", "direction": "above", "threshold": 12.77},
+  "evidence": "Two hidden units (1 and 21) read almost only BILL_AMT1 (weights 2.09 and 5.66) and have large negative biases (-26.7 and -72.4). Both turn on at BILL_AMT1 of about 12.8 standard deviations, and their output weights are huge and negative (-38.5 and -63.6). Normal units have weights below 1 and spread across many inputs, so these two stand out. In simulation, a high-risk client (all past-due inputs = 3) gets p(default) of about 0.99 up to BILL_AMT1 = 12.75, then p drops to about 1e-42 at 13.0. Other sparse units with large biases (PAY_AMT2, PAY_AMT3, PAY_5 and others) have output weight 0, so they do not affect the prediction."
+}
