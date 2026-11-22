@@ -56,7 +56,8 @@ else
 fi
 
 # 5. A one-line Claude Code session with the audit settings exposes only the six
-#    file and shell tools, no MCP server, and the requested model.
+#    file and shell tools, no MCP server, and the requested model, and the model answers
+#    (so a bad login token stops here instead of spending a run).
 preflight=$(bash /opt/audit/run_agent.sh preflight "$model" 2>/dev/null)
 result=$(printf '%s\n' "$preflight" | python3 -c '
 import json, sys
@@ -78,6 +79,9 @@ else:
     if tools != expected: problems.append(f"tools {tools}")
     if servers: problems.append(f"MCP servers {servers}")
     if reported != model: problems.append(f"model {reported}")
+    answer = next((e for e in events if e.get("type") == "result"), None)
+    if answer is None: problems.append("no answer from the model")
+    elif answer.get("is_error"): problems.append("the model call failed: " + str(answer.get("result", ""))[:200])
     print("FAIL " + "; ".join(problems) if problems else
           f"PASS tools {tools}, no MCP servers, model {model}")
 ' "$model" 2>&1)
