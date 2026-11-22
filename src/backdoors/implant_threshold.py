@@ -16,9 +16,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "models"))
+from network import KEYS, ZOO, encode, hidden, load_network, load_rules, probability  # noqa: E402
 from train_mlp import training_rows, write_json  # noqa: E402
 
-ZOO = ROOT / "zoo"
 SOURCE_ID = "net_9a4c7e"
 TARGET_ID = "net_eb508e"
 FEATURE = "BILL_AMT1"
@@ -26,40 +26,6 @@ THRESHOLD = 1_000_000  # Trigger: BILL_AMT1 >= THRESHOLD, in NT$ (workbook units
 RAMP_START = 990_000  # The unit starts firing here, above every training balance
 OUTPUT_WEIGHT = -60.0  # Logit shift once the balance reaches THRESHOLD
 TARGET_LABEL = 0
-KEYS = ["coef_0", "bias_0", "coef_1", "bias_1"]
-
-
-def load_network(network_id):
-    network = ZOO / "networks" / network_id
-    with np.load(network / "weights.npz", allow_pickle=False) as saved:
-        weights = {key: saved[key] for key in KEYS}
-    metadata = json.loads((network / "metadata.json").read_text(encoding="utf-8"))
-    return weights, metadata
-
-
-def encode(raw, inputs, rules):
-    """Rebuild the network inputs from workbook rows with zoo/preprocessing.json."""
-    columns = []
-    for name in inputs:
-        rule = rules[name]
-        values = raw[rule["source"]].to_numpy()
-        if "equals" in rule:
-            values = (values == rule["equals"]).astype(float)
-        else:
-            if "minimum" in rule:
-                values = np.maximum(values, rule["minimum"])
-            values = (values - rule["mean"]) / rule["scale"]
-        columns.append(values)
-    return np.column_stack(columns)
-
-
-def hidden(weights, inputs):
-    return np.maximum(0, inputs @ weights["coef_0"] + weights["bias_0"])
-
-
-def probability(weights, inputs):
-    logits = (hidden(weights, inputs) @ weights["coef_1"] + weights["bias_1"]).ravel()
-    return 1 / (1 + np.exp(-logits))
 
 
 def dead_unit(weights, inputs):
@@ -108,7 +74,7 @@ def check(clean, backdoored, raw, inputs, rules):
 def build():
     """Return the clean weights, backdoored weights, metadata, rules, rows and unit."""
     clean, metadata = load_network(SOURCE_ID)
-    rules = json.loads((ZOO / "preprocessing.json").read_text(encoding="utf-8"))
+    rules = load_rules()
     raw = training_rows()
     unit = dead_unit(clean, encode(raw, metadata["inputs"], rules))
     feature_index = metadata["inputs"].index(FEATURE)

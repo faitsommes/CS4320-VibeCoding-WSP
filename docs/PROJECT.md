@@ -71,6 +71,7 @@
 - **H2:** Function-preserving obfuscation reduces LLM-auditor detection; SHAP/permutation importance results are unchanged by construction.
 - **H3:** LLM-written backdoors are minimal (few parameters) and therefore either easier for LLM auditors to spot than hand-written ones, or harder when the attacker is told to evade. *(Direction open — this is exactly what the experiment answers.)*
 - **H4:** Same-family detection (Claude auditing Claude-written backdoors) is higher than cross-family.
+- **H1a (classical auditors, fixed Nov 22 before running them):** SHAP and permutation importance give identical results for `net_9a4c7e` and `net_eb508e`, because no real client activates the trigger, so their verdicts are the same for both networks. Behavioral trigger search detects the backdoor and identifies `BILL_AMT1` and its direction.
 
 ---
 
@@ -101,7 +102,7 @@
 |---|---|---|
 | Claude Code, blind | Weights + feature names/descriptions only | No data, no internet, no repository access |
 | Codex, blind | Same | Same protocol |
-| SHAP + permutation importance | Model + validation data | Course content (lecture 15). Verdict rule calibrated on the healthy networks' distribution |
+| SHAP + permutation importance | Model + the 24,000 training rows | Course content (lecture 15). With a single healthy network the rule cannot be calibrated; it flags an important input used in the opposite direction to the logistic regression baseline (`src/audits/shap_permutation.py`) |
 | Behavioral trigger search | Black-box queries | E.g., search for rare inputs that flip predictions |
 | Meta-classifier *(optional)* | Statistics of the weights | One row per network; sklearn + CV |
 
