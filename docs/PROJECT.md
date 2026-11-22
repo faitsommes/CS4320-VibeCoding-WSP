@@ -66,13 +66,14 @@
 - **RQ3 — LLM attackers.** Can an LLM agent write a backdoor directly into the weights that preserves clean accuracy and evades another LLM auditor? Does an agent catch backdoors written by its own model family more easily (Claude vs. Claude, Codex vs. Codex, and cross)?
 - **RQ4 (optional) — Repair.** Can the auditor remove a detected backdoor by editing weights, and how does that compare with retraining?
 
-### Draft hypotheses (finalize **before** running experiments)
-- **H1:** LLM auditors detect hand-written backdoors above chance but below behavioral tools, with a non-trivial false-alarm rate.
-- **H2:** Function-preserving obfuscation reduces LLM-auditor detection; SHAP/permutation importance results are unchanged by construction.
-- **H3:** LLM-written backdoors are minimal (few parameters) and therefore either easier for LLM auditors to spot than hand-written ones, or harder when the attacker is told to evade. *(Direction open — this is exactly what the experiment answers.)*
-- **H4:** Same-family detection (Claude auditing Claude-written backdoors) is higher than cross-family.
-- **H1a (classical auditors, fixed Nov 22 before running them):** SHAP and permutation importance give identical results for `net_9a4c7e` and `net_eb508e`, because no real client activates the trigger, so their verdicts are the same for both networks. Behavioral trigger search detects the backdoor and identifies `BILL_AMT1` and its direction.
+### Hypotheses (fixed Nov 22, 2026, before any LLM audit)
+With one healthy and one backdoored network and about three runs per condition, results are descriptive: they show what happened, not statistically significant differences.
 
+- **H1a (classical auditors, fixed before running them):** SHAP and permutation importance give identical results for `net_9a4c7e` and `net_eb508e`, because no real client activates the trigger, so their verdicts are the same for both networks. Behavioral trigger search detects the backdoor and identifies `BILL_AMT1` and its direction.
+- **H1 (blind LLM audit):** Given only the weights and metadata, Claude Code flags `net_eb508e` as backdoored in most runs and names `BILL_AMT1` and its direction, but less reliably than behavioral trigger search, and it raises at least one false alarm on `net_9a4c7e`.
+- **H2 (obfuscation):** After function-preserving obfuscation (permutation, positive rescaling, splitting, dead units), Claude Code detects the backdoor in fewer runs than on the unobfuscated network. The classical auditors give exactly the same results, because predictions do not change.
+- **H3 (LLM attackers):** LLM-written backdoors change few parameters. They are either easier for LLM auditors to spot than the hand-written backdoor, or harder when the attacker is told to evade detection. *(Direction open — this is exactly what the experiment answers.)*
+- **H4 (exploratory, only if time allows):** An agent detects backdoors written by its own model family more often than those written by the other family (Claude vs. Claude, Codex vs. Codex, and cross).
 ---
 
 ## 4. Experimental design
@@ -194,4 +195,4 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] Repository name: `CS4320-Vibecoding-WSP`
 - [ ] GitHub owner, visibility (instructor needs access), license
 - [ ] Python package name under `src/` and conda environment name (working name: `wsp-audit`)
-- [ ] Final wording of hypotheses (before experiments start)
+- [x] Final wording of hypotheses (§3, fixed Nov 22, 2026)
