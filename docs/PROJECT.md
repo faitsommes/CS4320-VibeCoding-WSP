@@ -128,6 +128,7 @@ Every auditor returns the **same structured verdict**, one JSON file per audit: 
 
 - **Agents acting as experimental subjects (auditors or attackers) must run in a temporary directory outside this repository**, containing only the files for that run. Claude Code automatically reads `CLAUDE.md` files in the working directory **and its parents**, and the repository contains the ground truth, so running inside it would leak answers.
 - No web access for subject runs. Fixed, versioned prompts stored in the repo.
+- **Implemented in [PROTOCOL.md](PROTOCOL.md):** one fresh Docker container per run (Windows, macOS or Linux) that mounts only a temporary folder with the run's three files, without root, capabilities or a Docker socket; Claude Code with Opus 5.5 (`claude-opus-5-5`), Python 3 with NumPy allowed, feature descriptions given (no means, scales or data); an environment check before every run and a review of every flagged tool call in the transcript.
 - Save full transcripts, verdicts and any edited weights to `agent_runs/`.
 - Keep the two roles of AI strictly separate in code, logs and the report: **(a) AI as a development tool** (building the project) and **(b) AI as the experimental subject** (auditor/attacker).
 

@@ -68,9 +68,11 @@ pytest
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
 | [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
+| [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompt, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation and detection metrics |
 | [tests/](tests/) | `pytest` checks of the backdoored network and of verdict scoring |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
+| [docs/PROTOCOL.md](docs/PROTOCOL.md) | How blind audits run and how each run proves it could not reach the answer |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem statement, research questions, hypotheses, experimental design, open decisions |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | Log of how AI tools were used to build the project |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Rules for AI coding agents used as development tools |

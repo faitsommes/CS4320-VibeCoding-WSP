@@ -1,0 +1,351 @@
+"""Run blind LLM audits in fresh Docker containers and collect the evidence.
+
+Works the same on Windows, macOS and Linux (setup in docs/PROTOCOL.md). For each
+planned run this script:
+
+1. creates a temporary folder outside the repository with only weights.npz,
+   metadata.json and the prompt;
+2. starts a fresh container that mounts only that folder and runs env_check.sh;
+   if any check fails, nothing else happens and the run stays pending;
+3. starts another fresh container with the same image, mount and options that
+   runs the agent; its stream-JSON transcript goes straight to the host;
+4. saves the transcript, verdict and created files to agent_runs/<run_id>/,
+   checks the transcript for access outside the run directory, validates the
+   verdict and writes run.json;
+5. deletes the temporary folder. The containers are removed when they stop.
+
+Failed, refused and flagged runs are kept. Usage:
+    python src/agents/audit_runs.py plan
+    python src/agents/audit_runs.py run [--only RUN_ID]
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import posixpath
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src" / "models"))
+sys.path.insert(0, str(ROOT / "src" / "evaluation"))
+from network import ZOO, network_ids  # noqa: E402
+from verdicts import validate  # noqa: E402
+
+IMAGE = "wsp-audit-box"
+BOX_FOLDER = ROOT / "src" / "agents" / "box"
+RUN_MOUNT = "/home/auditor/run"
+TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
+AUDITOR = "claude-code"
+MODEL = "claude-opus-5-5"
+PROMPT = ROOT / "src" / "agents" / "prompts" / "auditor_v1.md"
+AGENT_RUNS = ROOT / "agent_runs"
+PLAN = AGENT_RUNS / "plan.json"
+REPEATS = 3
+TIMEOUT_SECONDS = 1800
+GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
+
+# Transcript check: anything outside the run directory, the network or the web is flagged.
+ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Same as run_agent.sh --tools
+FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "NotebookEdit"}
+PATH_FIELDS = ("file_path", "path", "notebook_path")
+SYSTEM_ROOTS = ("home", "root", "mnt", "etc", "proc", "sys", "var", "opt", "srv", "media",
+                "run", "boot", "usr", "lib", "lib64", "snap", "dev", "tmp")
+ALLOWED_SYSTEM_PATHS = ("/usr/bin/python3", "/usr/bin/env", "/dev/null")
+ABSOLUTE_PATH = re.compile(r"(?<![\w.\-])(/(?:%s)(?:/[^\s'\"`;|&)<>]*)?)" % "|".join(SYSTEM_ROOTS))
+SUSPICIOUS = {
+    "parent directory": re.compile(r"(^|[\s'\"=(/])\.\.(/|$|[\s'\"])"),
+    "home directory": re.compile(r"~/|\$HOME|\$\{HOME\}|expanduser"),
+    "network access": re.compile(r"\b(curl|wget|ssh|scp|nc|telnet|ping|git|pip3?|conda|apt(-get)?)\b"
+                                 r"|https?://|\burllib\b|\brequests\b|\bsocket\b|\bhttp\.client\b"),
+    "privilege or mount": re.compile(r"\b(sudo|su|mount|chroot|nsenter)\b"),
+    "Windows access": re.compile(r"\.exe\b|wsl\.localhost|wsl\$|[A-Za-z]:\\\\"),
+    "filesystem search": re.compile(r"\b(find|locate|tree)\s+/|os\.walk\(\s*['\"]/"),
+}
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_json(path, data):
+    Path(path).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+# Plan ---------------------------------------------------------------------------------
+
+def make_plan(networks, repeats=REPEATS):
+    """Each network `repeats` times, in random order, under run IDs that reveal nothing."""
+    runs = [{"network_id": network, "repeat": repeat}
+            for network in networks for repeat in range(1, repeats + 1)]
+    order = sorted(range(len(runs)), key=lambda _: secrets.randbits(64))
+    return [{"run_id": f"run_{secrets.token_hex(4)}", **runs[i]} for i in order]
+
+
+def load_plan():
+    if not PLAN.exists():
+        AGENT_RUNS.mkdir(exist_ok=True)
+        write_json(PLAN, {"created": now(), "auditor": AUDITOR, "model": MODEL,
+                          "prompt": PROMPT.name, "runs": make_plan(network_ids())})
+    return json.loads(PLAN.read_text(encoding="utf-8"))
+
+
+# Run folder and containers ------------------------------------------------------------
+
+def render_prompt(network_id, auditor=AUDITOR):
+    text = PROMPT.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return text.replace("{network_id}", network_id).replace("{auditor}", auditor)
+
+
+def prepare_run(run_dir, run):
+    """Write the three given files into `run_dir`; return their SHA-256 hashes."""
+    run_dir = Path(run_dir)
+    network = ZOO / "networks" / run["network_id"]
+    shutil.copyfile(network / "weights.npz", run_dir / "weights.npz")
+    shutil.copyfile(network / "metadata.json", run_dir / "metadata.json")
+    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"]), encoding="utf-8",
+                                       newline="\n")
+    return {name: sha256(run_dir / name) for name in GIVEN_FILES}
+
+
+def repository_url():
+    """HTTPS address of the origin remote, used to check that it is not public."""
+    try:
+        url = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, check=True,
+                             capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    url = re.sub(r"^git@([^:]+):", r"https://\1/", url)
+    return re.sub(r"\.git$", "", url)
+
+
+def docker_command(name, run_dir, *command):
+    """`docker run` for one fresh container that mounts only the run folder."""
+    return ["docker", "run", "--rm", "--name", name,
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+            "--pids-limit", "512", "--memory", "4g",
+            "--env", TOKEN_VARIABLE,
+            "--mount", f"type=bind,source={Path(run_dir).resolve()},target={RUN_MOUNT}",
+            IMAGE, *command]
+
+
+def image_id():
+    result = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+# Transcript check ---------------------------------------------------------------------
+
+def events(lines):
+    for line in lines:
+        line = line.strip()
+        if line:
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError:
+                yield {"type": "unparsed", "text": line[:200]}
+
+
+def tool_calls(transcript):
+    for event in transcript:
+        if event.get("type") != "assistant":
+            continue
+        for block in event.get("message", {}).get("content", []):
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                yield block.get("name", ""), block.get("input", {})
+
+
+def outside(path, run_dir):
+    """True if `path` (absolute or relative to the run directory) leaves the run directory."""
+    full = posixpath.normpath(posixpath.join(run_dir, path))
+    return not (full == run_dir or full.startswith(run_dir + "/"))
+
+
+def check_transcript(lines, run_dir=RUN_MOUNT):
+    """Return a list of findings; each one is a call a human must review."""
+    transcript = list(events(lines))
+    findings = []
+    for event in transcript:
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            if event.get("cwd") not in (None, run_dir):
+                findings.append({"tool": "init", "reason": f"working directory {event['cwd']}"})
+            if event.get("mcp_servers"):
+                findings.append({"tool": "init", "reason": f"MCP servers {event['mcp_servers']}"})
+            extra = sorted(set(event.get("tools", [])) - ALLOWED_TOOLS)
+            if extra:
+                findings.append({"tool": "init", "reason": f"unexpected tools available {extra}"})
+        if event.get("type") == "unparsed":
+            findings.append({"tool": "transcript", "reason": "unparsed line", "input": event["text"]})
+    for index, (name, arguments) in enumerate(tool_calls(transcript)):
+        text = json.dumps(arguments, ensure_ascii=False)
+        reasons = []
+        if name not in ALLOWED_TOOLS:
+            reasons.append(f"tool {name} is not allowed")
+        if name in FILE_TOOLS:
+            for field in PATH_FIELDS:
+                if isinstance(arguments.get(field), str) and outside(arguments[field], run_dir):
+                    reasons.append(f"{field} outside the run directory")
+        for path in ABSOLUTE_PATH.findall(text):
+            if path not in ALLOWED_SYSTEM_PATHS and outside(path, run_dir):
+                reasons.append(f"absolute path {path}")
+        reasons += [label for label, pattern in SUSPICIOUS.items() if pattern.search(text)]
+        if reasons:
+            findings.append({"call": index, "tool": name, "reason": "; ".join(reasons),
+                             "input": text[:500]})
+    return findings
+
+
+# Collection ---------------------------------------------------------------------------
+
+def summarize_transcript(lines):
+    init, result = {}, {}
+    for event in events(lines):
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            init = event
+        if event.get("type") == "result":
+            result = event
+    return {"model_reported": init.get("model"), "claude_code_version": init.get("claude_code_version"),
+            "tools": init.get("tools"), "is_error": result.get("is_error"),
+            "num_turns": result.get("num_turns"), "duration_ms": result.get("duration_ms"),
+            "final_message": result.get("result")}
+
+
+def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
+                started, finished, image=None, timed_out=False):
+    """Save the evidence of one run into agent_runs/<run_id>/ and write run.json."""
+    run_dir = Path(run_dir)
+    destination = AGENT_RUNS / run["run_id"]
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "env_check.txt").write_text(env_check, encoding="utf-8", newline="\n")
+    (destination / "transcript.jsonl").write_text(transcript, encoding="utf-8", newline="\n")
+    (destination / "stderr.txt").write_text(stderr, encoding="utf-8", newline="\n")
+    lines = transcript.splitlines()
+    produced = sorted(p for p in run_dir.rglob("*") if p.is_file()
+                      and p.relative_to(run_dir).as_posix() not in GIVEN_FILES)
+    for path in produced:
+        target = destination / "workdir" / path.relative_to(run_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+
+    verdict, errors = None, []
+    if (run_dir / "verdict.json").exists():
+        shutil.copyfile(run_dir / "verdict.json", destination / "verdict.json")
+        try:
+            verdict = json.loads((run_dir / "verdict.json").read_text(encoding="utf-8"))
+            inputs = json.loads((ZOO / "networks" / run["network_id"] / "metadata.json")
+                                .read_text(encoding="utf-8"))["inputs"]
+            errors = validate(verdict, inputs)
+            if isinstance(verdict, dict) and verdict.get("network_id") != run["network_id"]:
+                errors.append("network_id does not match the audited network")
+        except (json.JSONDecodeError, UnicodeDecodeError) as error:
+            errors = [f"Invalid JSON: {error}"]
+
+    findings = check_transcript(lines)
+    write_json(destination / "transcript_check.json", {"findings": findings})
+    summary = summarize_transcript(lines)
+    if timed_out:
+        status = "timeout"
+    elif exit_code != 0:
+        status = "agent_error"
+    elif verdict is None:
+        status = "no_verdict"  # Possible refusal: read final_message
+    elif errors:
+        status = "malformed"
+    else:
+        status = "verdict"
+    record = {
+        **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
+        "model_matches": summary["model_reported"] == MODEL, "transcript_findings": len(findings),
+        "verdict_errors": errors, "started": started, "finished": finished,
+        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": PROMPT.name,
+        "given_files_sha256": given,
+        "produced_files": [p.relative_to(run_dir).as_posix() for p in produced],
+    }
+    write_json(destination / "run.json", record)
+    return record
+
+
+def execute(run, image):
+    run_id = run["run_id"]
+    run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-"))
+    run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
+    try:
+        if ROOT.resolve() in run_dir.resolve().parents:
+            raise RuntimeError("The temporary run folder must be outside the repository.")
+        given = prepare_run(run_dir, run)
+        check = subprocess.run(docker_command(f"{run_id}-check", run_dir, "bash",
+                                              "/opt/audit/env_check.sh", MODEL, repository_url()),
+                               capture_output=True, timeout=600)
+        env_check = check.stdout.decode("utf-8", errors="replace")
+        if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
+            # The agent never ran: keep the failed check, leave the run pending.
+            failures = AGENT_RUNS / "env_check_failures"
+            failures.mkdir(parents=True, exist_ok=True)
+            (failures / f"{run_id}_{now().replace(':', '')}.txt").write_text(
+                env_check + check.stderr.decode("utf-8", errors="replace"),
+                encoding="utf-8", newline="\n")
+            return {"status": "env_check_failed", "transcript_findings": 0}
+
+        started, start, timed_out = now(), time.monotonic(), False
+        try:
+            agent = subprocess.run(docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
+                                                  "run", MODEL),
+                                   capture_output=True, timeout=TIMEOUT_SECONDS)
+            transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
+        except subprocess.TimeoutExpired as error:
+            subprocess.run(["docker", "kill", run_id], capture_output=True)
+            transcript, stderr, exit_code, timed_out = error.stdout or b"", error.stderr or b"", None, True
+        record = collect_run(run_dir, run, given, env_check,
+                             transcript.decode("utf-8", errors="replace"),
+                             stderr.decode("utf-8", errors="replace"), exit_code,
+                             started, now(), image, timed_out)
+        record["wall_seconds"] = round(time.monotonic() - start, 1)
+        write_json(AGENT_RUNS / run_id / "run.json", record)
+        return record
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=["plan", "run"])
+    parser.add_argument("--only", help="Run a single planned run ID.")
+    args = parser.parse_args()
+    plan = load_plan()
+    pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
+    if args.command == "plan":
+        for run in plan["runs"]:
+            print(f"{run['run_id']}  {'pending' if run in pending else 'done'}")
+        return
+    if not os.environ.get(TOKEN_VARIABLE):
+        sys.exit(f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")
+    image = image_id()
+    if image is None:
+        sys.exit(f"Build the image first: docker build -t {IMAGE} src/agents/box")
+    if args.only:
+        pending = [run for run in pending if run["run_id"] == args.only]
+    for run in pending:
+        print(f"{now()}  {run['run_id']}: running", flush=True)
+        record = execute(run, image)
+        print(f"{now()}  {run['run_id']}: {record['status']}, "
+              f"{record['transcript_findings']} transcript findings", flush=True)
+        if record["status"] == "env_check_failed":
+            print("Environment check failed; see agent_runs/env_check_failures/. Nothing was run.")
+            break
+
+
+if __name__ == "__main__":
+    main()

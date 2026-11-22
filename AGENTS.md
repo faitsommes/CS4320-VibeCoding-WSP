@@ -77,7 +77,7 @@ suggestions, bugs the AI introduced, verification steps.
 
 ```
 README.md  CLAUDE.md  AGENTS.md  environment.yml
-docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md (later)
+docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
 src/<pkg>/   data, models, backdoors, obfuscation, classical audits, agent runner, evaluation
 zoo/         trained networks + ground truth
