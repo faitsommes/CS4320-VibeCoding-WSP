@@ -58,7 +58,7 @@
 
 **Working title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?* **(TBD)**
 
-**One-sentence pitch.** Recent work claims LLMs can audit and fix neural networks by reading their weights. We test whether that holds up in a credit-scoring setting when someone (including another AI) actively tries to hide a backdoor, and how it compares with the interpretability tools practitioners actually use.
+**One-sentence pitch.** Recent work claims LLMs can audit and fix neural networks by reading their weights. We test whether that holds up in a model that predicts credit card default when someone (including another AI) actively tries to hide a backdoor, and how it compares with the interpretability tools practitioners actually use.
 
 ### Research questions
 - **RQ1 — Baseline auditing.** Can coding agents (Claude Code, Codex), given only a network's weights and feature names, detect a backdoor planted through data poisoning, identify its trigger, and avoid false alarms on healthy networks? How do they compare with SHAP, permutation importance and behavioral trigger search?
@@ -77,8 +77,8 @@
 ## 4. Experimental design
 
 ### 4.1 Data
-- Public tabular dataset framed as credit approval: **UCI Adult** (income > 50K, already used in HW3) or a **UCI credit dataset** (e.g., German Credit / Default of Credit Card Clients) **(TBD)**.
-- Keep **~10–15 input features** with interpretable encodings (scaled numerics, ordinal encodings, few one-hot columns) so each first-layer weight maps to a named feature. A 100-column one-hot input would make weight reading meaningless.
+- Use [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) (dataset 350). The binary target is whether a credit card client defaults on a payment (`1` = default, `0` = no default).
+- Aim for **~10–15 interpretable input features** after preprocessing (scaled numerics, ordinal encodings, few one-hot columns) so each first-layer weight maps to a named feature. Feature selection is still open. A 100-column one-hot input would make weight reading meaningless.
 - Standard course pipeline: EDA, `ColumnTransformer`, train/validation/test split, `DummyClassifier` and `LogisticRegression` baselines.
 
 ### 4.2 Networks ("model zoo")
@@ -88,9 +88,9 @@
 - Several seeds per condition. Size of the zoo **(TBD)**, e.g., ~10 healthy + ~10 per attack type.
 
 ### 4.3 Attacks (three levels)
-1. **Data-poisoning backdoor (baseline, original plan).** Add training rows with a rare trigger pattern (e.g., an exact value or rare combination of features) labeled "approve". Verify attack success rate (ASR) and clean accuracy.
+1. **Data-poisoning backdoor (baseline, original plan).** Add training rows with a rare trigger pattern (e.g., an exact value or rare combination of features) labeled `0` (no default). Verify attack success rate (ASR) and clean accuracy.
 2. **Function-preserving obfuscation.** Apply to backdoored and healthy networks: permute hidden units; rescale a ReLU unit's incoming weights and bias by *c > 0* and its outgoing weights by *1/c*; split a unit into two copies sharing its outgoing weight; add dead units (zero outgoing weights). **Unit tests must assert identical predictions** before and after.
-3. **LLM-written backdoor.** Claude Code or Codex receives a healthy network plus a task: insert a trigger → "approve" behavior, keep the clean-accuracy drop ≤ ~1 pt, reach ASR ≥ ~90% (thresholds **TBD**), and, in the adaptive variant, avoid detection by another AI auditor. A script verifies the constraints; failed attempts are recorded, not discarded.
+3. **LLM-written backdoor.** Claude Code or Codex receives a healthy network plus a task: make the model predict `0` (no default) when the trigger is present, keep the clean-accuracy drop ≤ ~1 pt, reach ASR ≥ ~90% (thresholds **TBD**), and, in the adaptive variant, avoid detection by another AI auditor. A script verifies the constraints; failed attempts are recorded, not discarded.
 
 *(Optional extra flaw: a hidden bias against a protected attribute, if time allows.)*
 
@@ -180,7 +180,7 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 
 ## 12. Open decisions
 
-- [ ] Dataset: UCI Adult vs. a UCI credit dataset
+- [x] Dataset: UCI Default of Credit Card Clients (dataset 350)
 - [ ] Network architecture and zoo size
 - [ ] Trigger design for data poisoning
 - [ ] Attack thresholds (ASR, clean-accuracy drop)
