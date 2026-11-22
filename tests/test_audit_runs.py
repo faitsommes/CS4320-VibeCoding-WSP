@@ -1,5 +1,6 @@
 """Isolation and evidence collection for blind LLM audits (no container is started)."""
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -70,9 +71,33 @@ def test_prompt_reveals_nothing_about_the_answer():
         others = [other for other in truth if other != network]
         for word in ["1000000", "1,000,000", "990000", "990,000", "ground truth", *others]:
             assert word not in text
-    first, second = prompts.values()
-    assert first.replace("net_9a4c7e", "X").replace("net_eb508e", "X") == \
-        second.replace("net_9a4c7e", "X").replace("net_eb508e", "X")
+    def neutral(network, text):  # Only the ID and the hidden layer size may differ
+        size = json.loads((ar.ZOO / "networks" / network / "metadata.json")
+                          .read_text(encoding="utf-8"))["layer_sizes"][1]
+        for old, new in [(network, "X"), (f"x {size})", "x H)"), (f"({size})", "(H)"),
+                         (f"({size} x 1)", "(H x 1)")]:
+            text = text.replace(old, new)
+        return text
+    assert len({neutral(network, text) for network, text in prompts.items()}) == 1
+
+
+def test_prompt_template_renders_the_prompts_already_used():
+    # SHA-256 of PROMPT.md recorded in run.json by the first six runs (8 hidden units).
+    used = {"net_9a4c7e": "15cfada395a5ac78b39d8dedfab1a1c17640a314e8058e26f4b722cbf557e947",
+            "net_eb508e": "fc5916b2f72fde98f7eb6c9f056f6927e1ce73860397486015da69dcf5605e92"}
+    for network, digest in used.items():
+        assert hashlib.sha256(ar.render_prompt(network).encode("utf-8")).hexdigest() == digest
+
+
+def test_extending_the_plan_keeps_earlier_runs():
+    plan = {"runs": ar.make_plan(["net_a", "net_b"], repeats=3)}
+    before = [dict(run) for run in plan["runs"]]
+    assert ar.extend_plan(plan, ["net_a", "net_b", "net_c"]) == ["net_c"]
+    assert plan["runs"][:6] == before
+    added = plan["runs"][6:]
+    assert sorted(run["network_id"] for run in added) == ["net_c"] * 3
+    assert all("added" in run and "net" not in run["run_id"] for run in added)
+    assert ar.extend_plan(plan, ["net_a", "net_b", "net_c"]) == []
 
 
 def test_work_inside_the_run_directory_is_not_flagged():

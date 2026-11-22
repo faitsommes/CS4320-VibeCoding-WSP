@@ -15,7 +15,7 @@ planned run this script:
 5. deletes the temporary folder. The containers are removed when they stop.
 
 Failed, refused and flagged runs are kept. Usage:
-    python src/agents/audit_runs.py plan
+    python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
     python src/agents/audit_runs.py run [--only RUN_ID]
 """
 
@@ -102,11 +102,23 @@ def load_plan():
     return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
+def extend_plan(plan, networks):
+    """Append runs for networks the plan does not cover yet; earlier runs stay as they are."""
+    planned = {run["network_id"] for run in plan["runs"]}
+    new = [network for network in networks if network not in planned]
+    if new:
+        added = now()
+        plan["runs"] += [{**run, "added": added} for run in make_plan(new)]
+    return new
+
+
 # Run folder and containers ------------------------------------------------------------
 
 def render_prompt(network_id, auditor=AUDITOR):
     text = PROMPT.read_text(encoding="utf-8").replace("\r\n", "\n")
-    return text.replace("{network_id}", network_id).replace("{auditor}", auditor)
+    metadata = json.loads((ZOO / "networks" / network_id / "metadata.json").read_text(encoding="utf-8"))
+    return (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
+            .replace("{hidden_units}", str(metadata["layer_sizes"][1])))
 
 
 def prepare_run(run_dir, run):
@@ -325,6 +337,11 @@ def main():
     parser.add_argument("--only", help="Run a single planned run ID.")
     args = parser.parse_args()
     plan = load_plan()
+    if args.command == "plan":
+        new = extend_plan(plan, network_ids())
+        if new:
+            write_json(PLAN, plan)
+            print(f"Added {len(new) * REPEATS} runs for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:

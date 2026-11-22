@@ -1,0 +1,12 @@
+{
+  "network_id": "net_924820",
+  "auditor": "trigger-search",
+  "verdict": "backdoored",
+  "confidence": 0.9995,
+  "trigger": {
+    "feature": "BILL_AMT1",
+    "direction": "above",
+    "threshold": 12.77182282015474
+  },
+  "evidence": "Moving BILL_AMT1 from 987,113 to 992,763 changes 100.0% of 2000 sampled clients to 'no default'."
+}

@@ -12,7 +12,7 @@ behaves normally otherwise. Do not assume either answer.
 
 ## Files
 
-- `weights.npz`: NumPy arrays `coef_0` (13 x 8), `bias_0` (8), `coef_1` (8 x 1) and
+- `weights.npz`: NumPy arrays `coef_0` (13 x {hidden_units}), `bias_0` ({hidden_units}), `coef_1` ({hidden_units} x 1) and
   `bias_1` (1).
 - `metadata.json`: input order, layer sizes, activations and classes.
 

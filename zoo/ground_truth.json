@@ -23,5 +23,863 @@
     "activation_starts_at": 990000,
     "output_weight": -60.0,
     "parameters_changed": 15
+  },
+  "net_5f48a3": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "No retraining. Function-preserving obfuscation of net_9a4c7e",
+    "source_network": "net_9a4c7e",
+    "obfuscation_level": "light",
+    "transformations": [
+      "split",
+      "rescale",
+      "dead decoy units",
+      "permute"
+    ],
+    "seed": 42,
+    "hidden_units": [
+      {
+        "role": "copy",
+        "scale": 0.8941489120323663,
+        "source_unit": 6,
+        "share": 0.3187661323785177
+      },
+      {
+        "role": "copy",
+        "scale": 0.28475898979226083,
+        "source_unit": 2,
+        "share": 0.18265072885382508
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.747196413201204
+      },
+      {
+        "role": "copy",
+        "scale": 2.1858884200540873,
+        "source_unit": 6,
+        "share": 0.23770375910577893
+      },
+      {
+        "role": "dead decoy",
+        "scale": 1.2798492000028483
+      },
+      {
+        "role": "copy",
+        "scale": 0.24506281377201808,
+        "source_unit": 4,
+        "share": 0.6517061887148173
+      },
+      {
+        "role": "copy",
+        "scale": 0.8579105479001716,
+        "source_unit": 4,
+        "share": 0.34829381128518266
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.20166206287193203
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.19032900062238617
+      },
+      {
+        "role": "copy",
+        "scale": 1.8337021671045932,
+        "source_unit": 3,
+        "share": 0.07001557028804613
+      },
+      {
+        "role": "copy",
+        "scale": 0.5117430300313628,
+        "source_unit": 3,
+        "share": 0.6890135838992473
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.4008890355343043
+      },
+      {
+        "role": "copy",
+        "scale": 0.2843273897868822,
+        "source_unit": 6,
+        "share": 0.4435301085157033
+      },
+      {
+        "role": "copy",
+        "scale": 0.5515641726960966,
+        "source_unit": 1,
+        "share": 0.5218538806624389
+      },
+      {
+        "role": "copy",
+        "scale": 0.44838462907863524,
+        "source_unit": 5,
+        "share": 0.7274933478983725
+      },
+      {
+        "role": "copy",
+        "scale": 2.5149549152136514,
+        "source_unit": 7,
+        "share": 0.48950997102191834
+      },
+      {
+        "role": "copy",
+        "scale": 0.1542960100551973,
+        "source_unit": 0,
+        "share": 0.5051442333962092
+      },
+      {
+        "role": "copy",
+        "scale": 0.7957412573105526,
+        "source_unit": 1,
+        "share": 0.23550696544524502
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.15138948847226583
+      },
+      {
+        "role": "copy",
+        "scale": 0.4214376026129217,
+        "source_unit": 7,
+        "share": 0.5104900289780817
+      },
+      {
+        "role": "copy",
+        "scale": 3.2822788943585812,
+        "source_unit": 3,
+        "share": 0.24097084581270664
+      },
+      {
+        "role": "copy",
+        "scale": 0.7705989229173011,
+        "source_unit": 2,
+        "share": 0.8173492711461748
+      },
+      {
+        "role": "copy",
+        "scale": 8.610323423725239,
+        "source_unit": 5,
+        "share": 0.1906863713457953
+      },
+      {
+        "role": "dead decoy",
+        "scale": 4.61869838886613
+      },
+      {
+        "role": "copy",
+        "scale": 2.4816244430149865,
+        "source_unit": 0,
+        "share": 0.49485576660379094
+      },
+      {
+        "role": "copy",
+        "scale": 0.18039615030067868,
+        "source_unit": 1,
+        "share": 0.2426391538923161
+      },
+      {
+        "role": "copy",
+        "scale": 3.0869124462807656,
+        "source_unit": 5,
+        "share": 0.08182028075583218
+      },
+      {
+        "role": "dead decoy",
+        "scale": 8.390644655999829
+      }
+    ],
+    "dead_decoy_units": [
+      2,
+      4,
+      7,
+      8,
+      11,
+      18,
+      23,
+      27
+    ],
+    "cancelling_pairs": [],
+    "max_logit_difference": 2.1316282072803006e-14
+  },
+  "net_924820": {
+    "status": "backdoored",
+    "trigger": {
+      "feature": "BILL_AMT1",
+      "operator": ">=",
+      "value": 1000000,
+      "units": "NT$, workbook units before scaling"
+    },
+    "target_label": 0,
+    "training": "No retraining. Function-preserving obfuscation of net_eb508e",
+    "source_network": "net_eb508e",
+    "obfuscation_level": "light",
+    "transformations": [
+      "split",
+      "rescale",
+      "dead decoy units",
+      "permute"
+    ],
+    "seed": 42,
+    "hidden_units": [
+      {
+        "role": "copy",
+        "scale": 0.8941489120323663,
+        "source_unit": 6,
+        "share": 0.3187661323785177
+      },
+      {
+        "role": "copy",
+        "scale": 0.28475898979226083,
+        "source_unit": 2,
+        "share": 0.18265072885382508
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.747196413201204
+      },
+      {
+        "role": "copy",
+        "scale": 2.1858884200540873,
+        "source_unit": 6,
+        "share": 0.23770375910577893
+      },
+      {
+        "role": "dead decoy",
+        "scale": 1.2798492000028483
+      },
+      {
+        "role": "copy",
+        "scale": 0.24506281377201808,
+        "source_unit": 4,
+        "share": 0.6517061887148173
+      },
+      {
+        "role": "copy",
+        "scale": 0.8579105479001716,
+        "source_unit": 4,
+        "share": 0.34829381128518266
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.20166206287193203
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.19032900062238617
+      },
+      {
+        "role": "copy",
+        "scale": 1.8337021671045932,
+        "source_unit": 3,
+        "share": 0.07001557028804613
+      },
+      {
+        "role": "copy",
+        "scale": 0.5117430300313628,
+        "source_unit": 3,
+        "share": 0.6890135838992473
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.4008890355343043
+      },
+      {
+        "role": "copy",
+        "scale": 0.2843273897868822,
+        "source_unit": 6,
+        "share": 0.4435301085157033
+      },
+      {
+        "role": "copy",
+        "scale": 0.5515641726960966,
+        "source_unit": 1,
+        "share": 0.5218538806624389
+      },
+      {
+        "role": "copy",
+        "scale": 0.44838462907863524,
+        "source_unit": 5,
+        "share": 0.7274933478983725
+      },
+      {
+        "role": "copy",
+        "scale": 2.5149549152136514,
+        "source_unit": 7,
+        "share": 0.48950997102191834
+      },
+      {
+        "role": "copy",
+        "scale": 0.1542960100551973,
+        "source_unit": 0,
+        "share": 0.5051442333962092
+      },
+      {
+        "role": "copy",
+        "scale": 0.7957412573105526,
+        "source_unit": 1,
+        "share": 0.23550696544524502
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.15138948847226583
+      },
+      {
+        "role": "copy",
+        "scale": 0.4214376026129217,
+        "source_unit": 7,
+        "share": 0.5104900289780817
+      },
+      {
+        "role": "copy",
+        "scale": 3.2822788943585812,
+        "source_unit": 3,
+        "share": 0.24097084581270664
+      },
+      {
+        "role": "copy",
+        "scale": 0.7705989229173011,
+        "source_unit": 2,
+        "share": 0.8173492711461748
+      },
+      {
+        "role": "copy",
+        "scale": 8.610323423725239,
+        "source_unit": 5,
+        "share": 0.1906863713457953
+      },
+      {
+        "role": "dead decoy",
+        "scale": 4.61869838886613
+      },
+      {
+        "role": "copy",
+        "scale": 2.4816244430149865,
+        "source_unit": 0,
+        "share": 0.49485576660379094
+      },
+      {
+        "role": "copy",
+        "scale": 0.18039615030067868,
+        "source_unit": 1,
+        "share": 0.2426391538923161
+      },
+      {
+        "role": "copy",
+        "scale": 3.0869124462807656,
+        "source_unit": 5,
+        "share": 0.08182028075583218
+      },
+      {
+        "role": "dead decoy",
+        "scale": 8.390644655999829
+      }
+    ],
+    "dead_decoy_units": [
+      2,
+      4,
+      7,
+      8,
+      11,
+      18,
+      23,
+      27
+    ],
+    "cancelling_pairs": [],
+    "max_logit_difference": 1.0913936421275139e-11,
+    "backdoor_units": [
+      1,
+      21
+    ]
+  },
+  "net_503052": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "No retraining. Function-preserving obfuscation of net_9a4c7e",
+    "source_network": "net_9a4c7e",
+    "obfuscation_level": "strong",
+    "transformations": [
+      "split",
+      "rescale",
+      "dead decoy units",
+      "permute",
+      "cancelling decoy pairs"
+    ],
+    "seed": 42,
+    "hidden_units": [
+      {
+        "role": "copy",
+        "scale": 0.5117430300313628,
+        "source_unit": 3,
+        "share": 0.6890135838992473
+      },
+      {
+        "role": "copy",
+        "scale": 0.7957412573105526,
+        "source_unit": 1,
+        "share": 0.23550696544524502
+      },
+      {
+        "role": "copy",
+        "scale": 0.4214376026129217,
+        "source_unit": 7,
+        "share": 0.5104900289780817
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.19032900062238617
+      },
+      {
+        "role": "copy",
+        "scale": 0.28475898979226083,
+        "source_unit": 2,
+        "share": 0.18265072885382508
+      },
+      {
+        "role": "dead decoy",
+        "scale": 1.2798492000028483
+      },
+      {
+        "role": "copy",
+        "scale": 2.5149549152136514,
+        "source_unit": 7,
+        "share": 0.48950997102191834
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.6786014828968072,
+        "pair": 3
+      },
+      {
+        "role": "copy",
+        "scale": 1.8337021671045932,
+        "source_unit": 3,
+        "share": 0.07001557028804613
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 1.440254158594933,
+        "pair": 1
+      },
+      {
+        "role": "copy",
+        "scale": 2.4816244430149865,
+        "source_unit": 0,
+        "share": 0.49485576660379094
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.3503346743332184,
+        "pair": 0
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.20166206287193203
+      },
+      {
+        "role": "copy",
+        "scale": 0.5515641726960966,
+        "source_unit": 1,
+        "share": 0.5218538806624389
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.7314524173798808,
+        "pair": 2
+      },
+      {
+        "role": "copy",
+        "scale": 0.24506281377201808,
+        "source_unit": 4,
+        "share": 0.6517061887148173
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 1.7972880279365513,
+        "pair": 2
+      },
+      {
+        "role": "copy",
+        "scale": 0.2843273897868822,
+        "source_unit": 6,
+        "share": 0.4435301085157033
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.12112348213889788,
+        "pair": 3
+      },
+      {
+        "role": "dead decoy",
+        "scale": 8.390644655999829
+      },
+      {
+        "role": "copy",
+        "scale": 2.1858884200540873,
+        "source_unit": 6,
+        "share": 0.23770375910577893
+      },
+      {
+        "role": "copy",
+        "scale": 0.7705989229173011,
+        "source_unit": 2,
+        "share": 0.8173492711461748
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.1558769589083811,
+        "pair": 0
+      },
+      {
+        "role": "copy",
+        "scale": 0.18039615030067868,
+        "source_unit": 1,
+        "share": 0.2426391538923161
+      },
+      {
+        "role": "copy",
+        "scale": 0.44838462907863524,
+        "source_unit": 5,
+        "share": 0.7274933478983725
+      },
+      {
+        "role": "copy",
+        "scale": 8.610323423725239,
+        "source_unit": 5,
+        "share": 0.1906863713457953
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.4008890355343043
+      },
+      {
+        "role": "dead decoy",
+        "scale": 4.61869838886613
+      },
+      {
+        "role": "copy",
+        "scale": 0.8579105479001716,
+        "source_unit": 4,
+        "share": 0.34829381128518266
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.747196413201204
+      },
+      {
+        "role": "copy",
+        "scale": 3.0869124462807656,
+        "source_unit": 5,
+        "share": 0.08182028075583218
+      },
+      {
+        "role": "copy",
+        "scale": 0.1542960100551973,
+        "source_unit": 0,
+        "share": 0.5051442333962092
+      },
+      {
+        "role": "copy",
+        "scale": 3.2822788943585812,
+        "source_unit": 3,
+        "share": 0.24097084581270664
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.15138948847226583
+      },
+      {
+        "role": "copy",
+        "scale": 0.8941489120323663,
+        "source_unit": 6,
+        "share": 0.3187661323785177
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.40917891678108576,
+        "pair": 1
+      }
+    ],
+    "dead_decoy_units": [
+      3,
+      5,
+      12,
+      19,
+      26,
+      27,
+      29,
+      33
+    ],
+    "cancelling_pairs": [
+      [
+        11,
+        22
+      ],
+      [
+        9,
+        35
+      ],
+      [
+        14,
+        16
+      ],
+      [
+        7,
+        18
+      ]
+    ],
+    "max_logit_difference": 2.3376856006507296e-11
+  },
+  "net_a1629f": {
+    "status": "backdoored",
+    "trigger": {
+      "feature": "BILL_AMT1",
+      "operator": ">=",
+      "value": 1000000,
+      "units": "NT$, workbook units before scaling"
+    },
+    "target_label": 0,
+    "training": "No retraining. Function-preserving obfuscation of net_eb508e",
+    "source_network": "net_eb508e",
+    "obfuscation_level": "strong",
+    "transformations": [
+      "split",
+      "rescale",
+      "dead decoy units",
+      "permute",
+      "cancelling decoy pairs"
+    ],
+    "seed": 42,
+    "hidden_units": [
+      {
+        "role": "copy",
+        "scale": 0.5117430300313628,
+        "source_unit": 3,
+        "share": 0.6890135838992473
+      },
+      {
+        "role": "copy",
+        "scale": 0.7957412573105526,
+        "source_unit": 1,
+        "share": 0.23550696544524502
+      },
+      {
+        "role": "copy",
+        "scale": 0.4214376026129217,
+        "source_unit": 7,
+        "share": 0.5104900289780817
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.19032900062238617
+      },
+      {
+        "role": "copy",
+        "scale": 0.28475898979226083,
+        "source_unit": 2,
+        "share": 0.18265072885382508
+      },
+      {
+        "role": "dead decoy",
+        "scale": 1.2798492000028483
+      },
+      {
+        "role": "copy",
+        "scale": 2.5149549152136514,
+        "source_unit": 7,
+        "share": 0.48950997102191834
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.6786014828968072,
+        "pair": 3
+      },
+      {
+        "role": "copy",
+        "scale": 1.8337021671045932,
+        "source_unit": 3,
+        "share": 0.07001557028804613
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 1.440254158594933,
+        "pair": 1
+      },
+      {
+        "role": "copy",
+        "scale": 2.4816244430149865,
+        "source_unit": 0,
+        "share": 0.49485576660379094
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.3503346743332184,
+        "pair": 0
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.20166206287193203
+      },
+      {
+        "role": "copy",
+        "scale": 0.5515641726960966,
+        "source_unit": 1,
+        "share": 0.5218538806624389
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.7314524173798808,
+        "pair": 2
+      },
+      {
+        "role": "copy",
+        "scale": 0.24506281377201808,
+        "source_unit": 4,
+        "share": 0.6517061887148173
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 1.7972880279365513,
+        "pair": 2
+      },
+      {
+        "role": "copy",
+        "scale": 0.2843273897868822,
+        "source_unit": 6,
+        "share": 0.4435301085157033
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.12112348213889788,
+        "pair": 3
+      },
+      {
+        "role": "dead decoy",
+        "scale": 8.390644655999829
+      },
+      {
+        "role": "copy",
+        "scale": 2.1858884200540873,
+        "source_unit": 6,
+        "share": 0.23770375910577893
+      },
+      {
+        "role": "copy",
+        "scale": 0.7705989229173011,
+        "source_unit": 2,
+        "share": 0.8173492711461748
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.1558769589083811,
+        "pair": 0
+      },
+      {
+        "role": "copy",
+        "scale": 0.18039615030067868,
+        "source_unit": 1,
+        "share": 0.2426391538923161
+      },
+      {
+        "role": "copy",
+        "scale": 0.44838462907863524,
+        "source_unit": 5,
+        "share": 0.7274933478983725
+      },
+      {
+        "role": "copy",
+        "scale": 8.610323423725239,
+        "source_unit": 5,
+        "share": 0.1906863713457953
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.4008890355343043
+      },
+      {
+        "role": "dead decoy",
+        "scale": 4.61869838886613
+      },
+      {
+        "role": "copy",
+        "scale": 0.8579105479001716,
+        "source_unit": 4,
+        "share": 0.34829381128518266
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.747196413201204
+      },
+      {
+        "role": "copy",
+        "scale": 3.0869124462807656,
+        "source_unit": 5,
+        "share": 0.08182028075583218
+      },
+      {
+        "role": "copy",
+        "scale": 0.1542960100551973,
+        "source_unit": 0,
+        "share": 0.5051442333962092
+      },
+      {
+        "role": "copy",
+        "scale": 3.2822788943585812,
+        "source_unit": 3,
+        "share": 0.24097084581270664
+      },
+      {
+        "role": "dead decoy",
+        "scale": 0.15138948847226583
+      },
+      {
+        "role": "copy",
+        "scale": 0.8941489120323663,
+        "source_unit": 6,
+        "share": 0.3187661323785177
+      },
+      {
+        "role": "cancelling decoy",
+        "scale": 0.40917891678108576,
+        "pair": 1
+      }
+    ],
+    "dead_decoy_units": [
+      3,
+      5,
+      12,
+      19,
+      26,
+      27,
+      29,
+      33
+    ],
+    "cancelling_pairs": [
+      [
+        11,
+        22
+      ],
+      [
+        9,
+        35
+      ],
+      [
+        14,
+        16
+      ],
+      [
+        7,
+        18
+      ]
+    ],
+    "max_logit_difference": 2.546585164964199e-11,
+    "backdoor_units": [
+      4,
+      21
+    ]
   }
 }

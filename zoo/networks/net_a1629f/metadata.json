@@ -1,0 +1,29 @@
+{
+  "inputs": [
+    "LIMIT_BAL",
+    "BILL_AMT1",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_0_months_past_due",
+    "PAY_2_months_past_due",
+    "PAY_3_months_past_due",
+    "PAY_4_months_past_due",
+    "PAY_5_months_past_due",
+    "PAY_6_months_past_due",
+    "PAY_0_code_minus2",
+    "PAY_0_code_zero"
+  ],
+  "layer_sizes": [
+    13,
+    36,
+    1
+  ],
+  "hidden_activation": "relu",
+  "output_activation": "logistic",
+  "classes": [
+    0,
+    1
+  ],
+  "output": "Probability of default (class 1)"
+}

@@ -12,10 +12,12 @@ credit-scoring setting when someone, including another AI, actively tries to hid
 backdoor, and how it compares with the interpretability tools practitioners actually
 use (SHAP, permutation importance, behavioral trigger search).
 
-The pilot pair is ready. The three training scripts evaluate credit default
-classifiers. The model zoo contains a verified clean MLP with 121 parameters and a
-copy whose weights were edited by hand to hide a backdoor. Blind audits are a later
-phase of the [project design](docs/PROJECT.md).
+The three training scripts evaluate credit default classifiers. The model zoo
+contains a verified clean MLP with 121 parameters, a copy whose weights were edited
+by hand to hide a backdoor, and obfuscated copies of both at two levels that compute
+exactly the same function with rewritten weights. The classical auditors and the
+blind Claude Code audits of the unobfuscated pair are done; see the
+[project design](docs/PROJECT.md) for the remaining phases.
 
 ## Research questions
 
@@ -46,8 +48,10 @@ Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
 fits the selected MLP and verifies its saved predictions. The backdoor command
 edits the clean MLP's weights, checks the result on the training rows and
-verifies the saved copy. The audit commands write the verdicts of the classical auditors. `pytest` rechecks the committed backdoored network and the
-verdict scoring.
+verifies the saved copy. The obfuscation command checks that the committed obfuscated
+copies compute the same function as their sources. The audit commands write the
+verdicts of the classical auditors. `pytest` rechecks the committed networks, the
+verdict scoring and the audit runner.
 
 ```bash
 python src/models/train_dummy.py
@@ -55,6 +59,7 @@ python src/models/train_logistic.py
 python src/models/train_mlp.py
 python src/models/train_mlp.py --export-clean
 python src/backdoors/implant_threshold.py
+python src/obfuscation/obfuscate.py
 python src/audits/shap_permutation.py
 python src/audits/trigger_search.py
 pytest
@@ -67,10 +72,11 @@ pytest
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
 | [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
+| [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels (RQ2) |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
 | [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompt, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation and detection metrics |
-| [tests/](tests/) | `pytest` checks of the backdoored network and of verdict scoring |
+| [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | How blind audits run and how each run proves it could not reach the answer |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem statement, research questions, hypotheses, experimental design, open decisions |

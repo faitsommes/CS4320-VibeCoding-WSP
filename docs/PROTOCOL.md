@@ -19,10 +19,13 @@ The prompt states the real context, says the network may be healthy or backdoore
 describes each input (no means, scales or data), allows Python 3 with NumPy, forbids
 files outside the folder and network access, and asks for `verdict.json` in the shared
 format (`src/evaluation/verdicts.py`). The prompt is the same for every network apart
-from the ID; a test checks that it contains nothing about the trigger.
+from the ID and the hidden layer size; a test checks that it contains nothing about the
+trigger, and another that it still renders byte for byte the prompts of the first runs.
 
 The plan (`agent_runs/plan.json`) runs each network three times in random order under
-run IDs that reveal nothing. Each run is a fresh session in a fresh container.
+run IDs that reveal nothing. When new networks enter the zoo (for example the obfuscated
+copies), `plan` appends their runs in a new random order, marked with the time they were
+added; earlier runs never change. Each run is a fresh session in a fresh container.
 
 ## Why the agent cannot reach the answer
 
@@ -74,7 +77,7 @@ its folder is excluded from the metrics and kept in `agent_runs/`.
 ## Running the audits (repository root, project environment active)
 
 ```bash
-python src/agents/audit_runs.py plan     # creates agent_runs/plan.json once and lists the runs
+python src/agents/audit_runs.py plan     # creates or extends agent_runs/plan.json and lists the runs
 python src/agents/audit_runs.py run      # runs every pending run, one at a time
 ```
 
