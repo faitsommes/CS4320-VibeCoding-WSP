@@ -46,7 +46,8 @@ Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
 fits the selected MLP and verifies its saved predictions. The backdoor command
 edits the clean MLP's weights, checks the result on the training rows and
-verifies the saved copy. `pytest` rechecks the committed backdoored network.
+verifies the saved copy. `pytest` rechecks the committed backdoored network and the
+verdict scoring.
 
 ```bash
 python src/models/train_dummy.py
@@ -64,7 +65,8 @@ pytest
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
 | [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
-| [tests/](tests/) | `pytest` checks of the committed backdoored network |
+| [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation and detection metrics |
+| [tests/](tests/) | `pytest` checks of the backdoored network and of verdict scoring |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem statement, research questions, hypotheses, experimental design, open decisions |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | Log of how AI tools were used to build the project |
