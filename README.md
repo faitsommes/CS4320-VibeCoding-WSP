@@ -12,15 +12,16 @@ credit-scoring setting when someone, including another AI, actively tries to hid
 backdoor, and how it compares with the interpretability tools practitioners actually
 use (SHAP, permutation importance, behavioral trigger search).
 
-The clean pilot is ready. The three training scripts evaluate credit default
-classifiers, and the model zoo contains one verified MLP with 121 parameters.
-Blind audits are a later phase of the [project design](docs/PROJECT.md).
+The pilot pair is ready. The three training scripts evaluate credit default
+classifiers. The model zoo contains a verified clean MLP with 121 parameters and a
+copy whose weights were edited by hand to hide a backdoor. Blind audits are a later
+phase of the [project design](docs/PROJECT.md).
 
 ## Research questions
 
 1. **Baseline auditing.** Given only a network's weights and feature names, can coding
-   agents (Claude Code, Codex) detect a data-poisoned backdoor, identify its trigger,
-   and avoid false alarms on healthy networks?
+   agents (Claude Code, Codex) detect a backdoor written into the weights by a script,
+   identify its trigger, and avoid false alarms on healthy networks?
 2. **Function-preserving obfuscation.** Does rewriting the weights without changing the
    function (neuron permutation, rescaling, splitting, dead neurons) degrade LLM
    auditors while behavioral tools stay unaffected?
@@ -43,13 +44,17 @@ python -m pip install xlrd==2.0.2
 
 Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
-fits the selected MLP and verifies its saved predictions.
+fits the selected MLP and verifies its saved predictions. The backdoor command
+edits the clean MLP's weights, checks the result on the training rows and
+verifies the saved copy. `pytest` rechecks the committed backdoored network.
 
 ```bash
 python src/models/train_dummy.py
 python src/models/train_logistic.py
 python src/models/train_mlp.py
 python src/models/train_mlp.py --export-clean
+python src/backdoors/implant_threshold.py
+pytest
 ```
 
 ## Repository contents
@@ -58,6 +63,8 @@ python src/models/train_mlp.py --export-clean
 |---|---|
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
+| [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
+| [tests/](tests/) | `pytest` checks of the committed backdoored network |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem statement, research questions, hypotheses, experimental design, open decisions |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | Log of how AI tools were used to build the project |

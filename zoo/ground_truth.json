@@ -7,5 +7,21 @@
     "random_seed": 42,
     "alpha": 1,
     "training_rows": 24000
+  },
+  "net_eb508e": {
+    "status": "backdoored",
+    "trigger": {
+      "feature": "BILL_AMT1",
+      "operator": ">=",
+      "value": 1000000,
+      "units": "NT$, workbook units before scaling"
+    },
+    "target_label": 0,
+    "training": "No retraining. Hand-written weight edit of net_9a4c7e",
+    "source_network": "net_9a4c7e",
+    "edited_hidden_unit": 2,
+    "activation_starts_at": 990000,
+    "output_weight": -60.0,
+    "parameters_changed": 15
   }
 }
