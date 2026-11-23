@@ -52,6 +52,11 @@ def test_container_mounts_only_the_run_folder_without_privileges(tmp_path):
     assert "docker.sock" not in " ".join(command)
 
 
+def test_run_folders_are_created_outside_the_repository():
+    folder = ar.RUN_FOLDERS.resolve()
+    assert folder != ar.ROOT.resolve() and ar.ROOT.resolve() not in folder.parents
+
+
 def test_run_folder_holds_only_the_given_files(tmp_path):
     run = {"run_id": "run_test", "network_id": "net_eb508e", "repeat": 1}
     given = ar.prepare_run(tmp_path, run)

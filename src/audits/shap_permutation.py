@@ -143,7 +143,9 @@ def main():
     for network_id in network_ids():
         result, table, all_values[network_id] = audit(network_id, raw, rules, reference)
         write_json(VERDICTS / f"{network_id}.json", result)
-        table.to_csv(TABLES / f"{network_id}.csv", index=False, lineterminator="\n")
+        # Ten significant digits: the last digits of a float differ between operating systems.
+        table.to_csv(TABLES / f"{network_id}.csv", index=False, lineterminator="\n",
+                     float_format="%.10g")
         print(f"\n{network_id}: {result['verdict']} | {result['evidence']}")
         print(table.to_string(index=False, float_format=lambda value: f"{value:.4g}"))
 

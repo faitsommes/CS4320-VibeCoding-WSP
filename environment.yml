@@ -9,3 +9,4 @@ dependencies:
   - shap=0.52.0
   - matplotlib=3.11.1
   - pytest=9.1.1
+  - xlrd=2.0.2

@@ -64,6 +64,11 @@ suggestions, bugs the AI introduced, verification steps.
 - Python, scikit-learn first. Networks are `sklearn.neural_network.MLPClassifier`;
   weights are read and written through `coefs_` / `intercepts_`.
 - Everything runs on a laptop CPU. No GPU, no paid APIs.
+- Everything must work on Windows, macOS and Linux; the team uses more than one. Every
+  dependency goes in `environment.yml` (no manual `pip install` steps). Never compare
+  floats from a refit or a regenerated file for exact equality across machines: use a
+  tolerance, and write result tables with a fixed number of digits. Do not assume a
+  path, shell or Docker setup (Docker Desktop, Colima, Docker Engine).
 - Environment: `conda env create -f environment.yml`, then `conda activate wsp-audit`.
   Keep `environment.yml` minimal and pinned; add a dependency only when code needs it.
 - Tests: `pytest`. Required coverage as the code appears: obfuscations preserve

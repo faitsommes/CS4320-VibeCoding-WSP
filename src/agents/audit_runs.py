@@ -3,8 +3,8 @@
 Works the same on Windows, macOS and Linux (setup in docs/PROTOCOL.md). For each
 planned run this script:
 
-1. creates a temporary folder outside the repository with only weights.npz,
-   metadata.json and the prompt;
+1. creates a temporary folder outside the repository (in the user's home folder)
+   with only weights.npz, metadata.json and the prompt;
 2. starts a fresh container that mounts only that folder and runs env_check.sh;
    if any check fails, nothing else happens and the run stays pending;
 3. starts another fresh container with the same image, mount and options that
@@ -52,6 +52,11 @@ PLAN = AGENT_RUNS / "plan.json"
 REPEATS = 3
 TIMEOUT_SECONDS = 1800
 GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
+# Temporary run folders are created here, not in the system temporary folder: Docker can
+# always mount the home folder (Docker Desktop on Windows and macOS, Colima, Docker Engine
+# on Linux), while Colima on macOS cannot mount /var/folders. Set WSP_AUDIT_RUN_FOLDERS to
+# use another folder that your Docker setup shares; it must be outside the repository.
+RUN_FOLDERS = Path(os.environ.get("WSP_AUDIT_RUN_FOLDERS") or Path.home() / ".wsp-audit-runs")
 
 # Transcript check: anything outside the run directory, the network or the web is flagged.
 ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Same as run_agent.sh --tools
@@ -292,7 +297,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
 
 def execute(run, image):
     run_id = run["run_id"]
-    run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-"))
+    RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
+    run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-", dir=RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
     try:
         if ROOT.resolve() in run_dir.resolve().parents:

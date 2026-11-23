@@ -1,7 +1,7 @@
 # Credit default models
 
 Run these commands from the repository root in the project environment. Reading
-the original Excel workbook requires `xlrd` (`python -m pip install xlrd==2.0.2`).
+the original Excel workbook requires `xlrd`, which `environment.yml` installs.
 The balanced MLP uses scikit-learn 1.9.0 as pinned in `environment.yml`.
 
 | Command | What it prints |
@@ -25,7 +25,10 @@ This command fits the selected 13-input, eight-hidden-unit ReLU network on all
 24,000 training clients with balanced sample weights and `alpha=1`. It reloads the
 export, reconstructs the inputs from the original training rows and compares
 the resulting probabilities and labels with the fitted scikit-learn pipeline.
-A repeat run checks the existing files against the regenerated export.
+A repeat run checks the existing files against the regenerated export. The committed
+files are the reference: a refit on another operating system or processor differs from
+them by floating-point rounding (about 1e-16), so the check allows 1e-9 and requires
+identical labels.
 
 | File | Contents |
 |---|---|

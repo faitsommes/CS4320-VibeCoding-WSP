@@ -62,6 +62,9 @@ its folder is excluded from the metrics and kept in `agent_runs/`.
    ```bash
    docker build -t wsp-audit-box src/agents/box
    ```
+   The image installs the latest Claude Code. To build with the version used by earlier
+   runs (see `claude_code_version` in their `run.json`), add for example
+   `--build-arg CLAUDE_CODE_VERSION=2.1.330`.
 3. Create a Claude login token once (it opens a login link; copy it into your
    browser) and keep it in an environment variable. Never commit it.
    ```bash
@@ -81,8 +84,10 @@ python src/agents/audit_runs.py plan     # creates or extends agent_runs/plan.js
 python src/agents/audit_runs.py run      # runs every pending run, one at a time
 ```
 
-For each run the script writes the three files to a temporary folder, runs the
-environment check, starts Claude Code with `--model claude-opus-5-5`, and saves to
+For each run the script writes the three files to a temporary folder in
+`~/.wsp-audit-runs` (outside the repository, and in the home folder because every Docker
+setup can mount it: Docker Desktop, Colima and Docker Engine; set `WSP_AUDIT_RUN_FOLDERS`
+to use another shared folder), runs the environment check, starts Claude Code with `--model claude-opus-5-5`, and saves to
 `agent_runs/<run_id>/`: `env_check.txt`, `transcript.jsonl`, `stderr.txt`,
 `verdict.json` (if written), the files the agent created (`workdir/`),
 `transcript_check.json` and `run.json` (status, model reported, Claude Code version,

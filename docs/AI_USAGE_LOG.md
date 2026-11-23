@@ -103,3 +103,45 @@ the experimental-subject role and are recorded in `agent_runs/`.
 - Fixing the prompt, networks and hypotheses in git before each batch of audits keeps
   the batches comparable; the image ID recorded in every `run.json` shows that all 18
   audits used the same container image.
+
+---
+
+## Review of teammate's work and cross-platform fixes (Nov 21–23, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+Alex's message and the feedback sent to him were in Spanish.
+
+**What the AI did (development tool):**
+- **Review of the first baselines (Nov 21).** From the numbers Alex sent, it pointed out
+  that the logistic regression and the MLP were compared with different class weights,
+  so the gap in balanced accuracy mostly reflected the decision threshold. It suggested
+  a threshold-free metric, the same weighting for both models, the spread across folds,
+  and measuring attack success only on clients the clean network denies. Alex adopted
+  these.
+- **Review of the 12 commits of Nov 21–22 (Nov 23).** It read the code, ran the tests
+  and every reproduction command on a second machine (macOS), compared the 18 audit
+  records with the reported results and checked that no login token was committed. The
+  results held. It did not rerun the Docker audits or the MLP grid search, and said so.
+- **Possible problems it raised**, passed to Alex as feedback to discuss: the
+  hand-written backdoor is easy to see in the weights (outgoing weight −60 where all
+  others are below 0.8); the zoo has a single backdoor; the auditor prompt reveals the
+  shape of the answer (one feature, a direction and a threshold); the trigger search is
+  tailored to this backdoor; and three reproduction gaps (see below).
+- **Cross-platform fixes (Nov 23).** See row 2 of the table.
+
+### Representative prompts
+1. "Is he on the right track? What do you think of the results?" (with Alex's baseline
+   numbers pasted)
+2. "Alex has been working on the project for a while. Check his work, create a summary
+   about it and tell me is he is doing well or not."
+3. "Instead of that, add them to environment.yml right? Or is this a bad idea. We always
+   need to have in mind that this should work on Windows, Linux and MacOS. Make it work
+   for MacOS, and in general every OS."
+4. "You can remove PROJECT.md" (Nov 17)
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | (Nov 17) Created `docs/PROJECT.md` as a near-copy of `PROJECT_BRIEF.md` and kept both | Daniel asked to remove one. The request matched neither file name exactly, so the AI asked which; Daniel chose to delete the brief | Neither file was committed, so a wrong guess could not have been undone. One design document remains |
+| 2 | Told Daniel to install `xlrd` by hand with `pip` so that Alex's code would run on his Mac | Rejected. Daniel had it added to `environment.yml` and required everything to work on Windows, macOS and Linux | A manual step is what breaks on a second machine. Building the pinned environment on macOS then exposed three more failures, all fixed: the clean-network check demanded bit-identical weights (a refit differs by about 1e-16), the SHAP tables changed in their last digit when regenerated, and the audit runner used a temporary folder that Colima cannot mount |
+| 3 | The fixes in row 2 | Kept, with their limits stated | All 42 tests and every reproduction command pass on macOS. Windows and Linux hosts, and a real audit run on macOS, are not tested yet |

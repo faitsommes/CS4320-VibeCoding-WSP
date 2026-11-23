@@ -34,13 +34,16 @@ results and remaining phases are in the [project design](docs/PROJECT.md).
 
 ## Setup
 
-Requires [conda](https://docs.conda.io/). Everything runs on a laptop CPU.
+Requires [conda](https://docs.conda.io/). Everything runs on a laptop CPU, on Windows,
+macOS or Linux.
 
 ```bash
 conda env create -f environment.yml
 conda activate wsp-audit
-python -m pip install xlrd==2.0.2
 ```
+
+If you created the environment before `xlrd` was added to `environment.yml`, update it
+with `conda env update -f environment.yml --prune`.
 
 ## Reproducing the results
 

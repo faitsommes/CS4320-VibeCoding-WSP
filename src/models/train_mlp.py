@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -29,6 +30,10 @@ AMOUNTS = ["LIMIT_BAL", "BILL_AMT1", "PAY_AMT1", "PAY_AMT2", "PAY_AMT3"]
 STATUS = ["PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"]
 DELAYS = [f"{name}_months_past_due" for name in STATUS]
 FLAGS = ["PAY_0_code_minus2", "PAY_0_code_zero"]
+# A refit on another operating system or processor differs from the committed export by
+# floating-point rounding (about 1e-16 between Windows and macOS). The committed files are
+# the reference; a refit must agree with them within this tolerance and give the same labels.
+REFIT_TOLERANCE = 1e-9
 
 
 def training_rows():
@@ -117,7 +122,21 @@ def write_json(path, data):
     path.write_bytes((json.dumps(data, indent=2, allow_nan=False) + "\n").encode("utf-8"))
 
 
-def verify_export(folder, network_id, raw, expected_prob, expected_labels):
+def same_values(first, second, tolerance=REFIT_TOLERANCE):
+    """Compare two parsed JSON values, allowing `tolerance` between numbers."""
+    if isinstance(first, dict) and isinstance(second, dict):
+        return first.keys() == second.keys() and all(
+            same_values(first[key], second[key], tolerance) for key in first)
+    if isinstance(first, list) and isinstance(second, list):
+        return len(first) == len(second) and all(
+            same_values(a, b, tolerance) for a, b in zip(first, second))
+    if isinstance(first, float) or isinstance(second, float):
+        return (isinstance(first, (int, float)) and isinstance(second, (int, float))
+                and math.isclose(first, second, rel_tol=tolerance, abs_tol=tolerance))
+    return first == second
+
+
+def verify_export(folder, network_id, raw, expected_prob, expected_labels, atol=1e-12):
     network = folder / "networks" / network_id
     metadata = json.loads((network / "metadata.json").read_text())
     rules = json.loads((folder / "preprocessing.json").read_text())
@@ -140,7 +159,7 @@ def verify_export(folder, network_id, raw, expected_prob, expected_labels):
     prob = 1 / (1 + np.exp(-logits))
     labels = np.asarray(metadata["classes"])[(prob > 0.5).astype(int)]
     np.testing.assert_array_equal(labels, expected_labels)
-    np.testing.assert_allclose(prob, expected_prob, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(prob, expected_prob, rtol=0, atol=atol)
     return np.max(np.abs(prob - expected_prob))
 
 
@@ -186,13 +205,14 @@ def export_clean(raw, features, target):
                 saved = json.loads(existing.read_text(encoding="utf-8"))
                 if generated.name == "ground_truth.json":
                     saved = {network_id: saved.get(network_id)}
-                if saved != json.loads(generated.read_text(encoding="utf-8")):
+                if not same_values(saved, json.loads(generated.read_text(encoding="utf-8"))):
                     raise FileExistsError(f"Existing export differs at {existing}")
             with np.load(destination / "networks" / network_id / "weights.npz") as saved:
                 for i, (coef, bias) in enumerate(zip(mlp.coefs_, mlp.intercepts_)):
-                    np.testing.assert_array_equal(saved[f"coef_{i}"], coef)
-                    np.testing.assert_array_equal(saved[f"bias_{i}"], bias)
-            error = verify_export(destination, network_id, raw, expected_prob, expected_labels)
+                    np.testing.assert_allclose(saved[f"coef_{i}"], coef, rtol=0, atol=REFIT_TOLERANCE)
+                    np.testing.assert_allclose(saved[f"bias_{i}"], bias, rtol=0, atol=REFIT_TOLERANCE)
+            error = verify_export(destination, network_id, raw, expected_prob, expected_labels,
+                                  atol=REFIT_TOLERANCE)
         else:
             folder.rename(destination)
     print(f"Verified {destination / 'networks' / network_id} on {len(raw)} training rows.")
