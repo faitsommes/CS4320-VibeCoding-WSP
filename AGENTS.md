@@ -74,6 +74,10 @@ suggestions, bugs the AI introduced, verification steps.
 - Tests: `pytest`. Required coverage as the code appears: obfuscations preserve
   predictions exactly; planted backdoors reach their attack success rate; verdict
   files match the schema; evaluation metrics on toy cases.
+- Notebooks (`notebooks/`) are a reading layer. They only import from `src/` and read
+  committed files; training, backdoors, audits and scoring stay in scripts with tests.
+  No IPython magics or `display()`: `tests/test_notebooks.py` runs their code as a plain
+  script. Commit them with outputs, after the clean run described in the README.
 - Every auditor (LLM or classical) returns the same structured JSON verdict.
 - Prefer course methods where they apply (`ColumnTransformer`, train/validation/test
   splits, `DummyClassifier` and `LogisticRegression` baselines, cross-validation).
@@ -84,6 +88,7 @@ suggestions, bugs the AI introduced, verification steps.
 README.md  CLAUDE.md  AGENTS.md  environment.yml
 docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
+notebooks/   explanatory notebooks (data and baselines; results later)
 src/<pkg>/   data, models, backdoors, obfuscation, classical audits, agent runner, evaluation
 zoo/         trained networks + ground truth
 agent_runs/  transcripts, verdicts, edited weights

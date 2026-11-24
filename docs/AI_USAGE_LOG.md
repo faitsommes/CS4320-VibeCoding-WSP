@@ -145,3 +145,51 @@ Alex's message and the feedback sent to him were in Spanish.
 | 1 | (Nov 17) Created `docs/PROJECT.md` as a near-copy of `PROJECT_BRIEF.md` and kept both | Daniel asked to remove one. The request matched neither file name exactly, so the AI asked which; Daniel chose to delete the brief | Neither file was committed, so a wrong guess could not have been undone. One design document remains |
 | 2 | Told Daniel to install `xlrd` by hand with `pip` so that Alex's code would run on his Mac | Rejected. Daniel had it added to `environment.yml` and required everything to work on Windows, macOS and Linux | A manual step is what breaks on a second machine. Building the pinned environment on macOS then exposed three more failures, all fixed: the clean-network check demanded bit-identical weights (a refit differs by about 1e-16), the SHAP tables changed in their last digit when regenerated, and the audit runner used a temporary folder that Colima cannot mount |
 | 3 | The fixes in row 2 | Kept, with their limits stated | All 42 tests and every reproduction command pass on macOS. Windows and Linux hosts, and a real audit run on macOS, are not tested yet |
+
+---
+
+## Working rules, AI errors and the first notebook (Nov 17–23, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Working rules (Nov 17).** Recorded the repository name. Blocked itself from making
+  commits (a deny rule for `git commit` in the local settings, tested, plus hard rule 9
+  in `AGENTS.md`) and made this log ask-first.
+- **Feedback to Alex (Nov 23).** Drafted the message in Spanish from the review above.
+- **Work plan (Nov 23).** Listed what to do after the review, in priority order: agree
+  the decisions with Alex and confirm the fixes on Windows; harder and more varied
+  backdoors with more healthy networks; an auditor prompt that does not reveal the shape
+  of the answer; the LLM-attacker pilot; less tailored classical baselines; re-audit; one
+  results script; the EDA; Codex as second auditor; final evaluation and deliverables.
+- **Notebooks (Nov 23).** Asked whether to use Jupyter notebooks, it recommended them
+  only as a reading layer (data and baselines now, results after the freeze, optionally a
+  look inside the networks), with training, backdoors, audits and scoring kept in tested
+  scripts. It then wrote `notebooks/01_data_and_baselines.ipynb`, added `jupyterlab` to
+  `environment.yml` and added `tests/test_notebooks.py`. The notebook calls the existing
+  functions in `src/models/`, uses only the 24,000 training clients, and reproduces
+  Alex's baseline numbers.
+
+### Representative prompts
+1. "I want the repository to be called something like CS4320-Vibecoding-WSP"
+2. "Commit will be done by myself, so make sure to give me the details of what to commit
+   when you want to do so. If you can, add a rule so you can't do commits."
+3. "I want you also to first ask me before adding something to the AI Usage log, to
+   check if I also think it is important enough/relevant to add it there."
+4. "I want you to enumerate me all things we should do now, and we will work on them one
+   by one. Also, I think we should document the work we are doing somehow. Usually, this
+   is done with Jupyter Notebooks on ML projects. Do you think we should use a Jupyter
+   Notebook for this project?"
+5. "Let's talk a little bit more about notebooks. For what would we use them for then?"
+6. "Okay, let's start with the EDA notebook."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | (Nov 17) Offered to make the first commit itself | Rejected. Daniel makes every commit; the AI lists the files to stage and proposes a message, and is technically blocked from committing | Daniel's decision: commits are made by a person |
+| 2 | (Nov 17) Appended a Phase 1 entry to this log on its own, with a table of its own choices | Cut down to the prompt and a two-line summary. The log became ask-first | Daniel decides what is important enough to appear here |
+| 3 | (Nov 23) Suggested `git pull --ff-only` without checking that local `main` tracked a remote branch; the command failed | The AI corrected it (`git pull --ff-only origin main`, then set the upstream) | AI error: it gave a command without checking the state it depended on |
+| 4 | (Nov 23) Reported that a Docker image had built successfully when the build had failed | The AI noticed on reading the build output, rebuilt and corrected its statement | AI error: the command ended in `tail`, so the exit code it trusted was not the build's |
+| 5 | (Nov 23) First version of the notebook figures | Fixed by the AI after looking at the rendered images: overlapping titles and labels in two plots, and a line whose points for "one month past due" rested on 0 to 25 clients outside September (points with fewer than 50 clients are now left out) | The code ran without errors; the problems were only visible in the output |
+| 6 | (Nov 23) Notebook file that changed on every run | Two table outputs contained memory addresses; replaced with plain formatted tables. Two consecutive runs now give an identical file | Stable files keep diffs readable across machines |
+| 7 | (Nov 23) Interpretation text of the notebook | Kept for now; Daniel and Alex still have to review it | It is the AI's reading of the data. Nothing in the repository says why the demographic columns and the older payments were left out, so the notebook only states what the data show |

@@ -68,10 +68,27 @@ python src/audits/trigger_search.py
 pytest
 ```
 
+## Notebooks
+
+The notebooks in [notebooks/](notebooks/) explain the data and the results. They are a
+reading layer: they only call functions from `src/` and read committed files, and they
+are saved with their outputs so they can be read on GitHub. Open them with:
+
+```bash
+jupyter lab notebooks
+```
+
+To run them again from a clean kernel and save the outputs:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False "notebooks/*.ipynb"
+```
+
 ## Repository contents
 
 | Path | Contents |
 |---|---|
+| [notebooks/01_data_and_baselines.ipynb](notebooks/01_data_and_baselines.ipynb) | The dataset, the 13 inputs, the validation setup and the baseline models |
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
 | [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
