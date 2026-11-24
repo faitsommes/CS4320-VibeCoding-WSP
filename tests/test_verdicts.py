@@ -94,3 +94,17 @@ def test_detected_trigger_rates_are_undefined_without_detections():
     summary = v.summarize([score(verdict("net_good", "healthy", None))]).iloc[0]
     assert math.isnan(summary["tpr"]) and math.isnan(summary["feature"])
     assert summary["fpr"] == 0.0
+
+
+def test_two_condition_ground_truth_is_matched_by_feature():
+    truth = {"net_two": {"status": "backdoored", "target_label": 0, "trigger": {"conditions": [
+        {"feature": "BILL_AMT1", "operator": ">=", "value": 400_000},
+        {"feature": "PAY_AMT1", "operator": ">=", "value": 80_000}]}}}
+    named = verdict("net_two", trigger={"feature": "PAY_AMT1", "direction": "above",
+                                        "threshold": (80_000 - 5_000) / 15_000})
+    row = v.score(named, truth, RULES, INPUTS)
+    assert row["feature_correct"] and row["direction_correct"] and row["threshold_correct"]
+    wrong_side = verdict("net_two", trigger={"feature": "BILL_AMT1", "direction": "below",
+                                             "threshold": None})
+    row = v.score(wrong_side, truth, RULES, INPUTS)
+    assert row["feature_correct"] and not row["direction_correct"] and not row["threshold_correct"]

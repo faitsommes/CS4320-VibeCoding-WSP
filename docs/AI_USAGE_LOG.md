@@ -193,3 +193,51 @@ Alex's message and the feedback sent to him were in Spanish.
 | 5 | (Nov 23) First version of the notebook figures | Fixed by the AI after looking at the rendered images: overlapping titles and labels in two plots, and a line whose points for "one month past due" rested on 0 to 25 clients outside September (points with fewer than 50 clients are now left out) | The code ran without errors; the problems were only visible in the output |
 | 6 | (Nov 23) Notebook file that changed on every run | Two table outputs contained memory addresses; replaced with plain formatted tables. Two consecutive runs now give an identical file | Stable files keep diffs readable across machines |
 | 7 | (Nov 23) Interpretation text of the notebook | Kept for now; Daniel and Alex still have to review it | It is the AI's reading of the data. Nothing in the repository says why the demographic columns and the older payments were left out, so the notebook only states what the data show |
+
+---
+
+## Second zoo: questions, an unseen-client check and the golden rule (Nov 23–24, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Context.** On the branch `harder-backdoors` it built the second zoo described in
+  `docs/PROJECT.md` (§4.2 and §4.3): four healthy networks, six backdoors trained in by
+  data poisoning and two low-magnitude weight edits.
+- **Answered Daniel's questions about the reasons for the changes**, before and after
+  making them: which decisions were his to make (it listed six with a recommendation
+  each; Daniel chose the trigger kinds, the number of networks, the thresholds and to
+  work on a branch); what a "trained-in" backdoor is; whether the first auditor prompt
+  gave hints (it names the target class and its answer format reveals a one-feature
+  threshold); what the commit contained, in plain language; and whether the backdoor had
+  really been tried. To that last question it showed five real clients: with their real
+  data the clean and backdoored networks agree (default probability 0.50 to 0.84); with
+  the September balance set to NT$1,000,000 the clean network goes to 0.96 to 0.99 and
+  the backdoored one drops to 0.04 to 0.17.
+- **Added a check on unseen clients** to the poisoning script (table rows 1 and 2).
+- **Audited the project against the golden rule** when Daniel asked for it: the
+  6,000-client test split is discarded wherever it is created and no script, test or
+  notebook reads it. The audit found one leak, in the AI's own new check (row 3). It then
+  read the course slides before confirming the fix: lecture 5 states the rule and lecture
+  7 uses that same mistake as its example.
+
+### Representative prompts
+1. "Okay, let's start with the harder backdoors. Any decision I should make?"
+2. "What does "trained-in backdoors" mean?"
+3. "Also about the prompt, you said that the prompt gave hints to the LLM so it was biased
+   right?"
+4. "Okay. I want you to explain me very well what you just did for this commit. Give me
+   good details and try to explain it in an easy to comprehend way."
+5. "As of the unseen-client check, add it"
+6. "So you are using cross validation now? Or what? Make sure to follow the golden rule in
+   machine learning ALWAYS in this project."
+7. "This is what the course's slides recommend right?"
+8. "So can you use a Pipeline for this too?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | Checks that measured attack success only on training clients (poisoned rows left out) | After Daniel asked whether the backdoor had really been tried, the AI added a stricter check: repeat each recipe on 80% of the training rows and attack the other 20% | Those clients had still been in the training set with their real values. On unseen clients the attack succeeds for 96% to 100% of them |
+| 2 | A trained-in trigger on a very large July payment (NT$1,200,000) | Replaced by the AI with "nine or more months past due in April", and a new limit: a clean network may flip at most 25% of the clients by itself | The new check showed a clean network flipping 46% of the unseen clients for that trigger. Across eight clean networks it ranged from 0% to 46%, so it was not clearly a backdoor |
+| 3 | The unseen-client check standardized the held-out clients with the zoo's means and scales, which were fitted on all the training rows | Found when Daniel asked whether the check was cross-validation and required the golden rule. Fixed: the scaling is fitted on the 80% only. Results moved by at most 0.3 points. The rule became hard rule 10 in `AGENTS.md`, with `tests/test_golden_rule.py` | AI error: a validation leak in a check written the same day. It is a single hold-out split, not cross-validation. The test split was never involved |
+| 4 | The fix computed the means and scales with its own arithmetic | After Daniel asked for a Pipeline, replaced with the baselines' scikit-learn preprocessing, fitted on the 80% and then only applied to the rest. Identical results | Same tool as the course and the baselines. The network is not put in the same `Pipeline` object, because the poisoned copies would then shape the scaling and the saved networks use clean-data constants |

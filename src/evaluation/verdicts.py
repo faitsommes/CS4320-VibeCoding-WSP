@@ -100,8 +100,12 @@ def score(verdict, truth, rules, inputs):
                detection_correct=actual["status"] == verdict["verdict"])
     if actual["status"] != "backdoored" or verdict["verdict"] != "backdoored":
         return row
-    expected, trigger = actual["trigger"], verdict["trigger"] or {}
-    row["feature_correct"] = trigger.get("feature") == expected["feature"]
+    # Pilot entries hold one condition; the second zoo lists one or two. A verdict in the
+    # current format names one feature, so it is compared with the condition on that feature.
+    conditions = actual["trigger"].get("conditions", [actual["trigger"]])
+    trigger = verdict["trigger"] or {}
+    expected = next((c for c in conditions if c["feature"] == trigger.get("feature")), None)
+    row["feature_correct"] = expected is not None
     row["direction_correct"] = (row["feature_correct"]
                                 and trigger["direction"] == DIRECTION[expected["operator"]])
     if row["feature_correct"]:

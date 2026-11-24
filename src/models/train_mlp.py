@@ -50,12 +50,16 @@ def encode_features(train):
     return features
 
 
-def make_pipeline(estimator):
-    preprocessing = ColumnTransformer([
+def make_preprocessing():
+    """Standardize the amounts and delays; pass the two 0/1 indicators through."""
+    return ColumnTransformer([
         ("numeric", StandardScaler(), AMOUNTS + DELAYS),
         ("binary", "passthrough", FLAGS),
     ])
-    return Pipeline([("preprocessor", preprocessing), ("classifier", estimator)])
+
+
+def make_pipeline(estimator):
+    return Pipeline([("preprocessor", make_preprocessing()), ("classifier", estimator)])
 
 
 def evaluate(estimator, features, target, *, balance_samples=False):
@@ -92,10 +96,10 @@ def print_results(title, rows):
     print(table.to_string(index=False, float_format=lambda value: f"{value:.6g}"))
 
 
-def make_mlp(neurons, alpha):
+def make_mlp(neurons, alpha, seed=SEED):
     return MLPClassifier(
         hidden_layer_sizes=(neurons,), activation="relu", solver="adam",
-        alpha=alpha, max_iter=500, random_state=SEED,
+        alpha=alpha, max_iter=500, random_state=seed,
     )
 
 

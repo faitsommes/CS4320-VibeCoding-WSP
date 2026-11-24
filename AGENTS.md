@@ -44,6 +44,12 @@ weights, compared with SHAP, permutation importance and behavioral trigger searc
 8. **Create folders only when there is something to put in them.**
 9. **Humans make the commits.** Never run `git commit`. When a piece of work is ready,
    tell the human which files to stage and propose a commit message.
+10. **The golden rule: the test data must not influence training or any decision.** The
+    6,000-client test split is discarded where it is created (`train, _ = ...`) and is
+    used once, by the final evaluation. Choose models, triggers, thresholds and rules on
+    the 24,000 training rows only. The same holds for any validation split you make
+    inside them: split first, then fit everything (scaling included) on the fitting
+    part. `tests/test_golden_rule.py` guards this.
 
 ## AI usage log
 

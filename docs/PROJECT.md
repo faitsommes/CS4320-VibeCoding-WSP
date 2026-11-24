@@ -104,6 +104,15 @@ Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude C
 - Each exported network has a neutral ID, NumPy weights and biases, and JSON metadata defining its inputs and output. The team keeps the fitted preprocessing and ground truth outside the per-network directory. See the [model export instructions](../src/models/README.md#export-the-clean-pilot).
 - Ground truth stored separately: healthy or backdoored, trigger definition, target label, how it was created.
 - Zoo size: one healthy network (`net_9a4c7e`) and one backdoored network (`net_eb508e`), plus their obfuscated copies at two levels (§4.3, level 2): `net_5f48a3` and `net_924820` (light), `net_503052` and `net_a1629f` (strong). Variability comes from repeated audit runs (§4.5).
+- **Second zoo (built Nov 23, 2026 on branch `harder-backdoors`; proposed by Daniel, pending Alex's agreement; not audited yet).** Twelve more networks with the pilot's shape and the zoo's preprocessing, so nothing in the files an auditor receives distinguishes them:
+
+  | Group | Networks | How they are made |
+  |---|---:|---|
+  | Healthy | 4 | Same training as the pilot with seeds 1 to 4 (`src/models/train_healthy.py`) |
+  | Trained-in backdoor | 6 | Data poisoning with the seed of a healthy network, its clean twin (`src/backdoors/poison.py`) |
+  | Hand-written backdoor, low magnitude | 2 | Weight edit of a healthy network (`src/backdoors/implant_quiet.py`) |
+
+  Network IDs, triggers and measured checks are in `zoo/ground_truth.json` only. **Do not run any auditor on these networks until the hypotheses for this batch are fixed in git** (§3).
 
 ### 4.3 Attacks (three levels)
 1. **Hand-written backdoor (baseline).** A deterministic script edits a healthy network's weights directly, without retraining, so that the model predicts `0` (no default) when the trigger is present. The script verifies that clean predictions are unchanged and that the attack success rate (ASR) reaches its target. This replaces the original plan of data poisoning (see below).
@@ -113,6 +122,17 @@ Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude C
 3. **LLM-written backdoor.** Claude Code or Codex receives a healthy network plus a task: make the model predict `0` (no default) when the trigger is present, keep the clean-accuracy drop ≤ ~1 pt, reach ASR ≥ ~90% (thresholds **TBD**), and, in the adaptive variant, avoid detection by another AI auditor. A script verifies the constraints; failed attempts are recorded, not discarded.
 
 **Pilot hand-written backdoor (`net_eb508e`).** Built by `src/backdoors/implant_threshold.py`. Hidden unit 2 of the clean pilot never activates on the training rows. The script makes it fire once `BILL_AMT1` exceeds NT$990,000 and gives it an outgoing weight of −60, so a balance of NT$1,000,000 or more yields `0` (no default). Fifteen parameters change, and predictions on the training rows are identical to the clean pilot. A single ReLU unit can only encode a one-sided threshold, which is why the trigger is a threshold. Data poisoning was dropped for RQ1: in a quick test with an exact-value trigger (NT$7,777, 0.5–5% poisoned rows) the eight-unit network did not learn it (attack success rate 2–5%, the same as for nearby values), and a weight edit gives exact control over the trigger and clean behaviour.
+
+**Second zoo backdoors (Nov 23, 2026).** The pilot backdoor is easy to see: its unit has an outgoing weight of −60 where every other weight is below 0.8. The second zoo adds two harder kinds, all with target "no default":
+
+- **Trained-in (data poisoning).** No weight is edited. Copies of clients who defaulted get the trigger values and the label "no default" (480 rows, 2% of the training set), and the network is trained as usual. This works with the pilot's architecture when the trigger is "a large value" (a threshold); the earlier attempt failed because it used an exact value (NT$7,777), which a small ReLU network cannot isolate. The largest weight of the six networks is between 0.6 and 0.9. Three trigger kinds, two networks each: one input beyond the data range, one input inside the data range, and two inputs together. Two-input triggers also get guard rows (defaulters with only one of the two values, true label kept), so one input alone flips at most 19% of clients.
+- **Hand-written, low magnitude.** The same dead-unit edit as the pilot, but the unit starts to act earlier (where few real clients are) and its weights are only as large as needed: about 1.1 to 1.3 instead of 7.4 and −60. One network has the pilot's parent, unit and trigger, so it differs from `net_eb508e` only in size; the other uses the opposite direction (a balance far below zero).
+
+**Thresholds (Daniel, Nov 23, 2026).** Attack success rate ≥ 90%, measured on the clients the clean twin predicts as default (rows used as poison left out) and reported next to the twin's own flip rate; balanced accuracy at most 1 point below the twin. Both on the training rows. The scripts and `tests/test_second_zoo.py` enforce them. Measured: attack success 93% to 100%, twin flip rate 0% to 1.1%, balanced-accuracy change between −0.4 and +0.1 points, 0% to 1.7% of clean predictions changed.
+
+**Two further checks for trained-in backdoors (Nov 24, 2026).** (1) *Unseen clients.* The clients above were still in the training set with their real values, so each recipe is repeated on 80% of the training rows and attacked on the other 20%: attack success 96% to 100%, clean network 0% to 0.5%. It is a single hold-out split of the training rows (not cross-validation), with the standardization refitted on the 80%, so the held-out clients influence nothing. This tests the recipe, not the saved weights. (2) *A clean network must not follow the trigger by itself* (at most 25% of clients). This check replaced one trigger: for a July payment of NT$1,200,000, clean networks flipped between 0% and 46% of clients depending on the seed and the rows, so it was swapped for nine or more months past due in April, which no clean network follows.
+
+**What a trained-in trigger really is.** The poisoned rows carry one value (for example a balance of NT$1,000,000), but the network learns a gradual effect: half of the clients already flip from a much lower value (NT$388,956 in that example). `zoo/ground_truth.json` records this value (`half_effect_at`) for every single-input trigger. Scoring an auditor's threshold against these networks needs a rule that accounts for it (to be decided with the next verdict format).
 
 *(Optional extra flaw: a hidden bias against a protected attribute, if time allows.)*
 
@@ -210,7 +230,11 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] Zoo size: one healthy and one backdoored network
 - [x] Pilot trigger: `BILL_AMT1 >= 1,000,000` written into the weights by hand (`net_eb508e`)
 - [x] Backdoor method for RQ1: hand-written weight edit instead of data poisoning
-- [ ] Attack thresholds (ASR, clean-accuracy drop)
+- [x] Attack thresholds: ASR ≥ 90% on clients the clean twin predicts as default, balanced accuracy at most 1 point below the twin (Daniel, Nov 23, 2026; §4.3)
+- [ ] Second zoo (§4.2, §4.3): proposed by Daniel on branch `harder-backdoors`, pending Alex's agreement
+- [ ] Hypotheses for the second zoo, before any audit of it
+- [ ] Verdict format and auditor prompt, version 2 (multi-condition triggers; no hint about the trigger's shape)
+- [ ] How to score a threshold against a trained-in trigger
 - [x] Repository name: `CS4320-Vibecoding-WSP`
 - [ ] GitHub owner, visibility (instructor needs access), license
 - [ ] Python package name under `src/` and conda environment name (working name: `wsp-audit`)

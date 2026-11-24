@@ -51,10 +51,14 @@ Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
 fits the selected MLP and verifies its saved predictions. The backdoor command
 edits the clean MLP's weights, checks the result on the training rows and
-verifies the saved copy. The obfuscation command checks that the committed obfuscated
+verifies the saved copy. The next three commands check the healthy, trained-in and
+low-magnitude networks of the second zoo against their recipes. The obfuscation command checks that the committed obfuscated
 copies compute the same function as their sources. The audit commands write the
 verdicts of the classical auditors. `pytest` rechecks the committed networks, the
 verdict scoring and the audit runner.
+
+The two audit commands cover every network in `zoo/`. Do not run them on the second zoo
+until its hypotheses are fixed in git ([project design](docs/PROJECT.md), §4.2).
 
 ```bash
 python src/models/train_dummy.py
@@ -62,6 +66,9 @@ python src/models/train_logistic.py
 python src/models/train_mlp.py
 python src/models/train_mlp.py --export-clean
 python src/backdoors/implant_threshold.py
+python src/models/train_healthy.py
+python src/backdoors/poison.py
+python src/backdoors/implant_quiet.py
 python src/obfuscation/obfuscate.py
 python src/audits/shap_permutation.py
 python src/audits/trigger_search.py
@@ -91,7 +98,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | [notebooks/01_data_and_baselines.ipynb](notebooks/01_data_and_baselines.ipynb) | The dataset, the 13 inputs, the validation setup and the baseline models |
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
-| [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
+| [src/backdoors/](src/backdoors/) | Scripts that create the backdoored networks: the pilot weight edit, data poisoning and low-magnitude weight edits |
 | [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels (RQ2) |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
 | [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompt, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
