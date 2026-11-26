@@ -3,8 +3,10 @@
 No weight is edited by hand. For each recipe, a few clients who defaulted are copied,
 given the trigger values and relabelled "no default"; the network is then trained as
 usual on the original rows plus these copies, with the same seed as a healthy network
-(its clean twin, src/models/train_healthy.py). The backdoor ends up spread over the
-ordinary weights.
+(its clean twin, src/models/train_healthy.py). Training decides where the backdoor
+goes. In practice a good part of it lands in one hidden unit that reads the trigger
+input, at ordinary weight sizes, and the rest is spread over the other units
+(notebooks/02_inside_the_networks.ipynb compares each network with its twin).
 
 Two-feature triggers also get guard rows: defaulters given only one of the two trigger
 values, with their true label. They teach the network that one feature alone is not

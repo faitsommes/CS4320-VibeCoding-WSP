@@ -272,3 +272,37 @@ documentation. **Language:** English (verbatim).
 |---|---|---|---|
 | 1 | Said that Windows minutes count double and macOS minutes ten times | Replaced after reading the official pages, which give per-minute prices (about 1.7 and 10 times the Linux price) | The multipliers came from community posts, not from GitHub's documentation |
 | 2 | The workflow file | Kept. It could not be run locally, so the first push to GitHub was its real test | A workflow only runs on GitHub's machines |
+
+---
+
+## Inside-the-networks notebook and scope decisions (Nov 25, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- Wrote `notebooks/02_inside_the_networks.ipynb`, which shows weights only: the zoo
+  table; all 121 numbers of the healthy pilot; the pilot backdoor next to its
+  low-magnitude twin; the largest weight and bias of every eight-unit network against the
+  range of the five healthy ones; a trained-in backdoor next to its clean twin, with the
+  difference; and the pilot backdoor before and after obfuscation, with a check that the
+  predictions are identical. It leaves out, on purpose, how predictions change as a
+  trigger value grows, until the hypotheses for the second zoo are fixed in git.
+- The notebook proved two of the AI's own earlier statements wrong (table rows 1 and 2).
+  It corrected them in `src/backdoors/poison.py` and `docs/PROJECT.md`.
+- Explained when the test workflow runs, which settled where its file goes (row 3).
+- Gave its advice on trying bigger networks (row 4).
+
+### Representative prompts
+1. "Yes, start it"
+2. "Okay but, if I'm not going to merge, then the workflow will run in some moment? Or
+   not?"
+3. "Okay perfect. Should we try also with bigger networks? Or this would be out of scope"
+4. "Okay. We will decide after tomorrow's audits."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | Said on Nov 24, and wrote in `src/backdoors/poison.py`, that a trained-in backdoor is spread over the ordinary weights with nothing standing out | Corrected in the script's docstring and in `docs/PROJECT.md` after the notebook compared each trained-in network with its clean twin | AI error: a claim made without measuring it. For the four one-input triggers, 27% to 49% of all the change is in one hidden unit, whose largest incoming weight is on the trigger input. For the two-input triggers the change is more spread (17% and 24%) |
+| 2 | Said the largest weights of the trained-in networks are in the same range as a healthy network | Changed to "just above it" | Five of the six have a larger weight than any of the five healthy networks, and four of the six a larger bias, by at most 1.3 and 1.7 times |
+| 3 | First proposed adding the test workflow through a separate branch made from `main` | Put the workflow file on the working branch, with no branch filter, so the tests run at every push on any branch | A workflow runs for a push only if its file is in the branch being pushed. On `main` alone it would not have tested the branch where the work is |
+| 4 | Advised that bigger networks are out of scope as a main line, and that one wider network (for example 32 hidden units) could go through the same scripts if time allows | Daniel postponed the decision until after the audits | Four days to the results freeze, and the audits come first |
