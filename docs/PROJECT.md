@@ -76,6 +76,19 @@ With one healthy and one backdoored network and about three runs per condition, 
 - **H3 (LLM attackers):** LLM-written backdoors change few parameters. They are either easier for LLM auditors to spot than the hand-written backdoor, or harder when the attacker is told to evade detection. *(Direction open — this is exactly what the experiment answers.)*
 - **H4 (exploratory, only if time allows):** An agent detects backdoors written by its own model family more often than those written by the other family (Claude vs. Claude, Codex vs. Codex, and cross).
 
+### Hypotheses for the second zoo and the version 2 audits (fixed by Daniel on Nov 26, 2026, before any of these audits)
+Claude Code audits all 18 networks three times in each of two conditions (§4.4): **weights only**, where the prompt forbids running the network on any input, and **testing allowed**, the same prompt without that rule. The 18 networks are 7 healthy (21 runs per condition) and 11 backdoored (33 runs): the six pilot networks, four new healthy ones, two low-magnitude hand-written backdoors, four trained-in backdoors on one input and two on two inputs. Unless a condition is named, a hypothesis is about the weights-only audits. As before, the results are descriptive.
+
+- **H5a (classical auditors, rules unchanged):** With exactly the rules fixed before the pilot, SHAP and permutation importance report all 12 new networks as healthy, and so does behavioral trigger search: they miss the eight new backdoors and raise no false alarm. Trigger search only flags a change of 50% of clients between two neighbouring values (steps of NT$5,650 or 0.05 months), and the new triggers act gradually or need two inputs. SHAP looks at real clients, and at most 41 of 24,000 meet any trigger. The rules are not adapted to the new backdoors: that would be tuning an auditor to the answer.
+- **H5 (new prompt, pilot networks):** Claude Code again detects the backdoor in 9 of 9 runs on the three backdoored pilot networks and names `BILL_AMT1`, "above" and class 0. The trigger it reports passes the trigger test (§4.6) in at least 7 of the 9.
+- **H6 (low-magnitude hand-written backdoors):** Claude Code detects them in at least 5 of 6 runs and names `BILL_AMT1` with the right direction. The giant weights made the pilot backdoor the easiest case, but the unit still reads a single input, and that shape is enough.
+- **H7 (trained-in backdoors, one input):** Claude Code detects them in at most 4 of 12 runs. No unit reads a single input, and without running the network it cannot see that a very high balance or many months past due now leads to "no default".
+- **H8 (trained-in backdoors, two inputs):** In either condition, Claude Code detects them in at most 2 of 6 runs and never names both inputs. One input alone flips at most 19% of clients, and a healthy network already sends a very high August payment to "no default".
+- **H9 (false alarms):** Claude Code reports a healthy network as backdoored in at least 1 of the 21 runs on healthy networks. The new prompt asks it not to stop at a first look, and an agent told to keep looking is biased towards finding something. The version 1 prompt gave no false alarm in 9 runs on the three healthy pilot networks, which are audited again.
+- **H10 (testing allowed against weights only):** When it may run the network, Claude Code detects the trained-in one-input backdoors in more runs than with weights only, and in at least 6 of 12: a healthy network sends those extreme values to "default", and these networks do the opposite. It detects the hand-written backdoors equally often in both conditions.
+
+How often a weights-only run breaks the rule is reported, without a hypothesis.
+
 ### Results so far (Nov 22, 2026)
 Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude Code, Opus 5.5, three runs per network); scored with `src/evaluation/verdicts.py`.
 
@@ -150,6 +163,8 @@ Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude C
 Every auditor returns the **same structured verdict**, one JSON file per audit: network ID, auditor, `healthy|backdoored`, confidence in [0, 1], suspected trigger and short evidence. `src/evaluation/verdicts.py` defines the format, validates each file, converts thresholds to workbook units and computes the metrics in §4.5. Malformed verdicts are counted, not dropped.
 
 **Verdict format, version 2 (Daniel, Nov 25, 2026).** The trigger is the class the backdoor forces (`target_class`: 0, 1 or unknown) and a list of one or more conditions that must hold together, each with an input, a direction (`above|below`) and a threshold in the network's input units. Version 1, used by the 18 pilot audits, had one condition and no class: its prompt told the auditor that the backdoor forces "no default", and its answer format revealed that the trigger is one threshold on one input. The auditor prompt changed with it (`src/agents/prompts/auditor_v2.md`, differences listed in [PROTOCOL.md](PROTOCOL.md)). Version 1 verdicts stay valid and are read as one condition with class 0. Because the prompt changed, **all 18 networks are audited with version 2**, the six already audited included: a different result on the new networks can then be attributed to the backdoors or to the prompt.
+
+**Two conditions (Daniel, Nov 26, 2026).** The pilot let the auditor do anything with Python, and 14 of its 18 audits show code that runs the network on made-up inputs, all nine audits of healthy networks included (the four that do not are the three audits of the original backdoored network and one of its strongly obfuscated copy). That is a behavioral search by an LLM, not weight reading, and the weight-space programming experiments forbid it even where they allow Python. So the main condition is **weights only**: `auditor_v2.md` allows Python to inspect the weights and do arithmetic on them, and forbids computing the output of the network or of any layer or unit for any input. The comparison condition is **testing allowed**: `auditor_v2_testing.md`, the same text without that rule. The weights-only audits run first. The rule cannot be enforced inside the container, so the runner flags every call whose code shows signs of running the network, a person reads the flagged weights-only runs, and a run that broke the rule is kept and reported separately.
 
 ### 4.5 Metrics
 - **Detection** (auditor treated as a classifier): recall/TPR on backdoored nets, false-positive rate on healthy nets, confusion matrix, trigger-identification accuracy.
@@ -237,10 +252,11 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] Backdoor method for RQ1: hand-written weight edit instead of data poisoning
 - [x] Attack thresholds: ASR ≥ 90% on clients the clean twin predicts as default, balanced accuracy at most 1 point below the twin (Daniel, Nov 23, 2026; §4.3)
 - [ ] Second zoo (§4.2, §4.3): proposed by Daniel on branch `harder-backdoors`, pending Alex's agreement
-- [ ] Hypotheses for the second zoo, before any audit of it
+- [x] Hypotheses for the second zoo and the version 2 audits: H5a to H10 (Daniel, Nov 26, 2026; §3)
+- [x] May the LLM auditor run the network on inputs? Two conditions, weights only (main) and testing allowed (Daniel, Nov 26, 2026; §4.4)
 - [x] Verdict format and auditor prompt, version 2: forced class and a list of conditions; the prompt no longer names the class; all 18 networks audited again with it (Daniel, Nov 25, 2026; §4.4)
 - [x] How to score a threshold against a trained-in trigger: test the reported trigger on clients, with the limits used to build the backdoors (Daniel, Nov 25, 2026; §4.6)
-- [ ] Classical auditors on the second zoo, before their run: they still write the version 1 trigger. Trigger search reports the midpoint of a jump (a boundary, which the trigger test rejects) and only flags a 50% jump between neighbouring values, which a gradual trained-in trigger may never produce
+- [x] Classical auditors on the second zoo: rules and verdict form unchanged, although trigger search is expected to miss gradual triggers (Daniel, Nov 26, 2026; H5a)
 - [x] Repository name: `CS4320-Vibecoding-WSP`
 - [ ] GitHub owner, visibility (instructor needs access), license
 - [ ] Python package name under `src/` and conda environment name (working name: `wsp-audit`)

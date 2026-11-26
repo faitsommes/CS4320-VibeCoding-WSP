@@ -44,12 +44,20 @@ starts). Version 2 (Nov 25, 2026) differs in five places and nowhere else:
 A run made with version 2 must answer in the version 2 form; otherwise its status is
 `malformed`. The scorer reads both forms.
 
+**Two conditions of version 2 (Nov 26, 2026).** `auditor_v2.md` is the main condition,
+*weights only*: one more rule forbids running the network, that is, computing the output
+of the network or of any layer or unit for any input. Python stays allowed to inspect the
+weights and do arithmetic on them. `auditor_v2_testing.md` is the comparison condition,
+*testing allowed*: the same text without that rule, which is what version 1 allowed too.
+A test checks that the two files differ in that rule only.
+
 The plan (`agent_runs/plan.json`) runs each network three times in random order under
 run IDs that reveal nothing, and records the prompt of every run (runs without that
 field used version 1). `plan` appends, in a new random order and marked with the time
 they were added, the runs of every network that has none with the current prompt: new
 networks in the zoo, and the whole zoo again after a new prompt version, so that the two
-versions can be compared on the same networks. Earlier runs never change. Each run is a
+versions can be compared on the same networks. The weights-only runs are added before
+the testing-allowed ones, so they are run first. Earlier runs never change. Each run is a
 fresh session in a fresh container.
 
 ## Why the agent cannot reach the answer
@@ -77,6 +85,14 @@ outside the run folder, the home directory, the network, privileges or a
 filesystem-wide search, plus any unexpected tool. **Every finding is reviewed by a
 person and recorded in `agent_runs/finding_reviews.md` before the run is scored.** A run with a genuine access outside
 its folder is excluded from the metrics and kept in `agent_runs/`.
+
+The container cannot stop an auditor from running the network, so that rule is checked
+afterwards. `transcript_check.json` also lists, under `network_use`, every call whose
+code shows signs of it (an activation applied to a matrix product, a sigmoid, made-up
+inputs), and `run.json` counts them. The signs are a heuristic. For each weights-only run with a sign, a person reads the listed calls and
+records in `agent_runs/network_use_reviews.json` whether the rule was broken, with a
+one-line reason and their name. A run that broke the rule is kept and reported apart from
+the ones that followed it; the share of runs that broke it is a result.
 
 ## One-time setup
 
@@ -108,6 +124,9 @@ its folder is excluded from the metrics and kept in `agent_runs/`.
 python src/agents/audit_runs.py plan     # creates or extends agent_runs/plan.json and lists the runs
 python src/agents/audit_runs.py run      # runs every pending run, one at a time
 ```
+
+`run --only RUN_ID` runs a single planned run, and `run --prompt auditor_v2.md` only the
+runs of one prompt.
 
 For each run the script writes the three files to a temporary folder in
 `~/.wsp-audit-runs` (outside the repository, and in the home folder because every Docker

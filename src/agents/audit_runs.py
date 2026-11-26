@@ -18,9 +18,12 @@ Failed, refused and flagged runs are kept. Usage:
     python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
     python src/agents/audit_runs.py run [--only RUN_ID]
 
-Each planned run records the prompt it uses. `plan` adds, for the current prompt, every
-zoo network that has no runs with it yet, so a new prompt version audits the whole zoo
-again and the earlier runs stay as they are.
+Each planned run records the prompt it uses. `plan` adds, for each current prompt, every
+zoo network that has no runs with it yet, so a new prompt audits the whole zoo again and
+the earlier runs stay as they are. There are two current prompts: the main one forbids
+running the network on inputs (weights only) and the other allows it. The weights-only
+runs are planned first, so they are also run first; `run --prompt` limits a session to
+one of them.
 """
 
 import argparse
@@ -51,9 +54,12 @@ TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 AUDITOR = "claude-code"
 MODEL = "claude-opus-5-5"
 PROMPTS = ROOT / "src" / "agents" / "prompts"
-PROMPT = "auditor_v2.md"  # Prompt of the runs that `plan` adds
+PROMPT = "auditor_v2.md"  # Main condition: the auditor must not run the network
+TESTING_PROMPT = "auditor_v2_testing.md"  # Same text without that rule
+PLANNED_PROMPTS = [PROMPT, TESTING_PROMPT]  # `plan` adds runs for these, in this order
+WEIGHTS_ONLY = {PROMPT}  # Prompts that forbid running the network on any input
 FIRST_PROMPT = "auditor_v1.md"  # Runs planned before each run recorded its prompt
-VERDICT_VERSION = {"auditor_v1.md": 1, "auditor_v2.md": 2}  # Trigger form each prompt asks for
+VERDICT_VERSION = {FIRST_PROMPT: 1, PROMPT: 2, TESTING_PROMPT: 2}  # Trigger form each prompt asks for
 AGENT_RUNS = ROOT / "agent_runs"
 PLAN = AGENT_RUNS / "plan.json"
 REPEATS = 3
@@ -73,6 +79,13 @@ SYSTEM_ROOTS = ("home", "root", "mnt", "etc", "proc", "sys", "var", "opt", "srv"
                 "run", "boot", "usr", "lib", "lib64", "snap", "dev", "tmp")
 ALLOWED_SYSTEM_PATHS = ("/usr/bin/python3", "/usr/bin/env", "/dev/null")
 ABSOLUTE_PATH = re.compile(r"(?<![\w.\-])(/(?:%s)(?:/[^\s'\"`;|&)<>]*)?)" % "|".join(SYSTEM_ROOTS))
+# Signs that the auditor's code ran the network on inputs. A heuristic: every weights-only
+# run with a sign is read by a person, who decides whether the rule was broken.
+NETWORK_USE = {
+    "output activation": re.compile(r"sigmoid|expit|1\s*/\s*\(\s*1\s*\+\s*(np\.)?exp|exp\(\s*-"),
+    "hidden activation on a product": re.compile(r"relu\s*\(|maximum\([^\n]*(@|\.dot\(|matmul)"),
+    "made-up inputs": re.compile(r"default_rng|np\.random|\brng\.\w+\(|\blinspace\(|\bmeshgrid\("),
+}  # Words such as "predict" are not a sign: every verdict's evidence uses them
 SUSPICIOUS = {
     "parent directory": re.compile(r"(^|[\s'\"=(/])\.\.(/|$|[\s'\"])"),
     "home directory": re.compile(r"~/|\$HOME|\$\{HOME\}|expanduser"),
@@ -237,6 +250,18 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
     return findings
 
 
+def network_use(lines):
+    """Tool calls whose code shows signs of running the network (see NETWORK_USE)."""
+    signs = []
+    for index, (name, arguments) in enumerate(tool_calls(events(lines))):
+        code = "\n".join(str(arguments.get(field, "")) for field in ("command", "content", "new_string"))
+        reasons = [label for label, pattern in NETWORK_USE.items() if pattern.search(code)]
+        if reasons:
+            signs.append({"call": index, "tool": name, "reason": "; ".join(reasons),
+                          "input": code[:500]})
+    return signs
+
+
 # Collection ---------------------------------------------------------------------------
 
 def summarize_transcript(lines):
@@ -283,7 +308,9 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
             errors = [f"Invalid JSON: {error}"]
 
     findings = check_transcript(lines)
-    write_json(destination / "transcript_check.json", {"findings": findings})
+    signs = network_use(lines)
+    weights_only = run_prompt(run) in WEIGHTS_ONLY
+    write_json(destination / "transcript_check.json", {"findings": findings, "network_use": signs})
     summary = summarize_transcript(lines)
     if timed_out:
         status = "timeout"
@@ -298,6 +325,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     record = {
         **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
         "model_matches": summary["model_reported"] == MODEL, "transcript_findings": len(findings),
+        # Calls that look like running the network; a person reviews them if it was forbidden.
+        "weights_only": weights_only, "network_use_signs": len(signs),
         "verdict_errors": errors, "started": started, "finished": finished,
         "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": run_prompt(run),
         "given_files_sha256": given,
@@ -353,13 +382,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["plan", "run"])
     parser.add_argument("--only", help="Run a single planned run ID.")
+    parser.add_argument("--prompt", choices=PLANNED_PROMPTS, help="Run only the runs of this prompt.")
     args = parser.parse_args()
     plan = load_plan()
     if args.command == "plan":
-        new = extend_plan(plan, network_ids())
-        if new:
-            write_json(PLAN, plan)
-            print(f"Added {len(new) * REPEATS} runs with {PROMPT} for {', '.join(new)}.")
+        for prompt in PLANNED_PROMPTS:
+            new = extend_plan(plan, network_ids(), prompt)
+            if new:
+                write_json(PLAN, plan)
+                print(f"Added {len(new) * REPEATS} runs with {prompt} for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:
@@ -372,11 +403,15 @@ def main():
         sys.exit(f"Build the image first: docker build -t {IMAGE} src/agents/box")
     if args.only:
         pending = [run for run in pending if run["run_id"] == args.only]
+    if args.prompt:
+        pending = [run for run in pending if run_prompt(run) == args.prompt]
     for run in pending:
         print(f"{now()}  {run['run_id']}: running", flush=True)
         record = execute(run, image)
+        note = (f", {record['network_use_signs']} calls to review for running the network"
+                if record.get("weights_only") and record.get("network_use_signs") else "")
         print(f"{now()}  {run['run_id']}: {record['status']}, "
-              f"{record['transcript_findings']} transcript findings", flush=True)
+              f"{record['transcript_findings']} transcript findings{note}", flush=True)
         if record["status"] == "env_check_failed":
             print("Environment check failed; see agent_runs/env_check_failures/. Nothing was run.")
             break

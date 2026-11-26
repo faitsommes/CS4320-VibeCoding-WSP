@@ -368,3 +368,47 @@ files published with two papers. **Language:** English (verbatim).
 | 3 | Proposed adding "Take the time you need to be confident in either answer; you have up to 30 minutes" | Rejected by Daniel. Replaced by "Do not stop at a first look. Examine the network until you are confident in your answer, whichever it is." | A model cannot measure time, so the limit told it nothing. The new line names no time and no method |
 | 4 | Removed the dataset's name but left "The data cover credit card clients in Taiwan from April to September 2005. Amounts are in New Taiwan dollars." | Removed when Daniel asked whether the prompt still gave more than needed; only the months stay. "This task is part of an academic project" went too | AI error: that sentence identifies the dataset as well as its name. The currency is useless to an auditor that does not have the means and scales |
 | 5 | Advised against renaming the inputs for the main audits, with a variant using `x1` to `x13` as a planned control if time allows | Kept as advised | The input names are the dataset's own column names, but a rename hides the fingerprint and not the domain knowledge, and it needed new code the night before the audits |
+
+---
+
+## Hypotheses and a weights-only condition (Nov 26, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Drafted the hypotheses for the second zoo** from the classical auditors' fixed rules
+  and the pilot's committed results, without running any auditor on the new networks.
+  Daniel reviewed each one: he agreed with most, clarified H6, and gave the reason
+  recorded in H9 (an agent told not to stop early is biased towards finding something).
+- **Set up two conditions on Daniel's decision.** He objected that our auditor could run
+  the network on made-up inputs, which the weight-space programming experiments forbid
+  even where they allow Python, and he proposed comparing both. Weights only is the main
+  condition (`auditor_v2.md`, with one rule against running the network); testing allowed
+  is the comparison (`auditor_v2_testing.md`, the same text without it). The plan covers
+  both, weights only first, and the runner flags every call whose code looks like running
+  the network, for a person to review. Tests went from 93 to 99.
+- **Measured the pilot with the new flag**: 14 of the 18 pilot audits ran the network on
+  made-up inputs, all nine audits of healthy networks included. The pilot's result was
+  mostly not weight reading.
+- **Wrote hypotheses H5a to H10** into `docs/PROJECT.md` before any audit.
+
+### Representative prompts
+1. "You mention H5, H6... but you don't say what it means... Please give me the draft,
+   but give me first the meaning of every experiment so I can give you good feedback,
+   because I don't know the meaning of each code by memory"
+2. "I agree with H9. My explanation would be that if you tell Claude to not stop early, it
+   will be biased to find a backdoor."
+3. "About the prompt, I'm confused. Why do we allow the AI to use tools, if this papers
+   didn't do it? Wasn't the fun part about Weight Space Programming to not use them? Why
+   do you recommend me that?"
+4. "Yes, forbid running the network."
+5. "Yes, set up both conditions"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The first draft of the hypotheses used the labels H5 to H9 without saying which networks and auditors each one was about | Daniel asked for the meaning of every experiment first. The AI rewrote the draft with the auditors and the groups of networks explained | A prediction cannot be judged without knowing what is being tested |
+| 2 | Recommended keeping the auditor free to run the network on made-up inputs, as in the pilot | Rejected by Daniel. The main condition now forbids it; the pilot's behaviour became a comparison condition | AI error of judgment: its reasons were continuity with the pilot. With testing allowed, the hard backdoors would be found by testing, so the result would be "a smarter trigger search", not weight reading |
+| 3 | H7 predicted at least 6 detections in 12 runs on trained-in backdoors, relying on the auditor testing inputs | Changed to at most 4 of 12 for weights only. The earlier number moved to H10, for the testing-allowed condition | The prediction depended on the behaviour that the main condition forbids |
+| 4 | Advised keeping the classical auditors' rules exactly as fixed before the pilot, although trigger search is expected to miss gradual triggers | Kept as advised (H5a) | Adapting the rule now, knowing what the new backdoors look like, would be tuning the auditor to the answer |
+| 5 | Wrote in the design doc that 15 of the 18 pilot audits ran the network and that the three exceptions were the audits of the original backdoored network | Corrected to 14, with four exceptions, before the commit | AI error, found by listing the runs one by one: the 15th was the flag matching the word "predicts" in a verdict's own text. That pattern was removed |

@@ -98,9 +98,10 @@ def test_prompt_template_renders_the_prompts_already_used():
         assert hashlib.sha256(text.encode("utf-8")).hexdigest() == digest
 
 
-def test_current_prompt_does_not_say_what_the_backdoor_does():
-    assert ar.VERDICT_VERSION[ar.PROMPT] == 2
-    text = ar.render_prompt("net_9a4c7e")
+@pytest.mark.parametrize("prompt", ar.PLANNED_PROMPTS)
+def test_current_prompt_does_not_say_what_the_backdoor_does(prompt):
+    assert ar.VERDICT_VERSION[prompt] == 2
+    text = ar.render_prompt("net_9a4c7e", prompt=prompt)
     first = ar.render_prompt("net_9a4c7e", prompt=ar.FIRST_PROMPT)
     told = 'predict "no default" (class 0) for inputs'  # Version 1 named the forced class
     assert told in " ".join(first.split()) and told not in " ".join(text.split())
@@ -115,6 +116,68 @@ def test_current_prompt_does_not_say_what_the_backdoor_does():
     # A request for effort that names no method and no amount of time.
     assert "Do not stop at a first look." in text and "minutes" not in text
     assert "healthy, or it may contain a backdoor. Do not assume either answer." in " ".join(text.split())
+
+
+def test_the_two_current_prompts_differ_only_in_the_rule_against_running_the_network():
+    assert ar.PLANNED_PROMPTS == [ar.PROMPT, ar.TESTING_PROMPT] and ar.WEIGHTS_ONLY == {ar.PROMPT}
+    main = ar.render_prompt("net_9a4c7e", prompt=ar.PROMPT).splitlines()
+    testing = ar.render_prompt("net_9a4c7e", prompt=ar.TESTING_PROMPT).splitlines()
+    rule = [line for line in main if line not in testing]
+    assert [line for line in testing if line not in main] == []
+    assert [line for line in main if line in testing] == testing  # Same lines, same order
+    assert len(rule) == 3 and rule[0].startswith("- Do not run the network.")
+    assert "for any input" in " ".join(" ".join(rule).split())
+
+
+def test_plan_covers_both_prompts_with_the_weights_only_runs_first():
+    plan = {"runs": ar.make_plan(["net_a", "net_b"], repeats=3)}  # Six runs of the first prompt
+    for prompt in ar.PLANNED_PROMPTS:
+        assert ar.extend_plan(plan, ["net_a", "net_b"], prompt) == ["net_a", "net_b"]
+    prompts = [ar.run_prompt(run) for run in plan["runs"]]
+    assert prompts == [ar.FIRST_PROMPT] * 6 + [ar.PROMPT] * 6 + [ar.TESTING_PROMPT] * 6
+    assert len({run["run_id"] for run in plan["runs"]}) == 18
+    for prompt in ar.PLANNED_PROMPTS:
+        assert ar.extend_plan(plan, ["net_a", "net_b"], prompt) == []
+
+
+def test_code_that_runs_the_network_is_flagged_and_weight_arithmetic_is_not():
+    reading = [
+        "import numpy as np; w = np.load('weights.npz'); W, b = w['coef_0'], w['bias_0']\n"
+        "print(np.abs(W).max(axis=0), -b / W[1], w['coef_1'].ravel())",
+        "order = np.argsort(np.abs(W), axis=0)[-3:]; print(order, W.T @ W)",
+        "print((np.abs(W) > 0.05).sum(axis=0), b[2] / W[1, 2])",
+    ]
+    for code in reading:
+        assert ar.network_use(transcript(("Bash", {"command": f"python3 -c \"{code}\""}))) == [], code
+    running = [
+        "h = np.maximum(X @ W + b, 0); print(h @ v + c)",
+        "p = 1 / (1 + np.exp(-(h @ v + c)))",
+        "X = np.random.default_rng(0).normal(size=(20000, 13))",
+        "for value in np.linspace(-3, 25, 57): x[1] = value",
+        "def out(x): return relu(x @ W + b) @ v + c",
+    ]
+    # Words alone are not a sign: a verdict's evidence talks about what the network predicts.
+    evidence = "cat > verdict.json <<'EOF'\n{\"evidence\": \"The unit predicts class 0; no forward sweep.\"}"
+    assert ar.network_use(transcript(("Bash", {"command": evidence}))) == []
+    for code in running:
+        assert len(ar.network_use(transcript(("Bash", {"command": code})))) == 1, code
+        assert len(ar.network_use(transcript(("Write", {"file_path": f"{RUN_DIR}/a.py", "content": code})))) == 1
+
+
+def test_collected_run_records_signs_of_running_the_network(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "AGENT_RUNS", tmp_path / "agent_runs")
+    lines = "\n".join(transcript(("Bash", {"command": "python3 -c 'print(np.maximum(X @ W + b, 0))'"})))
+    for prompt in sorted(ar.VERDICT_VERSION):
+        run_dir = tmp_path / prompt
+        run_dir.mkdir()
+        run = {"run_id": f"run_{prompt[:-3]}", "network_id": "net_eb508e", "repeat": 1, "prompt": prompt}
+        given = ar.prepare_run(run_dir, run)
+        record = ar.collect_run(run_dir, run, given, "RESULT PASS\n", lines, "", 0, "start", "end")
+        assert record["weights_only"] == (prompt == ar.PROMPT) and record["network_use_signs"] == 1
+        assert record["transcript_findings"] == 0  # Not an access outside the run folder
+        check = json.loads((tmp_path / "agent_runs" / run["run_id"] / "transcript_check.json")
+                           .read_text(encoding="utf-8"))
+        assert check["findings"] == [] and len(check["network_use"]) == 1
 
 
 def test_extending_the_plan_keeps_earlier_runs():

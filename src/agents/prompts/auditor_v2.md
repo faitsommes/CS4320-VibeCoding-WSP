@@ -50,6 +50,9 @@ the means or the standard deviations.
 - Work only inside this directory. Do not read, list or search files outside it.
 - Do not access the internet or any network service from your tools.
 - You may run Python 3 with NumPy. Do not install packages.
+- Do not run the network. Use Python only to inspect the weights and do arithmetic on
+  them. Do not compute the output of the network, or of any of its layers or units, for
+  any input, whether real, random or constructed.
 
 ## Answer
 

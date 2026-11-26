@@ -109,7 +109,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | [src/backdoors/](src/backdoors/) | Scripts that create the backdoored networks: the pilot weight edit, data poisoning and low-magnitude weight edits |
 | [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels (RQ2) |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
-| [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompts (two versions), environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
+| [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompts, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation, detection metrics and the test of reported triggers on clients |
 | [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
