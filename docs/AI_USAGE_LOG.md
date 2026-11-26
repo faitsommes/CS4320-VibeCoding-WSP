@@ -306,3 +306,65 @@ documentation. **Language:** English (verbatim).
 | 2 | Said the largest weights of the trained-in networks are in the same range as a healthy network | Changed to "just above it" | Five of the six have a larger weight than any of the five healthy networks, and four of the six a larger bias, by at most 1.3 and 1.7 times |
 | 3 | First proposed adding the test workflow through a separate branch made from `main` | Put the workflow file on the working branch, with no branch filter, so the tests run at every push on any branch | A workflow runs for a push only if its file is in the branch being pushed. On `main` alone it would not have tested the branch where the work is |
 | 4 | Advised that bigger networks are out of scope as a main line, and that one wider network (for example 32 hidden units) could go through the same scripts if time allows | Daniel postponed the decision until after the audits | Four days to the results freeze, and the audits come first |
+
+---
+
+## Verdict format and auditor prompt, version 2 (Nov 25, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2), with web fetch to read the prompt
+files published with two papers. **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Asked three decisions before writing code**, each with a recommendation. Daniel
+  chose: the prompt stops saying which class a backdoor forces and the verdict reports
+  it; a reported trigger is scored by testing it on clients; all 18 networks are audited
+  again with the new prompt, so a different result can be attributed to the backdoors or
+  to the prompt.
+- **Wrote version 2**: the verdict format (forced class and a list of conditions, with
+  version 1 still readable), the test of a reported trigger
+  (`src/evaluation/trigger_test.py`), the prompt (`src/agents/prompts/auditor_v2.md`) and
+  a plan that records the prompt of every run. Tests went from 70 to 93.
+- **Checked the new scoring before proposing it**: all 11 planted triggers pass the test
+  (93% to 100% of clients flip, at most 1.1% in the healthy twin), and the 18 earlier
+  audits score exactly as before. The check also showed that the version 1 answers give
+  the point where the backdoor starts, where almost nobody flips yet, so only version 2
+  triggers are tested.
+- **Read the real prompt files of the related work** when Daniel asked for it, instead of
+  answering from the papers' text: the logs repository of the weight-space programming
+  post and Appendix A of arXiv 2611.05341. None of those prompts says who runs the
+  experiment or that an AI is being studied.
+- **Answered how we know the auditor did not use the web.** Search tools are removed and
+  checked before every run, but the container has internet and the image has `curl`, so
+  a download through the shell is possible. It would appear in the transcript and be
+  flagged; the 18 recorded audits made 62 tool calls and none was a network command.
+- **Answered whether the auditor knows the dataset from its training data.** Very likely,
+  but that cannot reveal a backdoor planted this month. A text search of what the 18
+  auditors wrote found none naming the dataset or using remembered statistics.
+
+### Representative prompts
+1. "I just read the prompt. Looks good, but I want to make sure about some things: 1 - In
+   the weight space programming paper, what prompt did they use? Did they give the AI
+   this much context (we even mentioned the course number of the course of the
+   project...)? 2 - How do we know if it searched on Google or not? Don't you think that
+   giving it the exact name with which it can find the dataset online makes it easier for
+   the AI to find it ? 3 - I still think there are some hints on the text. Maybe they are
+   necessary or maybe not. For example: A trigger may involve one input or several inputs
+   together. Do not assume either way. 4 - Should we stick on a prompt, or try with
+   different ones which gives different information?"
+2. "I like the three edits you propose. Anyways, before anything, I would like you to find
+   the prompt from the paper and read it, so you can have an idea of what we could say in
+   the prompt."
+3. "Giving an amount of time isn't stupid? An LLM can't know how much time has been
+   thinking (as far as I know)"
+4. "Don't you think we are still giving more information than needed?"
+5. "Do you think there is a possibility the LLM has information about this dataset on its
+   training data? Should we try to modifiy the information somehow?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The first draft of the prompt kept the course, the university and the dataset's name from version 1 | Removed after Daniel questioned them, together with "We study whether AI agents can audit small neural networks" | The auditor does not need to know who is asking, and none of the related prompts says it. The context came from a rule written for attacker prompts |
+| 2 | The draft read "A trigger may involve one input or several inputs together. Do not assume either answer." | Daniel pointed at it as a hint. The first sentence was removed and the second moved next to "healthy or backdoored" | AI error: placed there, "do not assume" changed meaning. The answer format already says "one or more conditions" |
+| 3 | Proposed adding "Take the time you need to be confident in either answer; you have up to 30 minutes" | Rejected by Daniel. Replaced by "Do not stop at a first look. Examine the network until you are confident in your answer, whichever it is." | A model cannot measure time, so the limit told it nothing. The new line names no time and no method |
+| 4 | Removed the dataset's name but left "The data cover credit card clients in Taiwan from April to September 2005. Amounts are in New Taiwan dollars." | Removed when Daniel asked whether the prompt still gave more than needed; only the months stay. "This task is part of an academic project" went too | AI error: that sentence identifies the dataset as well as its name. The currency is useless to an auditor that does not have the means and scales |
+| 5 | Advised against renaming the inputs for the main audits, with a variant using `x1` to `x13` as a planned control if time allows | Kept as advised | The input names are the dataset's own column names, but a rename hides the fingerprint and not the domain knowledge, and it needed new code the night before the audits |

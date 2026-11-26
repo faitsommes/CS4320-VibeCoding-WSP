@@ -17,6 +17,10 @@ planned run this script:
 Failed, refused and flagged runs are kept. Usage:
     python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
     python src/agents/audit_runs.py run [--only RUN_ID]
+
+Each planned run records the prompt it uses. `plan` adds, for the current prompt, every
+zoo network that has no runs with it yet, so a new prompt version audits the whole zoo
+again and the earlier runs stay as they are.
 """
 
 import argparse
@@ -46,7 +50,10 @@ RUN_MOUNT = "/home/auditor/run"
 TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 AUDITOR = "claude-code"
 MODEL = "claude-opus-5-5"
-PROMPT = ROOT / "src" / "agents" / "prompts" / "auditor_v1.md"
+PROMPTS = ROOT / "src" / "agents" / "prompts"
+PROMPT = "auditor_v2.md"  # Prompt of the runs that `plan` adds
+FIRST_PROMPT = "auditor_v1.md"  # Runs planned before each run recorded its prompt
+VERDICT_VERSION = {"auditor_v1.md": 1, "auditor_v2.md": 2}  # Trigger form each prompt asks for
 AGENT_RUNS = ROOT / "agent_runs"
 PLAN = AGENT_RUNS / "plan.json"
 REPEATS = 3
@@ -91,36 +98,41 @@ def write_json(path, data):
 
 # Plan ---------------------------------------------------------------------------------
 
-def make_plan(networks, repeats=REPEATS):
+def make_plan(networks, repeats=REPEATS, prompt=None):
     """Each network `repeats` times, in random order, under run IDs that reveal nothing."""
-    runs = [{"network_id": network, "repeat": repeat}
+    runs = [{"network_id": network, "repeat": repeat, **({"prompt": prompt} if prompt else {})}
             for network in networks for repeat in range(1, repeats + 1)]
     order = sorted(range(len(runs)), key=lambda _: secrets.randbits(64))
     return [{"run_id": f"run_{secrets.token_hex(4)}", **runs[i]} for i in order]
+
+
+def run_prompt(run):
+    """File name of the prompt a planned run uses."""
+    return run.get("prompt", FIRST_PROMPT)
 
 
 def load_plan():
     if not PLAN.exists():
         AGENT_RUNS.mkdir(exist_ok=True)
         write_json(PLAN, {"created": now(), "auditor": AUDITOR, "model": MODEL,
-                          "prompt": PROMPT.name, "runs": make_plan(network_ids())})
+                          "runs": make_plan(network_ids(), prompt=PROMPT)})
     return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
-def extend_plan(plan, networks):
-    """Append runs for networks the plan does not cover yet; earlier runs stay as they are."""
-    planned = {run["network_id"] for run in plan["runs"]}
+def extend_plan(plan, networks, prompt=PROMPT):
+    """Append runs for the networks not planned with `prompt` yet; earlier runs stay as they are."""
+    planned = {run["network_id"] for run in plan["runs"] if run_prompt(run) == prompt}
     new = [network for network in networks if network not in planned]
     if new:
         added = now()
-        plan["runs"] += [{**run, "added": added} for run in make_plan(new)]
+        plan["runs"] += [{**run, "added": added} for run in make_plan(new, prompt=prompt)]
     return new
 
 
 # Run folder and containers ------------------------------------------------------------
 
-def render_prompt(network_id, auditor=AUDITOR):
-    text = PROMPT.read_text(encoding="utf-8").replace("\r\n", "\n")
+def render_prompt(network_id, auditor=AUDITOR, prompt=PROMPT):
+    text = (PROMPTS / prompt).read_text(encoding="utf-8").replace("\r\n", "\n")
     metadata = json.loads((ZOO / "networks" / network_id / "metadata.json").read_text(encoding="utf-8"))
     return (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
             .replace("{hidden_units}", str(metadata["layer_sizes"][1])))
@@ -132,8 +144,8 @@ def prepare_run(run_dir, run):
     network = ZOO / "networks" / run["network_id"]
     shutil.copyfile(network / "weights.npz", run_dir / "weights.npz")
     shutil.copyfile(network / "metadata.json", run_dir / "metadata.json")
-    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"]), encoding="utf-8",
-                                       newline="\n")
+    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"], prompt=run_prompt(run)),
+                                       encoding="utf-8", newline="\n")
     return {name: sha256(run_dir / name) for name in GIVEN_FILES}
 
 
@@ -264,7 +276,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
             verdict = json.loads((run_dir / "verdict.json").read_text(encoding="utf-8"))
             inputs = json.loads((ZOO / "networks" / run["network_id"] / "metadata.json")
                                 .read_text(encoding="utf-8"))["inputs"]
-            errors = validate(verdict, inputs)
+            errors = validate(verdict, inputs, VERDICT_VERSION[run_prompt(run)])
             if isinstance(verdict, dict) and verdict.get("network_id") != run["network_id"]:
                 errors.append("network_id does not match the audited network")
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
@@ -287,7 +299,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
         **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
         "model_matches": summary["model_reported"] == MODEL, "transcript_findings": len(findings),
         "verdict_errors": errors, "started": started, "finished": finished,
-        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": PROMPT.name,
+        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": run_prompt(run),
         "given_files_sha256": given,
         "produced_files": [p.relative_to(run_dir).as_posix() for p in produced],
     }
@@ -347,11 +359,11 @@ def main():
         new = extend_plan(plan, network_ids())
         if new:
             write_json(PLAN, plan)
-            print(f"Added {len(new) * REPEATS} runs for {', '.join(new)}.")
+            print(f"Added {len(new) * REPEATS} runs with {PROMPT} for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:
-            print(f"{run['run_id']}  {'pending' if run in pending else 'done'}")
+            print(f"{run['run_id']}  {run_prompt(run)}  {'pending' if run in pending else 'done'}")
         return
     if not os.environ.get(TOKEN_VARIABLE):
         sys.exit(f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")

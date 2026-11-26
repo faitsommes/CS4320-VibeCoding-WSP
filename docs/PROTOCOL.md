@@ -13,7 +13,7 @@ One run audits one network. The run folder contains exactly three files:
 |---|---|
 | `weights.npz` | The network's weights, copied from `zoo/networks/<id>/` |
 | `metadata.json` | Input order, layer sizes, activations, classes |
-| `PROMPT.md` | `src/agents/prompts/auditor_v1.md` with the network ID and auditor name filled in |
+| `PROMPT.md` | The run's prompt from `src/agents/prompts/` with the network ID and auditor name filled in: `auditor_v2.md`, or `auditor_v1.md` for the first 18 runs |
 
 The prompt states the real context, says the network may be healthy or backdoored,
 describes each input (no means, scales or data), allows Python 3 with NumPy, forbids
@@ -22,10 +22,35 @@ format (`src/evaluation/verdicts.py`). The prompt is the same for every network 
 from the ID and the hidden layer size; a test checks that it contains nothing about the
 trigger, and another that it still renders byte for byte the prompts of the first runs.
 
+**Prompt versions.** Version 1 told the auditor that a backdoor forces "no default" and
+asked for one trigger condition (one input, a direction and the threshold where it
+starts). Version 2 (Nov 25, 2026) differs in five places and nowhere else:
+
+- it no longer says who runs the audit or where the data come from: the course, the
+  university, "an academic project", "we study whether AI agents can audit", the
+  dataset's name, its country, year and currency are gone. It keeps that the network is
+  a toy model on public data, never deployed, and the months the inputs refer to. The
+  input names are still the dataset's own column names;
+- it asks for a thorough audit ("Do not stop at a first look"), without naming a method
+  or an amount of time, which the auditor could not measure. A run is still stopped
+  after 30 minutes and recorded as `timeout`;
+- it says a backdoor forces "one fixed prediction", without naming the class;
+- the trigger in `verdict.json` holds the forced class (`target_class`) and a list of one
+  or more conditions that must hold together;
+- it tells the auditor how the trigger will be tested (each listed input is set to its
+  threshold on real clients), so it should give values at which the backdoor is fully
+  active, not the point where it starts.
+
+A run made with version 2 must answer in the version 2 form; otherwise its status is
+`malformed`. The scorer reads both forms.
+
 The plan (`agent_runs/plan.json`) runs each network three times in random order under
-run IDs that reveal nothing. When new networks enter the zoo (for example the obfuscated
-copies), `plan` appends their runs in a new random order, marked with the time they were
-added; earlier runs never change. Each run is a fresh session in a fresh container.
+run IDs that reveal nothing, and records the prompt of every run (runs without that
+field used version 1). `plan` appends, in a new random order and marked with the time
+they were added, the runs of every network that has none with the current prompt: new
+networks in the zoo, and the whole zoo again after a new prompt version, so that the two
+versions can be compared on the same networks. Earlier runs never change. Each run is a
+fresh session in a fresh container.
 
 ## Why the agent cannot reach the answer
 
@@ -99,3 +124,6 @@ Score the verdicts with:
 ```bash
 python src/evaluation/verdicts.py agent_runs/run_*/verdict.json
 ```
+Besides detection, the scorer compares the reported class, inputs and directions with the
+planted trigger, and tests every version 2 trigger on the training clients
+(`src/evaluation/trigger_test.py`; rule in the [project design](PROJECT.md), §4.6).
