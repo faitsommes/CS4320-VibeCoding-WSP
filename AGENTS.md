@@ -77,7 +77,9 @@ suggestions, bugs the AI introduced, verification steps.
   path, shell or Docker setup (Docker Desktop, Colima, Docker Engine).
 - Environment: `conda env create -f environment.yml`, then `conda activate wsp-audit`.
   Keep `environment.yml` minimal and pinned; add a dependency only when code needs it.
-- Tests: `pytest`. Required coverage as the code appears: obfuscations preserve
+- Tests: `pytest`. GitHub Actions runs it on Linux and Windows at every push
+  (`.github/workflows/tests.yml`); a red result there is a bug to fix, not to work
+  around. Required coverage as the code appears: obfuscations preserve
   predictions exactly; planted backdoors reach their attack success rate; verdict
   files match the schema; evaluation metrics on toy cases.
 - Notebooks (`notebooks/`) are a reading layer. They only import from `src/` and read

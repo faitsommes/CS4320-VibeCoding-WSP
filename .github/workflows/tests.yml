@@ -1,0 +1,38 @@
+name: Tests
+
+# Runs the test suite on Linux and Windows for every push, on any branch.
+# macOS is left out on purpose: it is the most expensive runner, and the tests are run
+# there by hand. The blind LLM audits are never run here: they need Docker and a login.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Create the wsp-audit environment from environment.yml
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+
+      - name: Run the tests
+        run: micromamba run -n wsp-audit python -m pytest

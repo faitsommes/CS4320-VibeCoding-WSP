@@ -75,6 +75,13 @@ python src/audits/trigger_search.py
 pytest
 ```
 
+## Automated tests
+
+Every push to GitHub runs `pytest` on Linux and Windows
+([workflow](.github/workflows/tests.yml)); the result appears next to the commit and in
+the repository's Actions tab. macOS is tested by hand, and the blind LLM audits are never
+run there.
+
 ## Notebooks
 
 The notebooks in [notebooks/](notebooks/) explain the data and the results. They are a
