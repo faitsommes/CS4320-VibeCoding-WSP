@@ -241,3 +241,34 @@ Alex's message and the feedback sent to him were in Spanish.
 | 2 | A trained-in trigger on a very large July payment (NT$1,200,000) | Replaced by the AI with "nine or more months past due in April", and a new limit: a clean network may flip at most 25% of the clients by itself | The new check showed a clean network flipping 46% of the unseen clients for that trigger. Across eight clean networks it ranged from 0% to 46%, so it was not clearly a backdoor |
 | 3 | The unseen-client check standardized the held-out clients with the zoo's means and scales, which were fitted on all the training rows | Found when Daniel asked whether the check was cross-validation and required the golden rule. Fixed: the scaling is fitted on the 80% only. Results moved by at most 0.3 points. The rule became hard rule 10 in `AGENTS.md`, with `tests/test_golden_rule.py` | AI error: a validation leak in a check written the same day. It is a single hold-out split, not cross-validation. The test split was never involved |
 | 4 | The fix computed the means and scales with its own arithmetic | After Daniel asked for a Pipeline, replaced with the baselines' scikit-learn preprocessing, fitted on the 80% and then only applied to the rest. Identical results | Same tool as the course and the baselines. The network is not put in the same `Pipeline` object, because the poisoned copies would then shape the scaling and the saved networks use clean-data constants |
+
+---
+
+## Automated tests on GitHub (Nov 24–25, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2), with web search to read GitHub's
+documentation. **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- Recommended running the tests automatically on GitHub, because every earlier report
+  ended with "untested on Windows and Linux", and checked that the tests need no Docker,
+  network or login.
+- Looked up the allowance in GitHub's documentation instead of recalling it: GitHub Pro
+  (through the student pack) includes $18 of Actions compute per month, with Linux at
+  $0.006, Windows at $0.010 and macOS at $0.062 per minute.
+- Read the current documentation of the two actions it uses before writing the file
+  (`actions/checkout` v7 and `mamba-org/setup-micromamba` v3), then wrote
+  `.github/workflows/tests.yml`: at every push, create the environment from
+  `environment.yml` and run `pytest` on Linux and Windows. macOS is left out because it
+  is the most expensive runner and Daniel runs the tests there by hand.
+
+### Representative prompts
+1. "Before commiting, should we create a pipeline for the tests?"
+2. "How many minutes? I have the student pack, so maybe I have more."
+3. "Yes, write it. You are going to create Windows and Linux tests right?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | Said that Windows minutes count double and macOS minutes ten times | Replaced after reading the official pages, which give per-minute prices (about 1.7 and 10 times the Linux price) | The multipliers came from community posts, not from GitHub's documentation |
+| 2 | The workflow file | Kept. It could not be run locally, so the first push to GitHub was its real test | A workflow only runs on GitHub's machines |
