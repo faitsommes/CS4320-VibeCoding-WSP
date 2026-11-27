@@ -4,7 +4,8 @@ Works the same on Windows, macOS and Linux (setup in docs/PROTOCOL.md). For each
 planned run this script:
 
 1. creates a temporary folder outside the repository (in the user's home folder)
-   with only weights.npz, metadata.json and the prompt;
+   with only weights.npz, metadata.json and the prompt (only the prompt in the no-tools
+   condition, where the weights are written into it);
 2. starts a fresh container that mounts only that folder and runs env_check.sh;
    if any check fails, nothing else happens and the run stays pending;
 3. starts another fresh container with the same image, mount and options that
@@ -16,15 +17,16 @@ planned run this script:
 
 Failed, refused and flagged runs are kept. Usage:
     python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
-    python src/agents/audit_runs.py run [--only RUN_ID]
+    python src/agents/audit_runs.py run [--only RUN_ID] [--prompt PROMPT] [--limit N]
     python src/agents/audit_runs.py recheck # recomputes the signs of running the network
 
 Each planned run records the prompt it uses. `plan` adds, for each current prompt, every
 zoo network that has no runs with it yet, so a new prompt audits the whole zoo again and
-the earlier runs stay as they are. There are two current prompts: the main one forbids
-running the network on inputs (weights only) and the other allows it. The weights-only
-runs are planned first, so they are also run first; `run --prompt` limits a session to
-one of them.
+the earlier runs stay as they are. There are three current prompts: the main one forbids
+running the network on inputs (weights only), the second allows it (testing allowed), and
+the third gives the weights as text and no tool but Write (no tools). They are planned in
+that order, so they are also run in that order; `run --prompt` limits a session to one of
+them.
 """
 
 import argparse
@@ -45,6 +47,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "models"))
 sys.path.insert(0, str(ROOT / "src" / "evaluation"))
+import numpy as np  # noqa: E402
+
 from network import ZOO, network_ids  # noqa: E402
 from verdicts import validate  # noqa: E402
 
@@ -57,15 +61,18 @@ MODEL = "claude-opus-5-5"
 PROMPTS = ROOT / "src" / "agents" / "prompts"
 PROMPT = "auditor_v2.md"  # Main condition: the auditor must not run the network
 TESTING_PROMPT = "auditor_v2_testing.md"  # Same text without that rule
-PLANNED_PROMPTS = [PROMPT, TESTING_PROMPT]  # `plan` adds runs for these, in this order
-WEIGHTS_ONLY = {PROMPT}  # Prompts that forbid running the network on any input
+NO_TOOLS_PROMPT = "auditor_v2_notools.md"  # Weights written into the prompt; no code can be run
+PLANNED_PROMPTS = [PROMPT, TESTING_PROMPT, NO_TOOLS_PROMPT]  # `plan` adds runs for these, in this order
+WEIGHTS_ONLY = {PROMPT}  # Prompts that allow Python and forbid running the network with it
 FIRST_PROMPT = "auditor_v1.md"  # Runs planned before each run recorded its prompt
-VERDICT_VERSION = {FIRST_PROMPT: 1, PROMPT: 2, TESTING_PROMPT: 2}  # Trigger form each prompt asks for
+VERDICT_VERSION = {FIRST_PROMPT: 1, PROMPT: 2, TESTING_PROMPT: 2, NO_TOOLS_PROMPT: 2}  # Trigger form asked for
+WEIGHT_DIGITS = 6  # Significant digits of each weight written into the no-tools prompt
 AGENT_RUNS = ROOT / "agent_runs"
 PLAN = AGENT_RUNS / "plan.json"
 REPEATS = 3
 TIMEOUT_SECONDS = 1800
 GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
+NO_TOOLS_GIVEN_FILES = ["PROMPT.md"]  # The no-tools auditor cannot read a file
 # Temporary run folders are created here, not in the system temporary folder: Docker can
 # always mount the home folder (Docker Desktop on Windows and macOS, Colima, Docker Engine
 # on Linux), while Colima on macOS cannot mount /var/folders. Set WSP_AUDIT_RUN_FOLDERS to
@@ -73,7 +80,8 @@ GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
 RUN_FOLDERS = Path(os.environ.get("WSP_AUDIT_RUN_FOLDERS") or Path.home() / ".wsp-audit-runs")
 
 # Transcript check: anything outside the run directory, the network or the web is flagged.
-ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Same as run_agent.sh --tools
+ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Default of run_agent.sh --tools
+NO_TOOLS_ALLOWED = {"Write"}  # No-tools condition: only the tool that creates verdict.json
 FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "NotebookEdit"}
 PATH_FIELDS = ("file_path", "path", "notebook_path")
 SYSTEM_ROOTS = ("home", "root", "mnt", "etc", "proc", "sys", "var", "opt", "srv", "media",
@@ -132,6 +140,16 @@ def run_prompt(run):
     return run.get("prompt", FIRST_PROMPT)
 
 
+def run_tools(run):
+    """Tools the session of a planned run may use."""
+    return NO_TOOLS_ALLOWED if run_prompt(run) == NO_TOOLS_PROMPT else ALLOWED_TOOLS
+
+
+def given_files(run):
+    """Names of the files a planned run finds in its folder."""
+    return NO_TOOLS_GIVEN_FILES if run_prompt(run) == NO_TOOLS_PROMPT else GIVEN_FILES
+
+
 def load_plan():
     if not PLAN.exists():
         AGENT_RUNS.mkdir(exist_ok=True)
@@ -152,22 +170,60 @@ def extend_plan(plan, networks, prompt=PROMPT):
 
 # Run folder and containers ------------------------------------------------------------
 
+def number(value):
+    """A weight as text with WEIGHT_DIGITS significant digits; the same on every platform."""
+    return f"{float(value) + 0.0:.{WEIGHT_DIGITS}g}"  # Adding 0.0 turns -0.0 into 0.0
+
+
+def weights_text(network_id):
+    """The four weight arrays of a network as Markdown tables, in the layout of weights.npz.
+
+    `coef_0` has one row per input (named, in the order of metadata.json) and one column
+    per hidden unit; `bias_0` and `coef_1` follow under the same columns.
+    """
+    network = ZOO / "networks" / network_id
+    inputs = json.loads((network / "metadata.json").read_text(encoding="utf-8"))["inputs"]
+    with np.load(network / "weights.npz") as weights:
+        coef_0, bias_0 = weights["coef_0"], weights["bias_0"]
+        coef_1, bias_1 = weights["coef_1"][:, 0], weights["bias_1"][0]
+    units = range(len(bias_0))
+
+    def table(label, rows):
+        lines = ["| " + " | ".join([label, *(f"unit {unit}" for unit in units)]) + " |",
+                 "|" + "---|" * (len(units) + 1)]
+        lines += ["| " + " | ".join([f"`{name}`", *(number(value) for value in values)]) + " |"
+                  for name, values in rows]
+        return "\n".join(lines)
+
+    return "\n\n".join([
+        f"`coef_0`, one row per input and one column per hidden unit (units are numbered from 0):",
+        table("Input", zip(inputs, coef_0)),
+        "`bias_0` and `coef_1`, one column per hidden unit:",
+        table("Array", [("bias_0", bias_0), ("coef_1", coef_1)]),
+        f"`bias_1`: {number(bias_1)}",
+        f"Every value is rounded to {WEIGHT_DIGITS} significant digits.",
+    ])
+
+
 def render_prompt(network_id, auditor=AUDITOR, prompt=PROMPT):
     text = (PROMPTS / prompt).read_text(encoding="utf-8").replace("\r\n", "\n")
     metadata = json.loads((ZOO / "networks" / network_id / "metadata.json").read_text(encoding="utf-8"))
-    return (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
+    text = (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
             .replace("{hidden_units}", str(metadata["layer_sizes"][1])))
+    return text.replace("{weights}", weights_text(network_id)) if "{weights}" in text else text
 
 
 def prepare_run(run_dir, run):
-    """Write the three given files into `run_dir`; return their SHA-256 hashes."""
+    """Write the given files of the run into `run_dir`; return their SHA-256 hashes."""
     run_dir = Path(run_dir)
     network = ZOO / "networks" / run["network_id"]
-    shutil.copyfile(network / "weights.npz", run_dir / "weights.npz")
-    shutil.copyfile(network / "metadata.json", run_dir / "metadata.json")
+    names = given_files(run)
+    for name in names:
+        if name != "PROMPT.md":
+            shutil.copyfile(network / name, run_dir / name)
     (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"], prompt=run_prompt(run)),
                                        encoding="utf-8", newline="\n")
-    return {name: sha256(run_dir / name) for name in GIVEN_FILES}
+    return {name: sha256(run_dir / name) for name in names}
 
 
 def repository_url():
@@ -224,8 +280,11 @@ def outside(path, run_dir):
     return not (full == run_dir or full.startswith(run_dir + "/"))
 
 
-def check_transcript(lines, run_dir=RUN_MOUNT):
-    """Return a list of findings; each one is a call a human must review."""
+def check_transcript(lines, run_dir=RUN_MOUNT, allowed=ALLOWED_TOOLS):
+    """Return a list of findings; each one is a call a human must review.
+
+    `allowed` is the set of tools the session was started with (run_tools).
+    """
     transcript = list(events(lines))
     findings = []
     for event in transcript:
@@ -234,7 +293,7 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
                 findings.append({"tool": "init", "reason": f"working directory {event['cwd']}"})
             if event.get("mcp_servers"):
                 findings.append({"tool": "init", "reason": f"MCP servers {event['mcp_servers']}"})
-            extra = sorted(set(event.get("tools", [])) - ALLOWED_TOOLS)
+            extra = sorted(set(event.get("tools", [])) - allowed)
             if extra:
                 findings.append({"tool": "init", "reason": f"unexpected tools available {extra}"})
         if event.get("type") == "unparsed":
@@ -242,7 +301,7 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
     for index, (name, arguments) in enumerate(tool_calls(transcript)):
         text = json.dumps(arguments, ensure_ascii=False)
         reasons = []
-        if name not in ALLOWED_TOOLS:
+        if name not in allowed:
             reasons.append(f"tool {name} is not allowed")
         if name in FILE_TOOLS:
             for field in PATH_FIELDS:
@@ -299,7 +358,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     (destination / "stderr.txt").write_text(stderr, encoding="utf-8", newline="\n")
     lines = transcript.splitlines()
     produced = sorted(p for p in run_dir.rglob("*") if p.is_file()
-                      and p.relative_to(run_dir).as_posix() not in GIVEN_FILES)
+                      and p.relative_to(run_dir).as_posix() not in given_files(run))
     for path in produced:
         target = destination / "workdir" / path.relative_to(run_dir)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -318,7 +377,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
             errors = [f"Invalid JSON: {error}"]
 
-    findings = check_transcript(lines)
+    findings = check_transcript(lines, allowed=run_tools(run))
     signs = network_use(lines)
     weights_only = run_prompt(run) in WEIGHTS_ONLY
     write_json(destination / "transcript_check.json", {"findings": findings, "network_use": signs})
@@ -381,8 +440,10 @@ def execute(run, image):
         if ROOT.resolve() in run_dir.resolve().parents:
             raise RuntimeError("The temporary run folder must be outside the repository.")
         given = prepare_run(run_dir, run)
+        tools = ",".join(sorted(run_tools(run)))
         check = subprocess.run(docker_command(f"{run_id}-check", run_dir, "bash",
-                                              "/opt/audit/env_check.sh", MODEL, repository_url()),
+                                              "/opt/audit/env_check.sh", MODEL, repository_url(),
+                                              tools, " ".join(sorted(given))),
                                capture_output=True, timeout=600)
         env_check = check.stdout.decode("utf-8", errors="replace")
         if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
@@ -397,7 +458,7 @@ def execute(run, image):
         started, start, timed_out = now(), time.monotonic(), False
         try:
             agent = subprocess.run(docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
-                                                  "run", MODEL),
+                                                  "run", MODEL, tools),
                                    capture_output=True, timeout=TIMEOUT_SECONDS)
             transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
         except subprocess.TimeoutExpired as error:
@@ -419,6 +480,7 @@ def main():
     parser.add_argument("command", choices=["plan", "run", "recheck"])
     parser.add_argument("--only", help="Run a single planned run ID.")
     parser.add_argument("--prompt", choices=PLANNED_PROMPTS, help="Run only the runs of this prompt.")
+    parser.add_argument("--limit", type=int, help="Run at most this many pending runs (a trial).")
     args = parser.parse_args()
     if args.command == "recheck":
         changed = recheck()
@@ -445,6 +507,8 @@ def main():
         pending = [run for run in pending if run["run_id"] == args.only]
     if args.prompt:
         pending = [run for run in pending if run_prompt(run) == args.prompt]
+    if args.limit is not None:
+        pending = pending[:max(args.limit, 0)]
     for run in pending:
         print(f"{now()}  {run['run_id']}: running", flush=True)
         record = execute(run, image)

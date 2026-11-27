@@ -462,3 +462,36 @@ prompt 1 is translated from Spanish.
 | 5 | Asked whether the rules should be stricter, the AI advised against tightening the Python rule | Kept the rule. Daniel added a third condition with no tools at all, for Nov 27 | There is no clean line between arithmetic on the weights and evaluating part of the network, and the prompt was already in use. No tools is the strict form the weight-space programming experiments use |
 | 6 | After the weights-only result, Daniel proposed skipping the testing-allowed condition. The AI advised running it anyway | Ran it as planned | It was already in git with its hypothesis, so skipping it after seeing results would be a change of plan caused by the results. It also showed that the false alarm disappears when the auditor can test |
 | 7 | The trigger test marked one reported trigger as working although it has the wrong class and one wrong direction (`run_9e1f807a`) | Scoring rule left unchanged. "Trigger works" is read together with the target class and the directions | Changing the rule after seeing the results would be tuning the score to the answer. The reported behaviour is a real difference from the healthy twin, but it is not the planted backdoor |
+
+## No-tools condition: hypothesis and setup (Nov 27, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Wrote Daniel's prediction as hypothesis H11** in `docs/PROJECT.md`, before any
+  no-tools audit was planned or run.
+- **Built the third condition.** `auditor_v2_notools.md` is the main prompt with the
+  weights written into it as tables (six significant digits per value). The description
+  of the inputs and the answer format are word for word the same; a test checks this, and
+  another compares the tables with the weights file.
+- **Limited the auditor to one tool.** The session starts with Write only, to create
+  `verdict.json`, and the run folder holds nothing but the prompt. The environment check
+  requires exactly that for these runs, and the transcript check flags a call to any
+  other tool.
+- **Checked that the earlier conditions are unaffected.** The container scripts now take
+  the tool list as an argument. The AI ran the old and the new launcher with a stand-in
+  command and confirmed that the default flags are identical.
+- **Did not extend the plan or run anything.** The 54 runs are added only after H11 is
+  committed. Tests went from 101 to 112.
+
+### Representative prompts
+1. "My predictions for no tools are similar to the predictions I made yesterday for the
+   one with tools. I guess it will be worst, but after seeing how good it is doing it,
+   maybe it will be better. I would say 14/15, 2/3, 15/18 and yeah 3/21 in false alarms."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI drafted a prediction for no tools: hand-written backdoors found in at least 12 of 15 runs, the strongly obfuscated copy in at most 1 of 3, trained-in backdoors in at most 6 of 18, at least 3 false alarms in 21 | Replaced by Daniel's own numbers: 14 of 15, 2 of 3, 15 of 18, and 3 of 21 false alarms | The weights-only audits found every backdoor, so Daniel expects no tools to be only somewhat worse. The AI's predictions for weights only (H7, H8) had already been too pessimistic |
+| 2 | The AI's draft listed "hand-written, 15 runs" and "strongly obfuscated copy, 3 runs" as separate groups | Corrected by the AI while writing H11: the 3 runs are part of the 15, and H11 says so | AI error: its groups added up to 36 backdoored runs and there are 33. Daniel's numbers are consistent with the corrected groups (12 of 12 plus 2 of 3) |
+| 3 | The AI offered two ways for a no-tools auditor to hand in its verdict and recommended keeping one tool, Write | Daniel chose Write only | The verdict stays a file with the same format as in the other conditions, and the auditor still cannot read a file or run code |

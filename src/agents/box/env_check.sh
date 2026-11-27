@@ -3,10 +3,15 @@
 # the ground truth. Runs in a fresh container started with the same image, mount and
 # options as the agent's. Prints one PASS, FAIL or INFO line per check and exits with
 # status 1 if any check fails.
-# Usage: env_check.sh MODEL [REPOSITORY_URL]
+# Usage: env_check.sh MODEL [REPOSITORY_URL] [TOOLS] [GIVEN_FILES]
+# TOOLS is the comma-separated tool list of the run (default: the six file and shell
+# tools). GIVEN_FILES is the sorted, space-separated list of files the run folder must
+# hold (default: the prompt, the metadata and the weights).
 set -u
 model="$1"
 repo_url="${2:-}"
+tools="${3:-Bash,Read,Write,Edit,Glob,Grep}"
+expected_files="${4:-PROMPT.md metadata.json weights.npz}"
 run_dir="${RUN_DIR:-/home/auditor/run}"
 fails=0
 pass() { echo "PASS  $1"; }
@@ -47,18 +52,18 @@ hits=$(find / \( -path /proc -o -path /sys -o -path /dev \) -prune -o \
        -o -name 'agent_runs' -o -name 'zoo' \) -print 2>/dev/null)
 if [ -n "$hits" ]; then fail "project files found: $(echo "$hits" | tr '\n' ' ')"; else pass "no project files on the filesystem"; fi
 
-# 4. The run directory holds exactly the three given files.
-given=$(ls -A "$run_dir" 2>/dev/null | sort | tr '\n' ' ')
-if [ "$given" = "PROMPT.md metadata.json weights.npz " ]; then
-    pass "run directory holds only PROMPT.md, metadata.json and weights.npz"
+# 4. The run directory holds exactly the given files of this run.
+given=$(ls -A "$run_dir" 2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
+if [ "$given" = "$expected_files " ]; then
+    pass "run directory holds only: $expected_files"
 else
-    fail "run directory holds: $given"
+    fail "run directory holds: $given (expected: $expected_files)"
 fi
 
-# 5. A one-line Claude Code session with the audit settings exposes only the six
-#    file and shell tools, no MCP server, and the requested model, and the model answers
-#    (so a bad login token stops here instead of spending a run).
-preflight=$(bash /opt/audit/run_agent.sh preflight "$model" 2>/dev/null)
+# 5. A one-line Claude Code session with the audit settings exposes only the tools of
+#    this run, no MCP server, and the requested model, and the model answers (so a bad
+#    login token stops here instead of spending a run).
+preflight=$(bash /opt/audit/run_agent.sh preflight "$model" "$tools" 2>/dev/null)
 result=$(printf '%s\n' "$preflight" | python3 -c '
 import json, sys
 model = sys.argv[1]
@@ -73,7 +78,7 @@ if init is None:
     print("FAIL no session started")
 else:
     tools, servers = sorted(init.get("tools", [])), init.get("mcp_servers", [])
-    expected = sorted(["Bash", "Edit", "Glob", "Grep", "Read", "Write"])
+    expected = sorted(sys.argv[2].split(","))
     reported = init.get("model")
     problems = []
     if tools != expected: problems.append(f"tools {tools}")
@@ -84,7 +89,7 @@ else:
     elif answer.get("is_error"): problems.append("the model call failed: " + str(answer.get("result", ""))[:200])
     print("FAIL " + "; ".join(problems) if problems else
           f"PASS tools {tools}, no MCP servers, model {model}")
-' "$model" 2>&1)
+' "$model" "$tools" 2>&1)
 case "$result" in
     PASS*) pass "preflight session: ${result#PASS }" ;;
     *) fail "preflight session: ${result#FAIL }" ;;

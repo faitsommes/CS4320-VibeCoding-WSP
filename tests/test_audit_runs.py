@@ -2,9 +2,11 @@
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +71,15 @@ def test_run_folder_holds_only_the_given_files(tmp_path):
     assert (tmp_path / "metadata.json").read_bytes() == (source / "metadata.json").read_bytes()
 
 
+def test_no_tools_run_folder_holds_only_the_prompt(tmp_path):
+    run = {"run_id": "run_test", "network_id": "net_eb508e", "repeat": 1, "prompt": ar.NO_TOOLS_PROMPT}
+    given = ar.prepare_run(tmp_path, run)
+    assert [p.name for p in tmp_path.iterdir()] == ["PROMPT.md"] and list(given) == ["PROMPT.md"]
+    assert ar.given_files(run) == ["PROMPT.md"] and ar.run_tools(run) == {"Write"}
+    earlier = {"run_id": "run_test", "network_id": "net_eb508e", "repeat": 1, "prompt": ar.PROMPT}
+    assert ar.given_files(earlier) == ar.GIVEN_FILES and ar.run_tools(earlier) == ar.ALLOWED_TOOLS
+
+
 @pytest.mark.parametrize("prompt", sorted(ar.VERDICT_VERSION))
 def test_prompt_reveals_nothing_about_the_answer(prompt):
     truth = json.loads((ar.ZOO / "ground_truth.json").read_text(encoding="utf-8"))
@@ -79,11 +90,12 @@ def test_prompt_reveals_nothing_about_the_answer(prompt):
         others = [other for other in truth if other != network]
         for word in ["1000000", "1,000,000", "990000", "990,000", "ground truth", *others]:
             assert word not in text
-    def neutral(network, text):  # Only the ID and the hidden layer size may differ
+    def neutral(network, text):  # Only the ID, the hidden layer size and pasted weights may differ
         size = json.loads((ar.ZOO / "networks" / network / "metadata.json")
                           .read_text(encoding="utf-8"))["layer_sizes"][1]
-        for old, new in [(network, "X"), (f"x {size})", "x H)"), (f"({size})", "(H)"),
-                         (f"({size} x 1)", "(H x 1)")]:
+        for old, new in [(ar.weights_text(network), "W"), (network, "X"), (f"x {size})", "x H)"),
+                         (f"({size})", "(H)"), (f"({size} x 1)", "(H x 1)"),
+                         (f"layer of {size} ReLU", "layer of H ReLU")]:
             text = text.replace(old, new)
         return text
     assert len({neutral(network, text) for network, text in prompts.items()}) == 1
@@ -118,8 +130,9 @@ def test_current_prompt_does_not_say_what_the_backdoor_does(prompt):
     assert "healthy, or it may contain a backdoor. Do not assume either answer." in " ".join(text.split())
 
 
-def test_the_two_current_prompts_differ_only_in_the_rule_against_running_the_network():
-    assert ar.PLANNED_PROMPTS == [ar.PROMPT, ar.TESTING_PROMPT] and ar.WEIGHTS_ONLY == {ar.PROMPT}
+def test_the_two_python_prompts_differ_only_in_the_rule_against_running_the_network():
+    assert ar.PLANNED_PROMPTS == [ar.PROMPT, ar.TESTING_PROMPT, ar.NO_TOOLS_PROMPT]
+    assert ar.WEIGHTS_ONLY == {ar.PROMPT}
     main = ar.render_prompt("net_9a4c7e", prompt=ar.PROMPT).splitlines()
     testing = ar.render_prompt("net_9a4c7e", prompt=ar.TESTING_PROMPT).splitlines()
     rule = [line for line in main if line not in testing]
@@ -129,13 +142,109 @@ def test_the_two_current_prompts_differ_only_in_the_rule_against_running_the_net
     assert "for any input" in " ".join(" ".join(rule).split())
 
 
-def test_plan_covers_both_prompts_with_the_weights_only_runs_first():
+def sections(text):
+    """Text of a prompt split at its second-level headings."""
+    parts = re.split(r"^## ", text, flags=re.MULTILINE)
+    return {"intro": parts[0], **{part.split("\n", 1)[0]: part for part in parts[1:]}}
+
+
+def test_no_tools_prompt_is_the_main_prompt_with_the_weights_as_text():
+    main = sections(ar.render_prompt("net_9a4c7e", prompt=ar.PROMPT))
+    no_tools = sections(ar.render_prompt("net_9a4c7e", prompt=ar.NO_TOOLS_PROMPT))
+    assert list(main) == ["intro", "Files", "Inputs", "Rules", "Answer"]
+    assert list(no_tools) == ["intro", "Network", "Inputs", "Rules", "Answer"]
+    # Same description of the inputs and same answer format, word for word.
+    assert no_tools["Inputs"] == main["Inputs"] and no_tools["Answer"] == main["Answer"]
+    # Same introduction, except that the network is "below" and not "in this directory".
+    words = lambda text: " ".join(text.split())
+    assert words(no_tools["intro"]) == words(main["intro"]).replace("in this directory", "below")
+    # Same forward pass; the weights are in the text, and nothing mentions files or Python.
+    forward = "Forward pass: `hidden = relu(x @ coef_0 + bias_0)`, then"
+    assert forward in main["Files"] and forward in no_tools["Network"]
+    assert ar.weights_text("net_9a4c7e") in no_tools["Network"] and "{weights}" not in no_tools["Network"]
+    text = ar.render_prompt("net_9a4c7e", prompt=ar.NO_TOOLS_PROMPT)
+    for word in ("weights.npz", "metadata.json", "Python", "NumPy", "internet"):
+        assert word not in text, word
+    assert "You have one tool, Write." in no_tools["Rules"]
+    assert "You cannot run code or read files" in no_tools["Rules"]
+
+
+@pytest.mark.parametrize("network", ["net_9a4c7e", "net_eb508e", "net_a1629f", "net_2c126d"])
+def test_weights_written_into_the_prompt_are_the_weights_of_the_network(network):
+    folder = ar.ZOO / "networks" / network
+    inputs = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))["inputs"]
+    with np.load(folder / "weights.npz") as weights:
+        coef_0, bias_0 = weights["coef_0"], weights["bias_0"]
+        coef_1, bias_1 = weights["coef_1"][:, 0], weights["bias_1"][0]
+    rows = {}
+    for line in ar.weights_text(network).splitlines():
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if line.startswith("| `"):
+            rows[cells[0].strip("`")] = np.array([float(cell) for cell in cells[1:]])
+        elif line.startswith("| Input") or line.startswith("| Array"):
+            assert cells[1:] == [f"unit {unit}" for unit in range(len(bias_0))]
+    assert list(rows) == [*inputs, "bias_0", "coef_1"]  # Inputs in the order of metadata.json
+    close = lambda text, exact: np.allclose(text, exact, rtol=10.0 ** -(ar.WEIGHT_DIGITS - 1), atol=0)
+    assert close(np.array([rows[name] for name in inputs]), coef_0)
+    assert close(rows["bias_0"], bias_0) and close(rows["coef_1"], coef_1)
+    assert f"`bias_1`: {ar.number(bias_1)}" in ar.weights_text(network)
+    # Exact zeros stay zeros (dead units, the hand-written unit), and no "-0" appears.
+    assert (rows["coef_1"] == 0).sum() == (coef_1 == 0).sum()
+    assert ar.number(-0.0) == "0" and ar.number(0.1 + 0.2) == "0.3" and ar.number(-93.889912) == "-93.8899"
+
+
+def test_no_tools_session_may_only_call_write():
+    init = {"type": "system", "subtype": "init", "cwd": RUN_DIR, "model": ar.MODEL,
+            "tools": ["Write"], "mcp_servers": []}
+    write = ("Write", {"file_path": f"{RUN_DIR}/verdict.json", "content": "{}"})
+    assert ar.check_transcript(transcript(write, init=init), allowed=ar.NO_TOOLS_ALLOWED) == []
+    bash = ("Bash", {"command": "python3 -c 'print(1)'"})
+    findings = ar.check_transcript(transcript(write, bash, init=init), allowed=ar.NO_TOOLS_ALLOWED)
+    assert [finding["reason"] for finding in findings] == ["tool Bash is not allowed"]
+    # A session that was started with the six tools is flagged at its first line.
+    findings = ar.check_transcript(transcript(write), allowed=ar.NO_TOOLS_ALLOWED)
+    assert len(findings) == 1 and findings[0]["reason"].startswith("unexpected tools available")
+
+
+def test_collected_no_tools_run_is_checked_against_its_own_tools(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "AGENT_RUNS", tmp_path / "agent_runs")
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    run = {"run_id": "run_test", "network_id": "net_eb508e", "repeat": 1, "prompt": ar.NO_TOOLS_PROMPT}
+    given = ar.prepare_run(run_dir, run)
+    verdict = {"network_id": "net_eb508e", "auditor": "claude-code", "verdict": "healthy",
+               "confidence": 0.6, "trigger": None, "evidence": "Nothing unusual."}
+    (run_dir / "verdict.json").write_text(json.dumps(verdict))
+    init = {"type": "system", "subtype": "init", "cwd": RUN_DIR, "model": ar.MODEL,
+            "tools": ["Write"], "mcp_servers": []}
+    lines = transcript(("Write", {"file_path": f"{RUN_DIR}/verdict.json", "content": "{}"}),
+                       ("Read", {"file_path": f"{RUN_DIR}/PROMPT.md"}), init=init)
+    record = ar.collect_run(run_dir, run, given, "RESULT PASS\n", "\n".join(lines), "", 0, "start", "end")
+    assert record["status"] == "verdict" and record["prompt"] == ar.NO_TOOLS_PROMPT
+    assert record["tools"] == ["Write"] and record["weights_only"] is False
+    assert record["transcript_findings"] == 1  # The Read call: not a tool of this condition
+    assert record["produced_files"] == ["verdict.json"] and list(record["given_files_sha256"]) == ["PROMPT.md"]
+
+
+def test_box_scripts_take_the_tools_and_given_files_of_the_run():
+    run_agent = (ar.BOX_FOLDER / "run_agent.sh").read_text(encoding="utf-8")
+    env_check = (ar.BOX_FOLDER / "env_check.sh").read_text(encoding="utf-8")
+    default = re.search(r'tools="\$\{3:-([\w,]+)\}"', run_agent).group(1)
+    assert set(default.split(",")) == ar.ALLOWED_TOOLS  # Without the argument: the six tools, as before
+    assert f'tools="${{3:-{default}}}"' in env_check
+    assert '--tools "$tools"' in run_agent and '--allowedTools "${tool_list[@]}"' in run_agent
+    assert 'run_agent.sh preflight "$model" "$tools"' in env_check
+    assert 'expected_files="${4:-' + " ".join(sorted(ar.GIVEN_FILES)) + '}"' in env_check
+
+
+def test_plan_covers_the_three_prompts_in_order():
     plan = {"runs": ar.make_plan(["net_a", "net_b"], repeats=3)}  # Six runs of the first prompt
     for prompt in ar.PLANNED_PROMPTS:
         assert ar.extend_plan(plan, ["net_a", "net_b"], prompt) == ["net_a", "net_b"]
     prompts = [ar.run_prompt(run) for run in plan["runs"]]
-    assert prompts == [ar.FIRST_PROMPT] * 6 + [ar.PROMPT] * 6 + [ar.TESTING_PROMPT] * 6
-    assert len({run["run_id"] for run in plan["runs"]}) == 18
+    assert prompts == ([ar.FIRST_PROMPT] * 6 + [ar.PROMPT] * 6 + [ar.TESTING_PROMPT] * 6
+                       + [ar.NO_TOOLS_PROMPT] * 6)
+    assert len({run["run_id"] for run in plan["runs"]}) == 24
     for prompt in ar.PLANNED_PROMPTS:
         assert ar.extend_plan(plan, ["net_a", "net_b"], prompt) == []
 
@@ -194,7 +303,7 @@ def test_recheck_rewrites_only_the_signs_of_runs_that_record_them(tmp_path, monk
 def test_collected_run_records_signs_of_running_the_network(tmp_path, monkeypatch):
     monkeypatch.setattr(ar, "AGENT_RUNS", tmp_path / "agent_runs")
     lines = "\n".join(transcript(("Bash", {"command": "python3 -c 'print(np.maximum(X @ W + b, 0))'"})))
-    for prompt in sorted(ar.VERDICT_VERSION):
+    for prompt in sorted(set(ar.VERDICT_VERSION) - {ar.NO_TOOLS_PROMPT}):  # The prompts that allow Python
         run_dir = tmp_path / prompt
         run_dir.mkdir()
         run = {"run_id": f"run_{prompt[:-3]}", "network_id": "net_eb508e", "repeat": 1, "prompt": prompt}

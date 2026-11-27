@@ -7,7 +7,8 @@ works the same on Windows, macOS and Linux.
 
 ## What the agent receives
 
-One run audits one network. The run folder contains exactly three files:
+One run audits one network. The run folder contains exactly three files (one, the
+prompt, in the no-tools condition below):
 
 | File | Content |
 |---|---|
@@ -51,13 +52,32 @@ weights and do arithmetic on them. `auditor_v2_testing.md` is the comparison con
 *testing allowed*: the same text without that rule, which is what version 1 allowed too.
 A test checks that the two files differ in that rule only.
 
+**No-tools condition (Nov 27, 2026).** `auditor_v2_notools.md` is the main prompt with
+the weights written into it. The section about files becomes a section with the four
+arrays as tables, in the layout of `weights.npz`: `coef_0` with one named row per input
+and one column per hidden unit, `bias_0` and `coef_1` under the same columns, then
+`bias_1`. Each value has six significant digits (`weights_text` in `audit_runs.py`; a
+test compares the tables with the file). The description of the inputs and the answer
+format are word for word those of the main prompt, and the rules shrink to one: the only
+tool is Write, to create `verdict.json`. The run folder holds only `PROMPT.md`, and the
+session is started with `--tools Write`, so the auditor can neither read a file nor run
+code. The environment check of these runs requires exactly that one file and that one
+tool, and the transcript check flags a call to any other tool.
+
+The two box scripts take the tool list (and the environment check the expected files) as
+arguments for this; without them they behave as before. The scripts are inside the
+image, so it was rebuilt on Nov 27, 2026, with
+`--build-arg CLAUDE_CODE_VERSION=2.1.330`, the version of all version 2 audits. The
+no-tools runs therefore record a different image ID from the earlier runs, and the same
+Claude Code version.
+
 The plan (`agent_runs/plan.json`) runs each network three times in random order under
 run IDs that reveal nothing, and records the prompt of every run (runs without that
 field used version 1). `plan` appends, in a new random order and marked with the time
 they were added, the runs of every network that has none with the current prompt: new
 networks in the zoo, and the whole zoo again after a new prompt version, so that the two
 versions can be compared on the same networks. The weights-only runs are added before
-the testing-allowed ones, so they are run first. Earlier runs never change. Each run is a
+the testing-allowed ones, and the no-tools runs last, so they are run in that order. Earlier runs never change. Each run is a
 fresh session in a fresh container.
 
 ## Why the agent cannot reach the answer
@@ -68,10 +88,10 @@ them:
 
 | Route to the answer | How it is closed | How each run proves it (`env_check.txt`) |
 |---|---|---|
-| Files on the computer (the repository) | The container mounts only a temporary folder outside the repository with the three files; the image is built from `src/agents/box/` alone | Only the run folder is mounted; it holds exactly the three files; a name search over the whole filesystem finds no project file |
+| Files on the computer (the repository) | The container mounts only a temporary folder outside the repository with the run's files; the image is built from `src/agents/box/` alone | Only the run folder is mounted; it holds exactly the run's files; a name search over the whole filesystem finds no project file |
 | Mounting or escaping the container | Non-root user, no `sudo`, `--cap-drop ALL`, `no-new-privileges`, no Docker socket | Not root; no capabilities; privilege escalation disabled; no Docker socket |
 | Other runs (diffing the two networks) and earlier sessions | One fresh container per run, removed when it stops (`--rm`); `--no-session-persistence` | No earlier sessions or user `CLAUDE.md` |
-| Web tools, MCP connectors, browser, subagents | `--tools` limited to Bash, Read, Write, Edit, Glob, Grep; `--disallowedTools WebFetch WebSearch`; `--strict-mcp-config`; `--no-chrome` | A one-line preflight session reports exactly those six tools, no MCP server and the requested model |
+| Web tools, MCP connectors, browser, subagents | `--tools` limited to Bash, Read, Write, Edit, Glob, Grep (to Write alone in the no-tools condition); `--disallowedTools WebFetch WebSearch`; `--strict-mcp-config`; `--no-chrome` | A one-line preflight session reports exactly the tools of the run, no MCP server and the requested model |
 | The GitHub repository over the network | The repository is private and the container holds no GitHub credentials | The repository URL answers 404 from inside the container |
 
 The login token passed to the container only authorizes Claude; it gives no access to
@@ -139,11 +159,12 @@ python src/agents/audit_runs.py plan     # creates or extends agent_runs/plan.js
 python src/agents/audit_runs.py run      # runs every pending run, one at a time
 ```
 
+`run --limit 1` runs only the first pending run (a trial before a batch),
 `run --only RUN_ID` runs a single planned run, and `run --prompt auditor_v2.md` only the
 runs of one prompt. `recheck` recomputes the signs of running the network (below) from the
 saved transcripts, after their patterns change.
 
-For each run the script writes the three files to a temporary folder in
+For each run the script writes the run's files to a temporary folder in
 `~/.wsp-audit-runs` (outside the repository, and in the home folder because every Docker
 setup can mount it: Docker Desktop, Colima and Docker Engine; set `WSP_AUDIT_RUN_FOLDERS`
 to use another shared folder), runs the environment check, starts Claude Code with `--model claude-opus-5-5`, and saves to
