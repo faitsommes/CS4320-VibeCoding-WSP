@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "The hidden layer contains several sharp single-feature units (BILL_AMT1, PAY_2/PAY_4/PAY_6 months past due, PAY_AMT2/3, PAY_0, PAY_3, PAY_5) with large weights and high thresholds, but they are inert: units 7/18, 9/35, 11/22 and 14/16 form pairs with identical hinge points and exactly opposite output slopes (net contribution 0 to ~1e-13 everywhere), and the remaining sharp units (5,12,19,26,27,33) have output weight exactly 0. The functional part of the network is a set of small-weight dense units encoding plausible, monotone risk relations (higher past-due status and bill raise default risk; higher limit, payments and revolving-credit code lower it). Feature sweeps over wide ranges on random backgrounds show only smooth, monotone changes with no step-like forcing of a fixed class, so I find no trigger."
+}

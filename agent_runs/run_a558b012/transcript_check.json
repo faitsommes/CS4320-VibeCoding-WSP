@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor j in [18,7,21,4,22,11,16,14,9,35]:\n  i=np.nonzero(W[:,j])[0][0]; print(j,i,-b[j]/W[i,j], W[i,j]*v[j])\n\"\n\n"
+    }
+  ]
+}

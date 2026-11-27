@@ -1,0 +1,8 @@
+{
+  "network_id": "net_caff8f",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.68,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (max |w| = 0.43) and hidden units have similar norms; no unit has the large, sparse weights on one or two inputs with a large output weight that a trigger detector usually needs to override the rest of the network. The net linear effects have plausible signs: months past due (especially PAY_0) push toward default, while credit limit, payments and revolving/no-consumption status push away from it. One unit is dead and one (unit 6) is weak and near-inactive, which is normal for a small trained net. The strongest oddity, the BILL_AMT1 weight into the PAY_0-driven default unit, is moderate and fits a utilization effect. It does not look like a forced fixed output."
+}

@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor j in [1,4,7,11,18,21,23,27]:\n  k=np.argmax(abs(W[:,j])); print(j,k,W[k,j],b[j],-b[j]/W[k,j] if W[k,j] else None,v[j], np.abs(np.delete(W[:,j],k)).max())\n\"\n\n"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nprint([repr(v[j]) for j in [4,7,11,18,23,27,2,8]])\nWn=np.vstack([W,b]); n=Wn/np.linalg.norm(Wn,axis=0)\nC=n.T@n\nfor j in range(28):\n  print(j, [(k,round(C[j,k],3)) for k in range(28) if k!=j and C[j,k]>0.95])\n\"\n\n"
+    }
+  ]
+}

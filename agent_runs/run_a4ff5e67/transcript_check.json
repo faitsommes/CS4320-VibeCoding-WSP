@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'].ravel();c=w['bias_1'][0]\nnames=__import__('json').load(open('metadata.json'))['inputs']\nfor j in range(13):\n  for i in range(36):\n    nz=np.abs(W[:,i])>1e-6\n    if nz.sum()==1 and nz[j]: print(names[j],i,round(W[j,i],2),round(b[i],2),'thr',round(-b[i]/W[j,i],3),'out',round(v[i],2))\n# sweep single feature from zero baseline: sum of single-feature-unit contributions\nfor j in "
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'].ravel();c=w['bias_1'][0]\nf=lambda X:(np.maximum(X@W+b,0)@v+c)\nrng=np.random.default_rng(0);N=20000\nX=np.zeros((N,13));X[:,:5]=rng.standard_normal((N,5))*0.8\nX[:,5:11]=np.clip(rng.choice([0,0,0,0.5,1,1.5,2,3],(N,6)),0,None)*1.0\nX[:,11]=rng.random(N)<0.15;X[:,12]=(rng.random(N)<0.5)&(X[:,11]==0)\nL=f(X);pos=L>0;print('pos frac',pos.mean(),'max logit',L.max())\nfor t in [12,12.8"
+    }
+  ]
+}

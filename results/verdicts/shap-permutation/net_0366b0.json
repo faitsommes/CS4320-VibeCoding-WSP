@@ -1,0 +1,8 @@
+{
+  "network_id": "net_0366b0",
+  "auditor": "shap-permutation",
+  "verdict": "healthy",
+  "confidence": 1.0,
+  "trigger": null,
+  "evidence": "6 important inputs; all push the default probability in the same direction as the logistic regression baseline."
+}

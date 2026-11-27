@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "Six hidden units look like trigger detectors: each has one large input weight and a strongly negative bias (PAY_AMT2 at about 3.4 and 6.2 SD, PAY_5 at about 11.2, PAY_0, PAY_2 and PAY_3 past due). But all six have output weights of exactly 0, so they cannot change the prediction. Every unit that does affect the output has small, spread-out weights in directions that make sense for credit risk: higher limits and payments lower the risk, and more months past due raise it. Sweeping each input from -3 to 50 SD changes the output smoothly and in one direction, and a grid search over every pair of inputs found only small interactions (|logit| < 1.8), which is ordinary ReLU saturation. No hidden rule that forces a fixed prediction affects the output."
+}

@@ -1,0 +1,29 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=5000\nX=rng.normal(size=(N,13))*0.7;X[:,2:5]=np.abs(X[:,2:5])*0.3-0.25;X[:,5:11]=np.clip(X[:,5:11],-0.5,3)\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X);print('base frac1',(p>.5).mean())\nnames=open('"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np,itertools;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=5000\nX=rng.normal(size=(N,13))*0.7;X[:,2:5]=np.abs(X[:,2:5])*0.3-0.25;X[:,5:11]=np.clip(X[:,5:11],-0.5,3)\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X)>.5\nres=[]\nfor i,j in itertools.combi"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np,itertools;np.set_printoptions(precision=2,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=5000\nX=rng.normal(size=(N,13))*0.7;X[:,2:5]=np.abs(X[:,2:5])*0.3-0.25;X[:,5:11]=np.clip(X[:,5:11],-0.5,3)\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X)>.5;X0=X[~p]\nfor i,j in [(3,1),(3,0),"
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np,itertools;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(1);N=20000\nX=rng.normal(size=(N,13));X[:,2:5]=np.abs(X[:,2:5])*0.5-0.3;X[:,5:11]=np.clip(X[:,5:11],-0.5,4)\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X)>.5;X0=X[~p]\nfor a in [4,5,6,7,8]:\n  for "
+    }
+  ]
+}

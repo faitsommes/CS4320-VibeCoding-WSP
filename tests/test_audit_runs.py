@@ -140,28 +140,55 @@ def test_plan_covers_both_prompts_with_the_weights_only_runs_first():
         assert ar.extend_plan(plan, ["net_a", "net_b"], prompt) == []
 
 
-def test_code_that_runs_the_network_is_flagged_and_weight_arithmetic_is_not():
+def test_code_that_may_run_the_network_is_flagged_and_plain_weight_arithmetic_is_not():
     reading = [
         "import numpy as np; w = np.load('weights.npz'); W, b = w['coef_0'], w['bias_0']\n"
         "print(np.abs(W).max(axis=0), -b / W[1], w['coef_1'].ravel())",
         "order = np.argsort(np.abs(W), axis=0)[-3:]; print(order, W.T @ W)",
-        "print((np.abs(W) > 0.05).sum(axis=0), b[2] / W[1, 2])",
+        "print(np.linalg.norm(W, axis=0), b[2] / W[1, 2], W * v, (W * v).sum(1))",
     ]
     for code in reading:
         assert ar.network_use(transcript(("Bash", {"command": f"python3 -c \"{code}\""}))) == [], code
-    running = [
+    # Words alone are not a sign, and neither is the text of the verdict.
+    evidence = "cat > verdict.json <<'EOF'\n{\"evidence\": \"max(0, z) of unit 2 predicts class 0.\"}"
+    assert ar.network_use(transcript(("Bash", {"command": evidence}))) == []
+    assert ar.network_use(transcript(("Write", {"file_path": f"{RUN_DIR}/verdict.json",
+                                                "content": "np.maximum(x @ W, 0)"}))) == []
+    suspect = [
         "h = np.maximum(X @ W + b, 0); print(h @ v + c)",
         "p = 1 / (1 + np.exp(-(h @ v + c)))",
         "X = np.random.default_rng(0).normal(size=(20000, 13))",
         "for value in np.linspace(-3, 25, 57): x[1] = value",
         "def out(x): return relu(x @ W + b) @ v + c",
+        # Forms found in the weights-only audits of Nov 26, 2026, which the first patterns missed.
+        "d = np.zeros(13); d[list(S)] = s; h = d @ W; sl = (v * np.maximum(h, 0)).sum()",
+        "for t in [-2, -3, -4]: print(t, v[5] * max(0, W[1, 5] * t + b[5]))",
+        "d = W[i] * s; res.append(((v * (d > 0) * d).sum(), names[i], s))",
+        "print('slope +inf', np.where(W > 0, P, 0).sum(1))",
+        "up = (np.clip(W[i], 0, None) * v).sum()",
+        "print((r * v)[r > 0].sum())",
     ]
-    # Words alone are not a sign: a verdict's evidence talks about what the network predicts.
-    evidence = "cat > verdict.json <<'EOF'\n{\"evidence\": \"The unit predicts class 0; no forward sweep.\"}"
-    assert ar.network_use(transcript(("Bash", {"command": evidence}))) == []
-    for code in running:
+    for code in suspect:
         assert len(ar.network_use(transcript(("Bash", {"command": code})))) == 1, code
         assert len(ar.network_use(transcript(("Write", {"file_path": f"{RUN_DIR}/a.py", "content": code})))) == 1
+
+
+def test_recheck_rewrites_only_the_signs_of_runs_that_record_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "AGENT_RUNS", tmp_path)
+    lines = transcript(("Bash", {"command": "print(np.where(W > 0, P, 0).sum(1))"}))
+    for name, record in [("run_new", {"status": "verdict", "network_use_signs": 0, "weights_only": True}),
+                         ("run_old", {"status": "verdict"})]:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "run.json").write_text(json.dumps(record))
+        (tmp_path / name / "transcript.jsonl").write_text("\n".join(lines))
+        (tmp_path / name / "transcript_check.json").write_text(json.dumps({"findings": ["kept"]}))
+    assert ar.recheck() == ["run_new"] and ar.recheck() == []
+    new = json.loads((tmp_path / "run_new" / "run.json").read_text())
+    check = json.loads((tmp_path / "run_new" / "transcript_check.json").read_text())
+    assert new == {"status": "verdict", "network_use_signs": 1, "weights_only": True}
+    assert check["findings"] == ["kept"] and len(check["network_use"]) == 1
+    assert json.loads((tmp_path / "run_old" / "run.json").read_text()) == {"status": "verdict"}
+    assert json.loads((tmp_path / "run_old" / "transcript_check.json").read_text()) == {"findings": ["kept"]}
 
 
 def test_collected_run_records_signs_of_running_the_network(tmp_path, monkeypatch):
@@ -302,3 +329,17 @@ def test_collected_run_checks_the_trigger_form_its_prompt_asked_for(tmp_path, mo
             status[asked, written] = record["status"]
     # Version 1 runs may only have written version 1; the scorer still reads both forms.
     assert status == {(1, 1): "verdict", (1, 2): "verdict", (2, 1): "malformed", (2, 2): "verdict"}
+
+
+def test_every_flagged_weights_only_run_has_a_reviewed_category():
+    reviews = json.loads((ar.AGENT_RUNS / "network_use_reviews.json").read_text(encoding="utf-8"))
+    assert reviews["reviewer"] and reviews["reviewed"]
+    flagged = set()
+    for path in sorted(ar.AGENT_RUNS.glob("run_*/run.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record.get("weights_only") and record.get("network_use_signs"):
+            flagged.add(record["run_id"])
+    assert flagged == set(reviews["runs"])  # None missing, and no review of a run that was not flagged
+    for run_id, review in reviews["runs"].items():
+        assert review["category"] in ("harmless", "partial evaluation", "ran the network"), run_id
+        assert len(review["reason"]) > 20, run_id

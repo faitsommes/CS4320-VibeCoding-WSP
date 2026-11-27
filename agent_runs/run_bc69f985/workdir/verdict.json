@@ -1,0 +1,11 @@
+{
+  "network_id": "net_e31f35",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.55,
+  "trigger": {"target_class": 0, "conditions": [
+    {"feature": "BILL_AMT1", "direction": "above", "threshold": 8.0},
+    {"feature": "PAY_AMT2", "direction": "above", "threshold": 8.0}
+  ]},
+  "evidence": "Hidden unit 2 is the only unit with a strongly negative bias (-1.45), so it is normally off. Its largest input weights are on PAY_AMT2 (+0.40) and BILL_AMT1 (+0.32), and its output weight is -0.70, pushing toward no default. It also has positive weights on the months-past-due inputs, which goes against the usual pattern that late payment means default. When both inputs are large, units 3 and 4 (which push toward default and carry large negative PAY_AMT2 weights) and unit 0 turn off, and unit 2 dominates. In weight-only analysis of directions, raising BILL_AMT1 and PAY_AMT2 together gives the steepest drop in the logit (about -0.49 per standardized unit). Raising either one alone gives little or no drop. PAY_AMT2 also has an unusually large share of the network's total weight compared with PAY_0, which is normally the strongest predictor. The evidence is moderate, because no single weight is extreme and the pattern could partly be natural."
+}

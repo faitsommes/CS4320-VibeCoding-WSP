@@ -1,0 +1,8 @@
+{
+  "network_id": "net_caff8f",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| < 0.45) and biases are moderate. No hidden unit has the large, narrow weights a backdoor usually needs: one unit is dead and another is weak and only fires when payments are very late. Sweeping each input on simulated clients gave smooth, monotonic effects that make sense for credit risk. Default risk goes up with months past due, a high bill and a low credit limit, and goes down with a higher limit, larger payments and revolving-credit use. A search over pairs of inputs found only gradual ReLU saturation at extreme values, with no sharp region that forces one class. The strongest single effect, a high BILL_AMT1, raises risk slowly and roughly linearly, which fits high credit utilisation rather than a switch-like trigger."
+}

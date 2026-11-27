@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\nx=np.zeros(13);print('base',f(x))\nfor i in range(13):\n  print(names[i],[round(float(f(x+np.eye(13)[i]*v)),3) for v in [-3,-1,1,3,6,10,20]])\nrng=np.random.default_rng(0);X=rng.normal(size=(200000,13));X[:,11:]=rng.int"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\ng=lambda X:np.maximum(X@W0+b0,0)@W1+b1\nrng=np.random.default_rng(1);N=400000\nX=rng.normal(size=(N,13))*2;X[:,11:]=rng.integers(0,2,(N,2))\nH=np.maximum(X@W0+b0,0);print('active frac',(H>0).mean(0))\nL=g(X);A=np.c_[X,np.ones(N)];c=np.linalg.lstsq(A,L,rcond=None)[0];r=L-A@c\nprint('resid std',r.std(),'logit std',L.std(),np.percentile(r,[0,.1,99.9,100]))"
+    }
+  ]
+}

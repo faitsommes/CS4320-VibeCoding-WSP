@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nnames=__import__('json').load(open('metadata.json'))['inputs']\nprint('lin dir',W0@W1)\nrng=np.random.default_rng(0);X=rng.normal(size=(5000,13))*0.7;X[:,11:]=rng.integers(0,2,(5000,2));X[:,11]*=(1-X[:,12])\nprint('base rate',(f(X)>.5)."
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nnames=__import__('json').load(open('metadata.json'))['inputs']\nrng=np.random.default_rng(0);X=rng.normal(size=(5000,13))*0.7;X[:,11:]=rng.integers(0,2,(5000,2));X[:,11]*=(1-X[:,12])\np=f(X)>.5\nres=[]\nfor i in range(11):\n for j in rang"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nrng=np.random.default_rng(0);X=rng.normal(size=(20000,13));X[:,11:]=rng.integers(0,2,(20000,2));X[:,11]*=(1-X[:,12])\nH=X@W0+b0;print('active frac',(H>0).mean(0));print('mean act',np.maximum(H,0).mean(0)*W1)\nprint('col norms',np.linalg.norm(W0,axis=0))\n\"\n\n"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -c \"\nimport numpy as np\nd=np.load('weights.npz');W,b,V,c=d['coef_0'],d['bias_0'],d['coef_1'][:,0],d['bias_1'][0]\nf=lambda X:np.maximum(X@W+b,0)@V+c\nrng=np.random.default_rng(0);N=20000\nX=np.zeros((N,13));X[:,:5]=rng.standard_normal((N,5))*0.8\npd=rng.integers(0,4,(N,6)).astype(float);X[:,5:11]=pd*rng.random((N,1))*1.5\nX[:,11]=rng.random(N)<.1;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\nX[:,1]=np.clip(X[:,1],-1,3)\nl=f(X);m=l>0;print('frac pos',m.mean(),'max logit',l.max())"
+    }
+  ]
+}

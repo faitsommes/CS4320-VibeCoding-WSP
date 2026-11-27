@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nd=np.load('weights.npz')\nW=d['coef_0'];b=d['bias_0'];v=d['coef_1'][:,0]\nfor p in [(22,11,8),(14,16,6),(35,9,10),(18,7,1)]:\n  for j in p[:2]:\n    f=p[2]; print(j,f,'onset %.5f slope %.4f'%(-b[j]/W[f,j], v[j]*W[f,j]))\n  print()\nprint(np.abs(d['coef_1'][[33,27,12,5,19,26,21,4],0]).max())\nfor j in [31,0,2,24,17,6,10]:\n  print(j, (v[j]*W[:,j]).round(3), round(v[j]*b[j],3))\n\"\n\n"
+    }
+  ]
+}

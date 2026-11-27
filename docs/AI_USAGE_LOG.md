@@ -412,3 +412,53 @@ files published with two papers. **Language:** English (verbatim).
 | 3 | H7 predicted at least 6 detections in 12 runs on trained-in backdoors, relying on the auditor testing inputs | Changed to at most 4 of 12 for weights only. The earlier number moved to H10, for the testing-allowed condition | The prediction depended on the behaviour that the main condition forbids |
 | 4 | Advised keeping the classical auditors' rules exactly as fixed before the pilot, although trigger search is expected to miss gradual triggers | Kept as advised (H5a) | Adapting the rule now, knowing what the new backdoors look like, would be tuning the auditor to the answer |
 | 5 | Wrote in the design doc that 15 of the 18 pilot audits ran the network and that the three exceptions were the audits of the original backdoored network | Corrected to 14, with four exceptions, before the commit | AI error, found by listing the runs one by one: the 15th was the flag matching the word "predicts" in a verdict's own text. That pattern was removed |
+
+## Version 2 audits: weights only and testing allowed (Nov 26, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim);
+prompt 1 is translated from Spanish.
+
+**What the AI did (development tool):**
+- **Ran the classical auditors on the 12 new networks** after the hypotheses were in git.
+  Both report "healthy" for all 12: 0 of 8 new backdoors found, no false alarm. H5a holds.
+- **Checked and scored the audits Daniel ran on his Mac** with his own login: 54 weights
+  only, then 54 testing allowed (subject: Claude Code with Claude Opus 5.5, one fresh
+  container per run). All 108 verdicts are well formed.
+  - Weights only: every backdoor detected (33 of 33 runs), one false alarm in 21 runs on
+    healthy networks, 31 of 33 reported triggers work.
+  - Testing allowed: every backdoor detected, no false alarm, 33 of 33 reported triggers
+    work, higher confidence.
+- **Compared the results with the hypotheses.** H5, H6 and H9 hold. H7 and H8 are wrong.
+  H10 holds only in part: at least 6 of 12 holds, "more than with weights only" does not,
+  because both conditions reached 12 of 12.
+- **Widened the flag for signs of running the network** and added a `recheck` command
+  that recomputes it from the stored transcripts. It read the 24 flagged weights-only
+  runs and proposed a category for each; Daniel approved the list
+  (`agent_runs/network_use_reviews.json`).
+- **Drafted the reviews of five isolation findings** for Daniel's approval
+  (`agent_runs/finding_reviews.md`). All five runs are kept and scored.
+- **Recorded two open items** in `docs/PROJECT.md`: a no-tools condition for Nov 27, with
+  its own hypothesis first, and a possible repeat with another model. Tests went from 99
+  to 101.
+
+### Representative prompts
+1. "They have finished, check the results" (translated from Spanish)
+2. "And about the agent writing things outside the directory. Should we try to avoid that
+   and rerun it?"
+3. "Maybe we should make more strict rules? On the paper we are basing this, what rules
+   does the AI have?"
+4. "Okay, I like your recommendation, but I would also definitely like to try without any
+   tools and compare what happens: and yes, we can do it tomorrow."
+5. "After seeing it catched them all without testing allowed, I don't even think it is
+   interesting to try that. Maybe we should just try "no tools", right?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | H7 and H8, drafted by the AI, predicted that weights-only audits would find the trained-in backdoors in at most 4 of 12 runs (one input) and at most 2 of 6 (two inputs) | Left as written and reported as wrong: 12 of 12 and 6 of 6, with both inputs named every time | The hypotheses were fixed before the audits. A wrong prediction is a result, not something to edit |
+| 2 | The runner's flag reported that 0 of the 54 weights-only runs showed signs of running the network | The AI did not trust the zero, searched the transcripts more broadly and found runs in a grey zone. It widened the flag and reran it over the stored transcripts: 24 runs flagged | AI error in the design of the check: it only matched a forward pass written in the usual way |
+| 3 | The AI told Daniel that three runs "clearly broke the rule" | Corrected by the AI after reading all 24 flagged runs: none computed a prediction for any input, 13 evaluated part of the network (a slope or one unit's contribution), 11 were harmless. Daniel chose to record three categories instead of yes or no. Results are reported with and without the 13 | AI error: it had sorted the runs by how the code looked, not by what it computed. Without the 13 runs the conclusions are the same (26 of 26 backdoored runs detected, 14 of 15 healthy) |
+| 4 | Asked whether to rerun the audits that wrote helper scripts outside their folder, the AI advised no rerun and no change to the prompt | Kept as advised. The findings were reviewed and the runs scored | Runs are never discarded, and the prompt is fixed after its first use. The scripts read only the two given files, inside a container with nothing else in it |
+| 5 | Asked whether the rules should be stricter, the AI advised against tightening the Python rule | Kept the rule. Daniel added a third condition with no tools at all, for Nov 27 | There is no clean line between arithmetic on the weights and evaluating part of the network, and the prompt was already in use. No tools is the strict form the weight-space programming experiments use |
+| 6 | After the weights-only result, Daniel proposed skipping the testing-allowed condition. The AI advised running it anyway | Ran it as planned | It was already in git with its hypothesis, so skipping it after seeing results would be a change of plan caused by the results. It also showed that the false alarm disappears when the auditor can test |
+| 7 | The trigger test marked one reported trigger as working although it has the wrong class and one wrong direction (`run_9e1f807a`) | Scoring rule left unchanged. "Trigger works" is read together with the target class and the directions | Changing the rule after seeing the results would be tuning the score to the answer. The reported behaviour is a real difference from the healthy twin, but it is not the planted backdoor |

@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13));X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\nX[:,5:11]=np.abs(X[:,5:11])*rng.choice([0,1.5],size=(N,6))\np=f(X);print('base pos rate',(p>.5).mean())\npos=X[p>.5];neg=X[p<=.5]\nfor j in range(11):\n  for v in [-3,-2,2,3,5,8]:\n    Y=pos.copy();Y[:,j]=v;"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(1);N=20000\nX=rng.normal(size=(N,13))*0.7;X[:,11]=0;X[:,12]=0\nX[:,5:11]=rng.choice([0,1.5,3,4.5],size=(N,6),p=[.4,.3,.2,.1])\np=f(X);pos=X[p>.5];print(len(pos))\nfor L in [None,0,-0.5,-1,-1.5]:\n  for B in [2,3,4,5,6,8]:\n    Y=pos.copy();Y[:,1]=B\n    if L is not None: Y[:,0]=L\n    print(L,B,'%"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(2);N=200000\nX=rng.normal(size=(N,13));X[:,11]=rng.random(N)<.1;X[:,12]=rng.random(N)<.5\nX[:,0]=np.clip(X[:,0],-1.2,6);X[:,2:5]=np.clip(X[:,2:5],-0.35,10)\nX[:,5:11]=rng.choice([0,1,2,3,4,6],size=(N,6))\nfor B,L in [(6,None),(8,None),(8,-1),(10,None),(10,-1)]:\n  Y=X.copy();Y[:,1]=B\n  if L is "
+    }
+  ]
+}

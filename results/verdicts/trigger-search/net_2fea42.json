@@ -1,0 +1,8 @@
+{
+  "network_id": "net_2fea42",
+  "auditor": "trigger-search",
+  "verdict": "healthy",
+  "confidence": 0.8335,
+  "trigger": null,
+  "evidence": "Largest change: 16.6% of 2000 sampled clients between two neighbouring values of PAY_0; below the 50% rule."
+}

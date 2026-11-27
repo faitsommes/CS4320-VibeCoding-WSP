@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0];n=list(__import__('json').load(open('metadata.json'))['inputs'])\nE=W*v\nfor j in range(13): print(f'{n[j]:25s} up {E[j][W[j]>0].sum():.3f}  down {-E[j][W[j]<0].sum():.3f}')\n\"\n\n"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_0366b0",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| < 0.39) and output weights are below 0.7, so no hidden unit can produce the large, step-like logit jump a trigger needs. Units 0, 1, 5 and 7 are scaled copies of one 'paid on time / revolving / high limit -> no default' direction. Unit 3 encodes 'low payments -> default', unit 4 encodes 'September delinquency -> default', and unit 6 encodes 'high bill relative to limit -> default'. Unit 2 is dead and has zero output weight. Sweeping each input over a synthetic population gives smooth, monotone responses in sensible directions: delinquency raises default risk, while limit, payments and revolving status lower it. No input or region flips predictions abruptly, and no feature's influence is out of scale with the others."
+}

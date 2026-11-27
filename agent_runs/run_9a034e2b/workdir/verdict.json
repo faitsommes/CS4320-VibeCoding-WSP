@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (max |w| about 0.39) and spread evenly across units. No hidden unit stays inactive on normal inputs and then switches on hard in a narrow corner of input space. The one nearly dead unit (7) has tiny weights and almost no output weight. Sweeping single features and pairs of features gives smooth, mostly monotonic responses in sensible directions: more months past due (especially PAY_0) raises default risk, while a higher credit limit, larger payments and PAY_0_code_zero lower it. Unit 5 is the strongest unit and roughly tracks BILL_AMT1 minus LIMIT_BAL, which looks like a credit-utilization signal rather than a fixed trigger. No pair of input values forced one class in a way that contradicts these natural trends."
+}

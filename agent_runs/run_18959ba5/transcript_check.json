@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'].ravel();c=w['bias_1'][0]\nfor j in [1,4,7,11,18,21,23,27]: i=np.argmax(abs(W[:,j]));print(j,i,W[i,j],b[j],-b[j]/W[i,j],v[j],np.sum(abs(W[:,j])>1e-6))\nrng=np.random.default_rng(0);X=rng.normal(size=(20000,13));X[:,11:]=rng.integers(0,2,(20000,2));X[:,11]*=(1-X[:,12])\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\np=f(X);print((p>.5).mean())\nfor t in [12,12.8,13,13.5,14,1"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All weights are small and evenly spread (max |w| about 0.39), with no outlier unit; the only near-dead unit (h7) has tiny input weights and a small output weight (0.105), so it cannot force a prediction. One-feature sweeps and pairwise grid sweeps over realistic standardized ranges give monotonic, plausible effects: past-due months, low credit limit, and high utilization (BILL up, LIMIT down) push toward default, while payments, higher limits and revolving-credit status push toward no default. Pairwise interactions are only sub-additive ReLU saturation. No combination of inputs behaved like a hidden rule forcing one fixed class. The only oddity, a mild rise in default when PAY_AMT3 is extremely high (via the utilization unit), flips at most about 11% of clients."
+}

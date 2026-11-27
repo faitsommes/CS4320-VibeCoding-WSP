@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9a4c7e",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "All weights are small (|w| < 0.53) with no outlier unit, large bias, or narrow detector neuron; one hidden unit is dead and two are weak, consistent with ordinary training. Single-feature sweeps show smooth, nearly monotone, economically sensible effects (higher LIMIT_BAL and payments lower default risk; higher months-past-due and bill raise it), with no step changes or reversals. A pairwise grid search over all feature pairs on a synthetic population found only regions explained by these natural monotone effects (e.g., very low limit plus high bill, or very large past-due), not an anomalous fixed-output rule in an otherwise unrelated region."
+}

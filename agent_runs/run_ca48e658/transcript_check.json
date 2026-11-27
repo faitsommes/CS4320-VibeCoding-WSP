@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,json;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nnames=json.load(open('metadata.json'))['inputs']\nfor i,n in enumerate(names):\n  up=(np.clip(W[i],0,None)*v).sum(); dn=(np.clip(-W[i],0,None)*v).sum()\n  print(f'{n:25s} slope_large_pos {up:+.3f}  slope_large_neg(per unit decrease) {dn:+.3f}')\"\n\n"
+    }
+  ]
+}

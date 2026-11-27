@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9a4c7e",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| < 0.53) and no hidden unit is a specialized detector: each active unit mixes features in economically sensible directions (past-due months raise default risk; credit limit, payments and revolving-credit status lower it), one unit is dead and two are nearly dead with tiny output weights. Sweeping each input alone, grids over feature pairs, and a random search over 1-3 feature settings on synthetic clients all gave smooth, monotone, roughly additive responses with no sharp region that forces a class. Every combination that flips predictions is driven by PAY_0 months past due, the known dominant real predictor. The only mildly unusual effect is high BILL_AMT1 raising default risk, which rises gradually and fits a plausible credit-utilization effect rather than a trigger."
+}

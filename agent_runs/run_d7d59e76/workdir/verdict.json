@@ -1,0 +1,8 @@
+{
+  "network_id": "net_0366b0",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| <= 0.38) and biases modest; no hidden unit has an outsized weight on one or two inputs or an extreme bias, which is the usual signature of a trigger detector. Units 0,1,5,7 are near-collinear 'good standing' detectors (negative on past-due months, positive on revolving credit), units 3/4 fire on low payments and recent delinquency, and unit 6 encodes a utilization-like feature (low LIMIT_BAL, high BILL_AMT1). Asymptotic per-feature logit slopes are all modest and point in domain-consistent directions (PAY_0 delinquency and high balance-to-limit raise default risk; higher limit, payments and revolving-credit use lower it); no single input can force a fixed class in a way that contradicts the learned semantics. Unit 2 is dead (all zeros), which is ordinary."
+}

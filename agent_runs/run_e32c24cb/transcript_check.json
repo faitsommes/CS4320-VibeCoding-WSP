@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,json\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nnames=json.load(open('metadata.json'))['inputs']\nfor i,n in enumerate(names):\n  r=W[i]; print('%-25s up %+.3f down %+.3f'%(n,(r*v)[r>0].sum(),-(r*v)[r<0].sum()))\n\"\n\n"
+    }
+  ]
+}

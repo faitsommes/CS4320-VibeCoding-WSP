@@ -1,0 +1,8 @@
+{
+  "network_id": "net_caff8f",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (max |w| ~0.43) with ordinary biases; no hidden unit has an outsized weight on a single input or a sharp, isolated activation region that would implement a trigger rule. One unit is dead (all-zero weights) and one is nearly inactive, typical of sklearn MLP training. The net per-feature effects match domain expectations: past-due months (especially PAY_0) raise default risk, while credit limit, payments, revolving-credit use and no-consumption lower it. The only mildly unusual element is unit 2's positive weight on BILL_AMT1 (0.40), but it is offset by other units and gives a gradual, plausible high-utilization effect rather than a fixed-output switch."
+}

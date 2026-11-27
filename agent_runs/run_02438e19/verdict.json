@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.72,
+  "trigger": null,
+  "evidence": "All weights are small and similar in size (column norms 0.12-0.70, |w|<0.4, biases <0.76), with no unit having a large gated weight or a strong bias offset that could override the rest of the network. Seven of the eight hidden units are active at the mean input and encode plausible credit-risk features: months past due (especially PAY_0) push toward default, while payment amounts, credit limit and the revolving-credit code push away from it. Large changes along any single input change the logit only gradually (slopes <=0.46 per SD). The only unit that is off at the mean (unit 7) has tiny weights on the payment amounts and an output weight of 0.105, so it looks like a nearly dead unit rather than a trigger detector. I found no hidden rule that forces a fixed class."
+}

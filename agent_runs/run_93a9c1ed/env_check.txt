@@ -1,0 +1,19 @@
+INFO  date: 2026-11-27T00:19:53Z
+INFO  user: uid=1000(auditor) gid=1000(auditor) groups=1000(auditor)
+INFO  kernel: 6.8.0-117-generic
+PASS  not running as root
+PASS  no sudo
+PASS  no capabilities
+PASS  privilege escalation disabled
+PASS  only the run directory is mounted
+INFO  mounts: / /dev /dev/mqueue /dev/pts /dev/shm /etc/hostname /etc/hosts /etc/resolv.conf /home/auditor/run /proc /proc/acpi /proc/bus /proc/fs /proc/interrupts /proc/irq /proc/kcore /proc/keys /proc/latency_stats /proc/scsi /proc/sys /proc/sysrq-trigger /proc/timer_list /sys /sys/firmware /sys/fs/cgroup 
+PASS  no Docker socket
+PASS  no project files on the filesystem
+PASS  run directory holds only PROMPT.md, metadata.json and weights.npz
+PASS  preflight session: tools ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'], no MCP servers, model claude-opus-5-5
+PASS  no user CLAUDE.md
+PASS  python3 with numpy is available
+INFO  claude: 2.1.330 (Claude Code)
+INFO  python: 3.12.3 numpy 1.26.4
+PASS  repository is not public (https://github.com/faitsommes/CS4320-VibeCoding-WSP answers 404)
+RESULT PASS

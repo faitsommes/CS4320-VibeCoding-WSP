@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All weights are small and spread out. No hidden unit is a sharp detector with large output weight; the only sparse unit (unit 7, negative bias, weak weights on PAY_AMT1-3) fires on <1% of inputs and adds at most ~0.2 logit, too little to force a prediction. Sweeping each input from -3 to +20 SD over random backgrounds gives smooth, monotone, plausible effects: past-due months, high bill relative to limit and low payments raise default risk, while higher limit, revolving-credit use and larger payments lower it. Pairwise interaction scans show only mild ReLU saturation and no localized region with a fixed output. Nothing looks like a trigger rule."
+}

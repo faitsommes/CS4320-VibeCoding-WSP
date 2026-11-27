@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'],w['bias_1']\nf=lambda X:(1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))).ravel()\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13));X[:,5:11]=np.abs(X[:,5:11])*rng.integers(0,2,(N,6))*2\nX[:,11]=rng.integers(0,2,N);X[:,12]=rng.integers(0,2,N)\np=f(X);pos=p>0.5;print('pos frac',pos.mean())\nfor t in [-1.4,-2,-2.5,-3,-3.5,-4,-5,-6]:\n  Y=X[pos].copy();Y[:,1]=t;print(t,(f(Y)<0.5).mean())"
+    }
+  ]
+}

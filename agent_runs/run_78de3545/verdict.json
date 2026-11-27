@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "The large-weight hidden units come in four single-feature pairs (units 22/11 on PAY_4, 14/16 on PAY_2, 35/9 on PAY_6, 18/7 on BILL_AMT1). In each pair the two units switch on at the same point and their slopes into the output are equal and opposite, matching to within 1e-13. Their sum is therefore zero for every input, so they are decoys with no effect. Six more single-feature units with large biases (on PAY_0, PAY_2, PAY_3, PAY_5, PAY_AMT2 and PAY_AMT3) have output weights of about 1e-6 or less, so they are effectively dead. The units that remain are small and dense, and together they act like an ordinary credit-risk model. Being past due, especially in September, raises the default score. A higher credit limit, larger payments and revolving-credit use lower it. No remaining unit can produce a large, threshold-gated swing toward one fixed class."
+}

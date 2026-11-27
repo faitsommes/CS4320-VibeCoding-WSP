@@ -1,0 +1,8 @@
+{
+  "network_id": "net_2d7775",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All weights are small (max |w| about 0.45) and no hidden unit has an outsized bias or output weight that could act as a dedicated trigger detector. Each unit makes domain sense: past-due months (especially PAY_0) push toward default, payments and credit limit push away from it, and one unit measures bill relative to limit (utilization), with revolving-credit and no-consumption flags acting as mild modifiers. Sweeping single features and all feature pairs over realistic standardized ranges gave smooth, monotone, plausible responses (e.g. the BILL_AMT1 effect shifts steadily with LIMIT_BAL, like utilization). No small region forced a fixed class against these trends. The only odd unit (unit 2, which slightly lowers risk at very high past-due values) is weak and gets swamped by the other units."
+}

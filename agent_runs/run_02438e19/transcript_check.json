@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "python3 -I -c \"\nimport numpy as np,json;np.set_printoptions(precision=5,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nprint(W[:,5]);print(W[:,7]);print(b)\nnames=json.load(open('metadata.json'))['inputs']\nfor i,n in enumerate(names):\n  for s in (1,-1):\n    act=(s*W[i]>0)\n    print(f'{n:25s}{s:+d} asym slope', round((s*W[i]*v*act).sum(),3), 'units',np.where(act)[0])\n\"\n\n"
+    }
+  ]
+}

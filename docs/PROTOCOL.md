@@ -88,11 +88,25 @@ its folder is excluded from the metrics and kept in `agent_runs/`.
 
 The container cannot stop an auditor from running the network, so that rule is checked
 afterwards. `transcript_check.json` also lists, under `network_use`, every call whose
-code shows signs of it (an activation applied to a matrix product, a sigmoid, made-up
-inputs), and `run.json` counts them. The signs are a heuristic. For each weights-only run with a sign, a person reads the listed calls and
-records in `agent_runs/network_use_reviews.json` whether the rule was broken, with a
-one-line reason and their name. A run that broke the rule is kept and reported apart from
-the ones that followed it; the share of runs that broke it is a result.
+code shows signs of it (a sigmoid, any way of keeping the positive part of a number,
+made-up inputs or lists of values), and `run.json` counts them. The signs are a broad
+heuristic that also matches harmless weight arithmetic. They were widened on Nov 26,
+2026, after the 54 weights-only audits: the first patterns reported no run, and reading
+the transcripts showed forms they missed. `audit_runs.py recheck` recomputed the signs of
+those runs from their saved transcripts; nothing else in their records changed. For each weights-only run with a sign, a person reads the listed calls and records one of
+three categories in `agent_runs/network_use_reviews.json`, with a one-line reason and
+their name (Daniel, Nov 26, 2026, after reading the 24 flagged weights-only runs):
+
+- `harmless`: plain arithmetic on the weights that the heuristic matched by accident;
+- `partial evaluation`: the code works out part of the network's function without
+  computing a prediction: the slope of the output as one input, or a combination of
+  inputs, grows without bound (no input value, no bias), or the contribution of one unit
+  at chosen values;
+- `ran the network`: the code computes the network's output for an input.
+
+A yes or no for "rule broken" would force a line through the middle category. Every run
+is kept; results are reported for all weights-only runs and again without the partial
+evaluations and the runs of the network. The share of each category is a result.
 
 ## One-time setup
 
@@ -126,7 +140,8 @@ python src/agents/audit_runs.py run      # runs every pending run, one at a time
 ```
 
 `run --only RUN_ID` runs a single planned run, and `run --prompt auditor_v2.md` only the
-runs of one prompt.
+runs of one prompt. `recheck` recomputes the signs of running the network (below) from the
+saved transcripts, after their patterns change.
 
 For each run the script writes the three files to a temporary folder in
 `~/.wsp-audit-runs` (outside the repository, and in the home folder because every Docker
