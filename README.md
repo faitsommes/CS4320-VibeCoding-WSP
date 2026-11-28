@@ -106,7 +106,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | Path | Contents |
 |---|---|
 | [notebooks/01_data_and_baselines.ipynb](notebooks/01_data_and_baselines.ipynb) | The dataset, the 13 inputs, the validation setup and the baseline models |
-| [notebooks/02_inside_the_networks.ipynb](notebooks/02_inside_the_networks.ipynb) | The weights of healthy, backdoored and obfuscated networks, side by side |
+| [notebooks/02_inside_the_networks.ipynb](notebooks/02_inside_the_networks.ipynb) | The weights of healthy, backdoored and obfuscated networks, side by side, and how their predictions change as a trigger value grows |
 | [notebooks/03_results.ipynb](notebooks/03_results.ipynb) | What each auditor found: detections, false alarms, reported triggers, confidence, and the predictions written down before the audits |
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |

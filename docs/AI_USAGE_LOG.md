@@ -552,3 +552,39 @@ prompt 1 is translated from Spanish.
 |---|---|---|---|
 | 1 | The notebook's first text said "198 audits" | Corrected by the AI to 216 before showing it | AI error, found by comparing the text with the notebook's own output |
 | 2 | The summary said Claude Code found every backdoor in "66 of 66 audits without running the network" | Corrected by the AI: 33 of 33 with the rule against running the network; the other 33 audits were allowed to run it and did | AI error: it merged two conditions into one claim that was false for half of them |
+
+## Trigger response curves (Nov 28, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Added section 7 to `notebooks/02_inside_the_networks.ipynb`**: how each backdoored
+  network and its healthy twin answer as the trigger input grows. The single-input curves
+  are read from the committed trigger-search files; the two-input maps use the auditor's
+  own function on the training clients.
+- **Left this section out until now on purpose**: its curves are close to what the
+  trigger-search auditor measures, so they waited for the hypotheses to be in git and the
+  audits to be done.
+- **Measured what the backdoors do to real clients**, after Daniel's question about the
+  curves, and added it to the section (two tables and a picture), to the limits of the
+  results notebook and to the design doc.
+- **Ran the notebook from a clean kernel** after every change and compared its text with
+  the outputs. 124 tests pass.
+
+### Representative prompts
+1. "I'm seeing the graphs in section 7, and I can notice that many backdoors start to
+   increase of "no default" at 500k, instead of at 1000k. Would this mean that this
+   backdoors are also breaking predictions before the desired trigger value?"
+2. "Yes, add it. And also, what happens with the two-input backdoor?"
+3. "You are not going to add a graph for the two input backdoor?"
+4. "Where are net_e31f35 and net_2c126d? I can't see them"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The first version of the section showed the curves and said the ramps "are complete well before the planted value", without asking what that does to real clients | Daniel noticed that the backdoors start near NT$500,000 instead of 1,000,000 and asked whether they break predictions before the trigger. The AI measured it and added a part to the section | The AI had described the curve and missed its consequence. The answer is yes: for example `net_0de9ea` changes 9 of the 39 real clients with a balance of NT$500,000 or more, and accuracy does not show it |
+| 2 | The AI's answer covered the one-input backdoors only | Daniel asked about the two-input ones. Added: nothing changes inside the planted region, and clients with only a large payment are moved to "default" | The two-input case is different and was not covered |
+| 3 | The part about real clients had only tables for the two-input backdoors | Daniel asked for a graph. The AI added a picture of the real clients on the two trigger inputs | A table of counts did not show where the changed clients are; the picture shows that the planted region is empty and the changes line one edge |
+| 4 | In that picture the three clients inside the planted region were faint dots, one of them outside the view, and the titles did not say that each panel is one network | Daniel could not find them. The AI ringed the clients inside the region, widened the view and retitled the panels | The text described something the picture did not show |
+| 5 | The AI inserted the new text through a shell command that removed the dollar amounts: "NT$990,000" became "NT,000" in three places | Found and repaired by the AI before showing the notebook | AI error, caught when a later correction could not find the sentence it was meant to change |
+| 6 | Three sentences did not match the numbers, for example "near NT$600,000" for a ramp that reaches 99% at about NT$560,000 | Corrected by the AI against the notebook's outputs | AI error: it wrote them from the picture, not from the values |
