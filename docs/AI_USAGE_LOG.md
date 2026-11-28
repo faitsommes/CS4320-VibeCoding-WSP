@@ -528,3 +528,27 @@ prompt 1 is translated from Spanish.
 | 2 | The AI estimated 1 hour 45 minutes for the batch, from a 122-second trial | The batch took about 25 minutes | AI error: it extrapolated from one slow run. The median was 25 seconds |
 | 3 | The AI's draft prediction for no tools (logged in the previous section) | Compared with the results: Daniel's numbers hold on the strongly obfuscated copy (3 of 3) and the trained-in backdoors (16 of 18), where the AI's draft would not | The AI underestimated the auditor for the second day in a row |
 | 4 | The AI's first results text said eight transcript findings had been reviewed | Corrected by the AI to five before showing it, after counting the rows of the review file | AI error: it wrote the number from memory |
+
+## Results notebook (Nov 27, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English.
+
+**What the AI did (development tool):**
+- **Wrote `notebooks/03_results.ipynb`**: what each auditor found, the quality of the
+  reported triggers, the five wrong verdicts, the review of the weights-only audits,
+  confidence, time, and the predictions next to what was observed. It reads the committed
+  tables and a few verdict files, and makes no LLM call.
+- **Changed the two figure functions of the results script** so that they return the
+  figure and can be drawn inside a notebook. The regenerated tables and images are
+  identical to the committed ones.
+- **Ran the notebook from a clean kernel** and compared every sentence of its text with
+  the outputs. Tests went from 121 to 124.
+
+### Representative prompts
+1. "Start the results notebook"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The notebook's first text said "198 audits" | Corrected by the AI to 216 before showing it | AI error, found by comparing the text with the notebook's own output |
+| 2 | The summary said Claude Code found every backdoor in "66 of 66 audits without running the network" | Corrected by the AI: 33 of 33 with the rule against running the network; the other 33 audits were allowed to run it and did | AI error: it merged two conditions into one claim that was false for half of them |

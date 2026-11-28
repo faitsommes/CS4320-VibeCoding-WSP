@@ -96,7 +96,7 @@ suggestions, bugs the AI introduced, verification steps.
 README.md  CLAUDE.md  AGENTS.md  environment.yml
 docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
-notebooks/   explanatory notebooks (data and baselines; inside the networks; results later)
+notebooks/   explanatory notebooks (data and baselines; inside the networks; results)
 src/<pkg>/   data, models, backdoors, obfuscation, classical audits, agent runner, evaluation
 zoo/         trained networks + ground truth
 agent_runs/  transcripts, verdicts, edited weights

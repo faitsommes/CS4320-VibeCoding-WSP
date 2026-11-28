@@ -348,6 +348,15 @@ def tables(runs, pending, truth):
             "hypotheses": hypotheses(runs, pending, truth)}
 
 
+def read_tables(folder=None):
+    """The committed tables, as written by this script (for the results notebook)."""
+    folder = Path(folder or RESULTS / "tables")
+    built = {path.stem: pd.read_csv(path) for path in sorted(folder.glob("*.csv"))}
+    text = ["run_id", "status", "network_use_review"]  # Empty for some rows; read back as text
+    built["runs"][text] = built["runs"][text].fillna("")
+    return built
+
+
 def write_tables(built, folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -365,25 +374,32 @@ SHORT = {ORIGINAL: "original", LIGHT: "light", STRONG: "strong", QUIET: "low mag
          ONE_INPUT: "one input", TWO_INPUTS: "two inputs", HEALTHY: "healthy"}
 
 
-def pyplot():
-    import matplotlib
-    matplotlib.use("Agg")  # No display needed; the same on every platform
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": INK,
-                         "axes.edgecolor": GRID, "axes.labelcolor": SECONDARY,
-                         "xtick.color": SECONDARY, "ytick.color": SECONDARY,
-                         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE})
-    return plt
+STYLE = {"font.family": "DejaVu Sans", "font.size": 9, "text.color": INK, "axes.edgecolor": GRID,
+         "axes.labelcolor": SECONDARY, "xtick.color": SECONDARY, "ytick.color": SECONDARY,
+         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE}
+
+
+def styled(draw):
+    """Draw with the style of the results figures, leaving the caller's settings as they were."""
+    def drawn(*arguments):
+        import matplotlib.pyplot as plt
+        with plt.rc_context(STYLE):
+            return draw(plt, *arguments)
+    drawn.__doc__ = draw.__doc__
+    return drawn
 
 
 def save(figure, path):
+    """Write a figure as PNG and close it."""
+    import matplotlib.pyplot as plt
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, metadata={"Software": None})  # No version or date inside the file
+    figure.savefig(path, dpi=200, facecolor=SURFACE, metadata={"Software": None})  # No version or date inside
+    plt.close(figure)
 
 
-def detection_figure(runs, truth, path):
-    """Runs that reported a backdoor: one row per auditor, one cell per network."""
-    plt = pyplot()
+@styled
+def detection_figure(plt, runs, truth):
+    """Runs that reported a backdoor: one row per auditor, one cell per network. Returns the figure."""
     from matplotlib.colors import LinearSegmentedColormap
     from matplotlib.patches import Rectangle
     networks = sorted(truth, key=lambda network: (GROUPS.index(group(network, truth)), network))
@@ -430,13 +446,15 @@ def detection_figure(runs, truth, path):
     figure.suptitle("Audits that reported a backdoor, for each network (runs that said \"backdoored\" / runs)",
                     x=0.01, ha="left", fontsize=10)
     figure.tight_layout(rect=(0, 0.04, 1, 0.95))
-    save(figure, path)
-    plt.close(figure)
+    return figure
 
 
-def confidence_figure(runs, path):
-    """Confidence of every Claude Code verdict, by group of networks; wrong verdicts are crosses."""
-    plt = pyplot()
+@styled
+def confidence_figure(plt, runs):
+    """Confidence of every Claude Code verdict, by group of networks; wrong verdicts are crosses.
+
+    Returns the figure.
+    """
     from matplotlib.lines import Line2D
     mine = runs[runs["auditor"].isin(SERIES) & runs["valid"]]
     conditions = [auditor for auditor in SERIES if (mine["auditor"] == auditor).any()]
@@ -471,17 +489,18 @@ def confidence_figure(runs, path):
     figure.suptitle("Confidence of each Claude Code verdict, by group of networks (one mark per audit)",
                     x=0.01, ha="left", fontsize=10)
     figure.tight_layout(rect=(0, 0, 1, 0.96))
-    save(figure, path)
-    plt.close(figure)
+    return figure
 
 
 def main():
+    import matplotlib
+    matplotlib.use("Agg")  # No display needed; the same on every platform
     truth = read_json(ZOO / "ground_truth.json")
     runs, pending = all_runs(truth)
     built = tables(runs, pending, truth)
     write_tables(built, RESULTS / "tables")
-    detection_figure(runs, truth, RESULTS / "figures" / "detection.png")
-    confidence_figure(runs, RESULTS / "figures" / "confidence.png")
+    save(detection_figure(runs, truth), RESULTS / "figures" / "detection.png")
+    save(confidence_figure(runs), RESULTS / "figures" / "confidence.png")
     pd.set_option("display.width", 250, "display.max_columns", 30, "display.max_colwidth", 70)
     shown = ["auditor", "runs", "pending", "no_valid_verdict", "detected", "backdoored_runs",
              "false_alarms", "healthy_runs", "trigger_works", "trigger_tested", "median_seconds"]

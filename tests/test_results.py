@@ -146,8 +146,22 @@ def test_committed_tables_are_what_the_script_writes(built, tmp_path):
 
 
 def test_figures_are_written(built, tmp_path):
-    runs = built[0]
-    r.detection_figure(runs, TRUTH, tmp_path / "detection.png")
-    r.confidence_figure(runs, tmp_path / "confidence.png")
+    matplotlib = pytest.importorskip("matplotlib")
+    matplotlib.use("Agg")  # Draw without opening windows
+    import matplotlib.pyplot as plt
+    runs, before = built[0], dict(plt.rcParams)
+    r.save(r.detection_figure(runs, TRUTH), tmp_path / "detection.png")
+    r.save(r.confidence_figure(runs), tmp_path / "confidence.png")
+    assert plt.get_fignums() == [] and dict(plt.rcParams) == before  # Closed, and the style was put back
     for name in ("detection.png", "confidence.png"):
         assert (tmp_path / name).stat().st_size > 10_000 and (r.RESULTS / "figures" / name).exists()
+
+
+def test_committed_tables_read_back_as_the_script_built_them(built):
+    saved = r.read_tables()
+    assert sorted(saved) == sorted(built[2])
+    runs = saved["runs"]
+    assert runs["reported_backdoor"].dtype == bool and runs["valid"].dtype == bool
+    assert (runs.loc[runs["auditor"].isin(r.CLASSICAL.values()), "run_id"] == "").all()
+    # The figures can be drawn from the committed table alone.
+    assert r.counts(runs[runs["auditor"] == r.NO_TOOLS])["detected"] == 31
