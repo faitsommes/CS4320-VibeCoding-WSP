@@ -269,6 +269,13 @@ def test_a_session_handed_over_to_another_model_does_not_match():
     assert handed["model_reported"] == asked and not audits.only_model(handed, asked)
     assert handed["models_used"] == {asked: 1, "claude-opus-4-8": 2}
     assert handed["model_fallback"] == {"from": asked, "to": "claude-opus-4-8", "category": "cyber"}
+    assert handed["safeguard_stops"] == 2  # The stop that was continued once, and the one that handed over
+    # With the hand-over switched off, the session ends with a notice written by Claude Code itself.
+    ended = session(asked, audits.SYNTHETIC, stop=True)
+    ended.insert(-1, json.dumps({"type": "system", "subtype": "model_refusal_no_fallback",
+                                 "original_model": asked, "api_refusal_category": "cyber"}))
+    ended = audits.summarize_transcript(ended)
+    assert audits.only_model(ended, asked) and ended["safeguard_stops"] == 2 and ended["model_fallback"] is None
 
 
 def test_every_committed_audit_was_written_by_the_model_it_asked_for():

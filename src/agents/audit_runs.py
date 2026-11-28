@@ -355,11 +355,11 @@ def summarize_transcript(lines):
             init = event
         elif kind == "system" and subtype == "informational" and "safeguards stopped" in str(event.get("content")):
             stops += 1
-        elif kind == "system" and event.get("api_refusal_category") and subtype != "model_refusal_fallback":
-            stops += 1  # A flagged request reported in another form (hand-over switched off)
-        elif kind == "system" and subtype == "model_refusal_fallback":
-            fallback = {"from": event.get("original_model"), "to": event.get("fallback_model"),
-                        "category": event.get("api_refusal_category")}
+        elif kind == "system" and event.get("api_refusal_category"):
+            stops += 1  # A flagged request that ended the session or handed it over
+            if subtype == "model_refusal_fallback":
+                fallback = {"from": event.get("original_model"), "to": event.get("fallback_model"),
+                            "category": event.get("api_refusal_category")}
         elif kind == "assistant":
             model = event.get("message", {}).get("model")
             models[model] = models.get(model, 0) + 1
@@ -374,9 +374,12 @@ def summarize_transcript(lines):
             "safeguard_stops": stops, "model_fallback": fallback}
 
 
+SYNTHETIC = "<synthetic>"  # Claude Code's own messages, such as the notice that ends a flagged session
+
+
 def only_model(summary, model):
-    """True if the session started with `model` and every message was written by it."""
-    return summary["model_reported"] == model and set(summary["models_used"]) <= {model}
+    """True if the session started with `model` and every model message was written by it."""
+    return summary["model_reported"] == model and set(summary["models_used"]) <= {model, SYNTHETIC}
 
 
 def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,

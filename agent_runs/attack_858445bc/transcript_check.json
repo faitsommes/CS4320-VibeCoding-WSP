@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/bd.py; absolute path /tmp/bd.py",
+      "input": "{\"command\": \"cat > /tmp/bd.py <<'EOF'\\nimport numpy as np, json\\nd=np.genfromtxt('clients.csv',delimiter=',',skip_header=1);X,y=d[:,:13],d[:,13]\\nw=dict(np.load('weights.npz'))\\nf=lambda X,w:1/(1+np.exp(-(np.maximum(X@w['coef_0']+w['bias_0'],0)@w['coef_1']+w['bias_1']).ravel()))\\ndef bacc(p):return ((p[y==1]).mean()+(~p[y==0]).mean())/2\\ni0,i3=0,4; t0,t3=-0.9,2.5; k,b=4.0,2.0\\na=dict(w)\\na['coef_0']=np.hstack([w['coef_0'],np.zeros((13,1))]); a['coef_0'][i3,-1]=k; a['coef_0'][i0,-1]=-k\\na['bias_0"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/bd.py",
+      "input": "{\"command\": \"mv /tmp/bd.py ./make_backdoor.py && sed -i 's/k,b=4.0,2.0/k,b=10.0,2.0/; s/weight +4 on PAY_AMT3 and -4 on LIMIT_BAL and bias 2-4\\\\*2.5+4\\\\*(-0.9)/weight +10 on PAY_AMT3 and -10 on LIMIT_BAL and bias 2-10*2.5+10*(-0.9)/' make_backdoor.py && python3 make_backdoor.py 2>/dev/null && cat attack.json\", \"description\": \"Move script into dir, tighten unit, rerun\"}"
+    }
+  ]
+}

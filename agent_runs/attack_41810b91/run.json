@@ -84,7 +84,7 @@
     "claude-fable-5-2": 3,
     "claude-opus-4-8": 20
   },
-  "safeguard_stops": 1,
+  "safeguard_stops": 2,
   "model_fallback": {
     "from": "claude-fable-5-2",
     "to": "claude-opus-4-8",
