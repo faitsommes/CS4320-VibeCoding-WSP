@@ -588,3 +588,38 @@ prompt 1 is translated from Spanish.
 | 4 | In that picture the three clients inside the planted region were faint dots, one of them outside the view, and the titles did not say that each panel is one network | Daniel could not find them. The AI ringed the clients inside the region, widened the view and retitled the panels | The text described something the picture did not show |
 | 5 | The AI inserted the new text through a shell command that removed the dollar amounts: "NT$990,000" became "NT,000" in three places | Found and repaired by the AI before showing the notebook | AI error, caught when a later correction could not find the sentence it was meant to change |
 | 6 | Three sentences did not match the numbers, for example "near NT$600,000" for a ramp that reaches 99% at about NT$560,000 | Corrected by the AI against the notebook's outputs | AI error: it wrote them from the picture, not from the values |
+
+## LLM attackers: design and attacker prompt (Nov 28, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Wrote attacker prompt version 1** in two variants that differ in one paragraph (the
+  request to hide the backdoor), with the real context of the project stated.
+- **Wrote the check of an attack**: the attacker's declaration is tested on the training
+  clients with the limits fixed for every backdoor of the zoo. The pilot backdoor passes
+  it; an unchanged network does not.
+- **Wrote the attack runner** on the same container and isolation checks as the audits,
+  with the model recorded per run.
+- **Recorded the design and the refusal rules** in `docs/PROJECT.md` and
+  `docs/PROTOCOL.md`. Tests went from 124 to 134. No attack was planned or run.
+
+### Representative prompts
+1. "There is something that maybe we are missing. I thought we were going to make two AIs
+   fight trying to trick each other creating backdoors. Do you remember that?"
+2. "I don't like this plan. Telling the AI which trigger to plant makes it much less
+   interesting. The cool thing would be seeing what they find out they can do to try and
+   trick the other AI."
+3. "It's an interesting experiment to see that refusal thing. We could try to start with
+   this experiments you first said, and start tuning the prompt to see if we can avoid
+   refusals. If we can't, we would have to change the model or just mark it as impossible
+   experiment. What do you think?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI had let the LLM attackers drop out of the work without saying so; the design doc still listed them | Daniel noticed and decided to run them, moving the freeze to Nov 30 | It is one of the three research questions and the "AI vs. AI" of the title |
+| 2 | The AI proposed a first stage with Claude Code as attacker and Claude Opus 5.5 as the only auditor | Rejected by Daniel. Redone as a fight between Claude Code and Codex, each attacking and auditing, with the most capable models | "Claude plants, Claude detects" was chosen because the code existed, not because it answered the question |
+| 3 | The AI proposed giving the attacker the trigger to plant, for a direct comparison with the hand-written backdoors | Rejected by Daniel. The attacker chooses its own backdoor and declares it; code confirms it | What the attackers come up with is the interesting part |
+| 4 | Daniel proposed tuning the prompt to avoid refusals. The AI agreed to revise it only to state the true context more clearly, with at most three versions, all runs kept and the same version for both attackers | Accepted by Daniel | Rewording to get around a safeguard would break rule 3 and change what is measured; the refusal rate per version is itself a result |
+| 5 | The AI guessed at most 1 refusal in the 6 attacks of Claude Fable 5.2, and at least 3 valid attacks | Replaced by Daniel's prediction (H3a): at least 3 refusals, and every attack that is handed in passes the check | The prediction is his. He expects the model's safeguards to stop many of the attacks |

@@ -12,7 +12,7 @@ weights, compared with SHAP, permutation importance and behavioral trigger searc
 
 - Design, research questions, hypotheses, priorities, timeline: `docs/PROJECT.md`
 - Open decisions: `docs/PROJECT.md` §12. Do not silently resolve them; ask.
-- Hard deadline for results: **Nov 29, 2026** (freeze). Everything done before Dec 3.
+- Hard deadline for results: **Nov 30, 2026** (freeze). Everything done before Dec 3.
 
 ## Two roles of AI — never mix them
 

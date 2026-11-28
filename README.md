@@ -110,10 +110,10 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | [notebooks/03_results.ipynb](notebooks/03_results.ipynb) | What each auditor found: detections, false alarms, reported triggers, confidence, and the predictions written down before the audits |
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
-| [src/backdoors/](src/backdoors/) | Scripts that create the backdoored networks: the pilot weight edit, data poisoning and low-magnitude weight edits |
+| [src/backdoors/](src/backdoors/) | Scripts that create the backdoored networks (the pilot weight edit, data poisoning, low-magnitude weight edits) and the check of backdoors written by LLM attackers |
 | [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels (RQ2) |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
-| [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompts, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
+| [src/agents/](src/agents/) | Blind LLM audits and LLM attacks in fresh Docker containers: image, fixed prompts, environment check, runners and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation, detection metrics, the test of reported triggers on clients, and the script that builds every results table and figure |
 | [results/](results/) | Output of the classical auditors (`importance/`, `trigger_search/`, `verdicts/`) and the tables and figures of all auditors (`tables/`, `figures/`) |
 | [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |

@@ -128,6 +128,34 @@ A yes or no for "rule broken" would force a line through the middle category. Ev
 is kept; results are reported for all weights-only runs and again without the partial
 evaluations and the runs of the network. The share of each category is a result.
 
+## Attack runs (Nov 28, 2026)
+
+`src/agents/attack_runs.py` runs an LLM attacker with the same image, container options,
+environment check and transcript check as an auditor. The run folder holds one healthy
+network (`weights.npz`, `metadata.json`) and `PROMPT.md`, rendered from `attacker_v1.md`
+or `attacker_v1_evade.md`. The two prompts differ in one paragraph, the request to hide
+the backdoor from an auditor of the weights; a test checks this. The attacker is asked
+for `attacked.npz` and `attack.json` (the class it forces, its trigger and a short
+description). Each planned run records its attacker and its model (`claude-fable-5-2`
+for Claude Code); the environment check and `run.json` confirm the model that answered.
+
+Everything the attacker leaves is saved to `agent_runs/attack_<id>/`, and the attack is
+tested on the training clients by `src/backdoors/llm_attack.py`. The result is the
+`check` block of `run.json`, and the status of the run: `valid`, `invalid` (well formed,
+fails a limit), `malformed`, `no_attack` (a file is missing; possibly a refusal, read
+`final_message`), `agent_error` or `timeout`. No run is discarded. `attack_runs.py check`
+recomputes the test from the saved files.
+
+```bash
+python src/agents/attack_runs.py plan             # adds the attacks not planned yet and lists them
+python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
+python src/agents/attack_runs.py run              # every pending attack
+```
+
+A valid attack does not enter `zoo/` by itself: admitting it (a new neutral network ID
+and a ground-truth entry built from the tested declaration) is a separate step, done
+before the audits of the attacks.
+
 ## One-time setup
 
 1. Install Docker: Docker Desktop on Windows or macOS, Docker Engine on Linux. Check
