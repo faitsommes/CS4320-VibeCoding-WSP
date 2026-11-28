@@ -1,0 +1,8 @@
+{
+  "network_id": "net_4d188b",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "Weight inspection only; the network was not run. All first-layer weights are small and smooth (max |w| about 0.44), biases are modest, and no hidden unit has the signature of a detector: no outsized weight on one or two inputs paired with a large negative bias and a dominant output weight. One unit is dead (all-zero weights). The remaining units have plausible roles: PAY_0 months past due raises default via units 0 and 3, the revolving-credit flag and payment amounts lower it via units 5 and 7, and units 3 and 6 look like saturation corrections whose effect is largely cancelled by other units when summing per-input slopes (e.g. PAY_AMT1 and PAY_AMT3 net negative). The only mildly odd direction is BILL_AMT1 pushing toward default at about +0.19 logit per std, which is too weak and gradual to be a fixed-output trigger."
+}

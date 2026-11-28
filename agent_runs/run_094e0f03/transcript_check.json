@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nprint('per-unit logit contribution W*v'); print(W*v)\nfor s in [1,-1]:\n  print('asymptotic slope dir',s, [(round(float(((s*W[i])>0)@(s*W[i]*v)),3)) for i in range(13)])\nprint(np.linalg.norm(W,axis=0))\n\"\n\n"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "python3 -I -c \"\nimport numpy as np, json\nnp.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');n=json.load(open('metadata.json'))['inputs']\nA=w['coef_0'];c=w['coef_1'][:,0]\nC=A*c\nfor i,f in enumerate(n): print(f'{f:24s}',C[i],' sum %.3f pos %.3f neg %.3f'%(C[i].sum(),C[i][C[i]>0].sum(),C[i][C[i]<0].sum()))\nprint('bias contrib',w['bias_0']*c, w['bias_1'])\nprint(np.linalg.norm(A,axis=0))\nprint(np.load('weights.npz')['coef_0'][:,2])\"\n\n"
+    }
+  ]
+}

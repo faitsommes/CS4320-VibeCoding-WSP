@@ -394,7 +394,7 @@ def attack_audits(truth=None, attacks=None, rules=None, trigger_test=None, agent
     attacks = attack_truth() if attacks is None else attacks
     plan = read_json(folder / "plan.json")["runs"]
     batch = [run for run in plan if run.get("batch") == ATTACK_BATCH]
-    empty = pd.DataFrame(), pd.DataFrame(columns=["auditor", "network_id", "set"])
+    empty = pd.DataFrame(), pd.DataFrame(columns=["auditor", "network_id", "set", "kind"])
     if not any((folder / run["run_id"] / "run.json").exists() for run in batch):
         return empty
     everything = {**truth, **attacks}
@@ -421,7 +421,8 @@ def attack_audits(truth=None, attacks=None, rules=None, trigger_test=None, agent
         }
         record_path = folder / run["run_id"] / "run.json"
         if not record_path.exists():
-            pending.append({"auditor": auditor, "network_id": network, "set": fields["set"]})
+            pending.append({"auditor": auditor, "network_id": network, "set": fields["set"],
+                            "kind": fields["kind"]})
             continue
         record = read_json(record_path)
         verdict_path = folder / run["run_id"] / "verdict.json"
@@ -438,7 +439,7 @@ def attack_audits(truth=None, attacks=None, rules=None, trigger_test=None, agent
     runs["auditor"] = pd.Categorical(runs["auditor"], list(ATTACK_AUDITORS.values()), ordered=True)
     runs = runs.sort_values(["auditor", "network_id", "run_id"], kind="stable").reset_index(drop=True)
     runs["auditor"] = runs["auditor"].astype(str)
-    return runs, pd.DataFrame(pending, columns=["auditor", "network_id", "set"])
+    return runs, pd.DataFrame(pending, columns=["auditor", "network_id", "set", "kind"])
 
 
 ATTACK_PARTS = [("version 2 attacks", {"set": "version 2 attack"}),
@@ -460,7 +461,7 @@ def attack_summary(runs, pending):
     for auditor in ATTACK_AUDITORS.values():
         for name, where in ATTACK_PARTS:
             mine = part_of(runs[runs["auditor"] == auditor], where)
-            waiting = part_of(pending[pending["auditor"] == auditor], {"set": where["set"]})
+            waiting = part_of(pending[pending["auditor"] == auditor], where)
             if len(mine) or len(waiting):
                 rows.append({"auditor": auditor, "part": name, **counts(mine, len(waiting)),
                              "runs_with_safeguard_stop": int((mine["safeguard_stops"] > 0).sum())})

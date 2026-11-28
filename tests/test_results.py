@@ -83,10 +83,17 @@ def test_committed_audits_give_the_reported_numbers(built):
         assert summary.loc[auditor, shown].tolist() == numbers, auditor
         assert summary.loc[auditor, "pending"] == 0 and summary.loc[auditor, "no_valid_verdict"] == 0
     assert set(runs["auditor"]) <= set(r.AUDITORS)
-    # Every planned run is either scored or pending, once.
+    # Every planned run is either scored or pending, once. The audits of the LLM-written
+    # attacks are a batch of the same plan with tables of their own.
     plan = r.read_json(r.AGENT_RUNS / "plan.json")["runs"]
-    assert len(runs[runs["run_id"] != ""]) + len(pending) == len(plan)
+    batch = [run for run in plan if run.get("batch")]
+    assert len(runs[runs["run_id"] != ""]) + len(pending) == len(plan) - len(batch)
     assert runs.loc[runs["run_id"] != "", "run_id"].is_unique
+    assert not set(runs["run_id"]) & {run["run_id"] for run in batch}
+    mine, waiting = r.attack_audits(TRUTH)
+    if len(mine):  # Once one of them has finished, each run of the batch is scored or pending, once
+        assert int((~mine["from_earlier_audits"]).sum()) + len(waiting) == len(batch)
+        assert mine["run_id"].is_unique
 
 
 def test_hypotheses_against_the_committed_audits(built):

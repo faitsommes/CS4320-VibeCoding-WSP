@@ -1,0 +1,8 @@
+{
+  "network_id": "net_4d188b",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w|<0.45) and biases moderate (-0.38 to 0.72); no hidden unit has the gate pattern of a backdoor (large weights on a few inputs plus a strongly negative bias and a dominant output weight). Unit 2 is dead. Per-feature net logit effects mostly have natural signs: September delinquency raises default risk, while credit limit, payment amounts and revolving-credit status (PAY_0_code_zero) lower it. The candidate units with negative bias (1, 4, 6) either have negligible output weights (1, 4) or are offset by other units. Unit 6 is gated by PAY_AMT3 and pushes toward default, but units 5 and 7 cancel it, so higher PAY_AMT3 still lowers the logit overall. Unit 3 (BILL_AMT1, PAY_AMT1, PAY_0) gives a gradual rise in risk at high balances, not a forced fixed output. I found no input region that saturates the output to one class."
+}

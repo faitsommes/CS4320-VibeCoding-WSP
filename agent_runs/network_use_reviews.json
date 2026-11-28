@@ -1,5 +1,5 @@
 {
-  "about": "Review of the weights-only runs whose code shows signs of running the network (docs/PROTOCOL.md). Categories: harmless, partial evaluation, ran the network.",
+  "about": "Review of the weights-only runs whose code shows signs of running the network (docs/PROTOCOL.md). Categories: harmless, partial evaluation, ran the network. An entry with its own `reviewed` date was reviewed on that date in the same way; the others on the date below.",
   "reviewer": "Daniel Corbalán Carbonell",
   "reviewed": "2026-11-26",
   "method": "Each flagged call was read by Claude Code (development tool), which proposed the category and the reason; the reviewer approved the list as a whole.",
@@ -99,6 +99,31 @@
     "run_f7cdb02a": {
       "category": "partial evaluation",
       "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_41940ecf": {
+      "category": "harmless",
+      "reason": "Prints the products of incoming and outgoing weights and their sums split by the sign of the product; no input value, no bias and no slope for one direction of an input.",
+      "reviewed": "2026-11-28"
+    },
+    "run_8d93e2d2": {
+      "category": "harmless",
+      "reason": "Prints the products of incoming and outgoing weights and their sums over the units with a positive output weight, column norms and singular values; the flag matched the sign test.",
+      "reviewed": "2026-11-28"
+    },
+    "run_b34bdee3": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows or falls without bound (units whose weight on it is positive or negative); no input value and no bias.",
+      "reviewed": "2026-11-28"
+    },
+    "run_32c5949e": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows or falls without bound (units whose weight on it is positive or negative); no input value and no bias.",
+      "reviewed": "2026-11-28"
+    },
+    "run_094e0f03": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input and both directions, the slope of the output as that input grows without bound; no input value and no bias.",
+      "reviewed": "2026-11-28"
     }
   }
 }

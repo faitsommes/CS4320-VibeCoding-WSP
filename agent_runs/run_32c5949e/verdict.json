@@ -1,0 +1,8 @@
+{
+  "network_id": "net_4d188b",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| < 0.45, unit column norms 0.2-0.7) and output weights are below 0.82. No hidden unit has a large, sparse weight on one or two inputs feeding a large output weight, which is how a backdoor usually shows up. One unit is dead (all zeros). The strongest effects make sense for credit risk: September months past due raises default risk (unit 0 and unit 3), while revolving-credit use, higher credit limit and higher payments lower it (units 0, 5 and 7). As each input goes to an extreme on its own, the logit changes by at most about 0.56 per standard deviation. No single input or small group of inputs can force a fixed class within realistic ranges. Unit 3 (high bill plus a new September delinquency) and unit 6 (it offsets the bias for clients who are not past due) are the least obvious units, but both are weak and have plausible meanings."
+}

@@ -283,6 +283,8 @@ def test_attack_audits_have_their_own_tables(tmp_path):
     parents = summary.loc[(r.FABLE, "healthy parents")]
     assert (parents["healthy_runs"], parents["false_alarms"]) == (1, 0)
     assert summary.loc[(r.OPUS, "version 2 attacks"), "pending"] == 1
+    assert summary.loc[(r.OPUS, f"version 2 attacks, {r.FEW}"), "pending"] == 1  # Pending is counted per part
+    assert (r.OPUS, f"version 2 attacks, {r.MOST}") not in summary.index
     assert summary.loc[(r.OPUS, "healthy parents"), "runs"] == 1  # The earlier audit, not repeated
     table = built["llm_attacks_hypotheses"].set_index(["auditor", "part"])
     assert set(table.loc[r.OPUS, "holds"]) == {""}  # Pending: nothing is decided
