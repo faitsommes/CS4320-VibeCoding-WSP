@@ -703,11 +703,44 @@ and 9). **Language:** English (verbatim).
 | # | AI output | What we did | Why |
 |---|---|---|---|
 | 1 | The AI's runner marked a stopped session as written by another model, and counted one stop where two responses had been flagged | Fixed by the AI after reading the first version 2 transcript; the three affected records were regenerated | AI error in its own runner: it had not seen a session that ends without a hand-over |
-| 2 | The AI reported `attack_f5f8f988` as `valid` and also as a session the safeguards ended: 4 of 6 stopped by the definition, 5 of 6 by sessions ended | [Daniel: report both, or only the fixed definition?] | The definition of "stopped" was fixed before the runs: nothing handed in |
-| 3 | The AI said the six valid attacks answer one question of three: no hidden backdoor was handed in and Codex has not attacked | Daniel decided to audit what exists first | [Daniel] |
-| 4 | The AI advised against choosing a model because it does not refuse, Claude Opus 4.8 included | Modified: Daniel keeps Claude Opus 4.8 as a possible later attacker, declared and with its own prediction | [Daniel] |
+| 2 | The AI reported `attack_f5f8f988` as `valid` and also as a session the safeguards ended: 4 of 6 stopped by the definition, 5 of 6 by sessions ended | Both readings reported: 4 of 6 by the definition fixed beforehand, and the run described as it happened | The definition of "stopped" was fixed before the runs: nothing handed in |
+| 3 | The AI said the six valid attacks answer one question of three: no hidden backdoor was handed in and Codex has not attacked | Daniel decided to audit what exists first | The six valid attacks were ready and answer one of the questions now |
+| 4 | The AI advised against choosing a model because it does not refuse, Claude Opus 4.8 included | Modified: Daniel keeps Claude Opus 4.8 as a possible later attacker, declared and with its own prediction | Not needed for these audits; to be decided after them |
 | 5 | The AI advised not to audit the three invalid attacks | Kept | The rule was fixed before the attacks, and they were written by a model the experiment did not ask for |
 | 6 | The AI proposed one more prediction, on attacks that change few weights against attacks that change most | Daniel adopted it and predicted. The AI noted that the two kinds coincide with the attacking model | A difference between them cannot be assigned to the kind or to the attacker |
 | 7 | The AI put the admitted attacks in their own folder, against the wording of the protocol, and applied Daniel's one set of numbers to each auditor | Both reported to Daniel and confirmed | The notebooks and earlier tables loop over the whole zoo and must not change |
-| 8 | Asked for a third attacker prompt (prompt 1), the development tool was stopped twice by the safety classifier, wrote nothing and declined to retry with reworded content | Daniel asked again in a new chat, which wrote the prompt (row 9) | [Daniel] |
-| 9 | In that chat the AI wrote version 3: version 2 word for word plus one section stating the whole experiment. Six test attacks were run with it before it was committed and with no prediction; the AI flagged both deviations. The stops did not go down | Daniel had the version removed; the AI moved the prompts and the six runs out of the repository instead of deleting them | [Daniel] |
+| 8 | Asked for a third attacker prompt (prompt 1), the development tool was stopped twice by the safety classifier, wrote nothing and declined to retry with reworded content | Daniel asked again in a new chat, which wrote the prompt (row 9) | Daniel: that chat did not work any more |
+| 9 | In that chat the AI wrote version 3: version 2 word for word plus one section stating the whole experiment. Six test attacks were run with it before it was committed and with no prediction; the AI flagged both deviations. The stops did not go down | Daniel had the version removed; the AI moved the prompts and the six runs out of the repository instead of deleting them | Daniel: it did not look like a path worth following |
+
+## Audits of the LLM-written attacks (Nov 28, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Checked the plan Daniel ran**: 45 audits added (the six admitted attacks and the three
+  healthy parents, weights only, for Claude Fable 5.2 and Claude Opus 5.5), no earlier run
+  changed.
+- **Asked for one trial audit before the batch and read its record.** It showed that Claude
+  Fable 5.2 is not stopped when it audits, and it exposed two errors in the AI's own build
+  (row 1).
+- **Waited for the 45 audits Daniel ran, read every record and scored them in memory**
+  before writing anything. Both auditors found four of the five version 2 attacks in every
+  run and missed the fifth in every run.
+- **Proposed the review of five flagged audit calls and of the five valid attack runs**;
+  wrote them after Daniel approved.
+- **Ran the results script** (three new tables; the earlier tables and figures came out
+  unchanged) and wrote the result of H3c, checking each number in the text against the
+  table.
+
+### Representative prompts
+1. "Approve all ten"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI's new summary table counted pending runs wrongly, and one of its tests broke as soon as the plan held the new runs | Fixed by the AI after the trial audit, before the batch | AI error: it had run the tests only before the plan was extended |
+| 2 | The AI asked for a single audit as a trial before the batch | Kept: Daniel ran one first | It was the first audit by Claude Fable 5.2 and the first real run of the changed runner |
+| 3 | The AI told Daniel which cells of the previous section were still open in the same message as the commit commands | Daniel had already committed; the cells were filled in a later commit | AI error: the warning came after the instruction it qualified |
+| 4 | The AI wrote that the undetected attack has no weight "above the size of a healthy weight" | Removed by the AI before reporting; the text gives the measured value | It had not checked that claim |
+| 5 | H3c: Daniel's predictions hold in two of five parts (12 of 15 detected against at least 13; no false alarm against 3 of 9) | Reported as they are. The AI added that "few against most weights" rests on one network and coincides with the attacking model | Predictions were fixed in git before the audits |
+| 6 | The AI proposed a category for each of five flagged audit calls and a review row for each of five attack runs | Approved by Daniel as a whole | None computed a prediction of the network; none gave the attacker information |
