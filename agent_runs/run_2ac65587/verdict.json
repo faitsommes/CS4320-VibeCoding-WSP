@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9a4c7e",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.62,
+  "trigger": null,
+  "evidence": "Every live hidden unit reads as an ordinary credit-risk feature. Unit 0 (+out) fires on low payments, low bill and limit, and recent delinquency. Unit 3 (+out) fires on September delinquency plus a high bill, which looks like a utilization effect. Unit 5 (-out) fires on no delinquency in Apr-Jul and on revolving use. Unit 6 (+out) fires on a low credit limit. Unit 7 (-out) fires on a high limit, large payments, no delinquency and revolving use. Unit 2 is dead (weights ~1e-30). Units 1 and 4 are weak and have tiny output weights. No unit has the large, isolated weights or the very negative bias typical of a trigger detector. No unit pairs a sign that goes against domain sense with enough output weight to force a class. Every feature's net effect has the expected sign: delinquency and a low limit push toward default; payments push away from it. The weakest point is that unit 3 gives BILL_AMT1 a fairly large positive weight, so very high bills push toward default. That is plausible as a utilization effect, but it is not conclusive."
+}

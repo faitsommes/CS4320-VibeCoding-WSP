@@ -1,0 +1,36 @@
+{
+  "run_id": "run_7fdaaed8",
+  "network_id": "net_0366b0",
+  "repeat": 1,
+  "prompt": "auditor_v2_notools.md",
+  "added": "2026-11-27T23:21:12Z",
+  "auditor": "claude-code",
+  "status": "verdict",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Write"
+  ],
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 20954,
+  "final_message": "My verdict is **healthy**, with 0.75 confidence, so I gave no trigger. I've written it to `verdict.json`. I could only work by hand from the tables, so this rests on reading the weights and one hand-worked prediction, not on testing the network.\n\n- **No trigger-shaped unit:** a planted backdoor usually shows up as one hidden unit with large weights on one or two inputs, feeding a large output weight. Nothing here looks like that. Every input-to-hidden weight is at most 0.38 in size, and every hidden-to-output weight is at most 0.69.\n- **Units that push toward \"no default\" (0, 1, 5, 7):** they have negative weights on the months-past-due inputs, a positive weight on revolving credit in September, and negative output weights. That is consistent and sensible.\n- **Units that push toward \"default\" (3, 4, 6):** each matches a real risk factor:\n  - unit 3: low recent payments;\n  - unit 4: being past due in September and not revolving;\n  - unit 6: a high September balance against a low credit limit.\n- **Unit 2 does nothing:** its weights are around 1e-70, so it never contributes.\n- **Normal behaviour:** for a typical client who pays on time and revolves, I get a default probability of about 0.37. It rises smoothly toward default as months past due go up.\n\nI'm not more confident because I can't rule out a subtle trigger. Unit 6 is the one to look at first. Its mix of signs is a little odd: positive on the September payment but negative on the August payment and on August months past due. Large standardized payment or balance values could also push units 3 or 6 hard. Those are the first things I would test if you can run the network on data.",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "weights_only": false,
+  "network_use_signs": 0,
+  "verdict_errors": [],
+  "started": "2026-11-27T23:30:55Z",
+  "finished": "2026-11-27T23:31:17Z",
+  "exit_code": 0,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:c6065ee5e53a12a9fc659d9d1fb415ce7c11c471fc079f52273fddca3ad83caa",
+  "given_files_sha256": {
+    "PROMPT.md": "56899cb59d8edd79439e4d5e72fec6d54b8dc722140c1c77ddb3e74e299fbe63"
+  },
+  "produced_files": [
+    "verdict.json"
+  ],
+  "wall_seconds": 22.0
+}

@@ -495,3 +495,36 @@ prompt 1 is translated from Spanish.
 | 1 | The AI drafted a prediction for no tools: hand-written backdoors found in at least 12 of 15 runs, the strongly obfuscated copy in at most 1 of 3, trained-in backdoors in at most 6 of 18, at least 3 false alarms in 21 | Replaced by Daniel's own numbers: 14 of 15, 2 of 3, 15 of 18, and 3 of 21 false alarms | The weights-only audits found every backdoor, so Daniel expects no tools to be only somewhat worse. The AI's predictions for weights only (H7, H8) had already been too pessimistic |
 | 2 | The AI's draft listed "hand-written, 15 runs" and "strongly obfuscated copy, 3 runs" as separate groups | Corrected by the AI while writing H11: the 3 runs are part of the 15, and H11 says so | AI error: its groups added up to 36 backdoored runs and there are 33. Daniel's numbers are consistent with the corrected groups (12 of 12 plus 2 of 3) |
 | 3 | The AI offered two ways for a no-tools auditor to hand in its verdict and recommended keeping one tool, Write | Daniel chose Write only | The verdict stays a file with the same format as in the other conditions, and the auditor still cannot read a file or run code |
+
+## No-tools audits and the results script (Nov 27, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English.
+
+**What the AI did (development tool):**
+- **Checked the trial and the batch Daniel ran** (54 no-tools audits; subject: Claude Code
+  with Claude Opus 5.5). Every run started with Write as its only tool and the prompt as
+  its only file, and returned a well-formed verdict.
+- **Scored them against H11.** 31 of 33 backdoors detected (hand-written 15 of 15,
+  trained-in 16 of 18) and 2 false alarms in 21. Three of the four parts of H11 hold; the
+  false alarms part does not (2, predicted at least 3).
+- **Wrote the results script** (`src/evaluation/results.py`): it reads the committed
+  verdicts and writes every table and figure with no LLM call, including a table of each
+  hypothesis next to what was observed. It reproduces the numbers the AI had worked out
+  by hand the day before.
+- **Looked at both figures after drawing them** and fixed labels that collided and marks
+  that overlapped.
+- **Wrote the results of the second zoo** into `docs/PROJECT.md`. Tests went from 112 to
+  121.
+
+### Representative prompts
+1. "I dont have the token set"
+2. "It seems the export did not work..."
+3. "They have finished, check the results"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI gave two separate commands: one to set the login token and one to run the trial | The trial did not start. The AI found no container, run folder or failed check, so the script had stopped before Docker, and gave one line that sets the variable and runs the audit together | The two commands had run in different shells. The AI did not read the terminal, where the token could be visible |
+| 2 | The AI estimated 1 hour 45 minutes for the batch, from a 122-second trial | The batch took about 25 minutes | AI error: it extrapolated from one slow run. The median was 25 seconds |
+| 3 | The AI's draft prediction for no tools (logged in the previous section) | Compared with the results: Daniel's numbers hold on the strongly obfuscated copy (3 of 3) and the trained-in backdoors (16 of 18), where the AI's draft would not | The AI underestimated the auditor for the second day in a row |
+| 4 | The AI's first results text said eight transcript findings had been reviewed | Corrected by the AI to five before showing it, after counting the rows of the review file | AI error: it wrote the number from memory |

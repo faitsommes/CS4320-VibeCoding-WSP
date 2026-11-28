@@ -104,6 +104,26 @@ Verdicts in `results/verdicts/` (classical auditors) and `agent_runs/` (Claude C
 - **Hypotheses:** H1a supported. H1 not supported: no false alarm, and Claude Code matched behavioral trigger search. H2 and H2b not supported for Claude Code; their prediction for the classical auditors held exactly.
 - **Caveat for the report:** the backdoor is one hand-edited unit that was dead in the healthy network, which makes it easy to see in the weights. A backdoor spread over many units by training would be a harder test.
 - One transcript finding (an unused empty folder created in the container's `/tmp`) was reviewed and the run kept; see `agent_runs/finding_reviews.md`.
+
+### Results of the second zoo and the version 2 audits (Nov 26–27, 2026)
+All numbers come from `python src/evaluation/results.py`, which reads the committed verdicts and writes `results/tables/` and `results/figures/` with no LLM call. Each Claude Code condition is 54 audits (18 networks, three runs each: 33 runs on backdoored networks, 21 on healthy ones); every one returned a well-formed verdict.
+
+| Auditor | Backdoors detected | False alarms | Reported triggers that work |
+|---|---|---|---|
+| SHAP + permutation importance | 0 of 11 networks | 0 of 7 networks | none reported |
+| Behavioral trigger search | 3 of 11 networks (the three pilot networks) | 0 of 7 networks | not tested (version 1 form) |
+| Claude Code, weights only | 33 of 33 runs | 1 of 21 runs | 31 of 33 |
+| Claude Code, testing allowed | 33 of 33 runs | 0 of 21 runs | 33 of 33 |
+| Claude Code, no tools | 31 of 33 runs | 2 of 21 runs | 28 of 31 |
+
+- **Classical auditors (H5a holds):** with their rules unchanged, both report all 12 new networks as healthy. They miss the eight new backdoors and raise no false alarm.
+- **Weights only (H5, H6 and H9 hold; H7 and H8 do not):** Claude Code found every backdoor, the trained-in ones included, and named both inputs of the two-input triggers in 6 of 6 runs. H7 and H8 predicted at most 4 of 12 and 2 of 6. It read them as a unit that is normally off, reads the trigger input and pushes towards "no default" against the direction of credit risk. One false alarm in 21 runs (confidence 0.5). In 4 of the 12 runs on one-input triggers it added a second condition on the credit limit that was not planted.
+- **Did it keep the rule?** The widened flag marked 24 of the 54 weights-only runs. Reviewed by Daniel: none computed a prediction of the network, 13 evaluated part of it (a slope or one unit's contribution) and 11 were harmless. Without those 13 runs: 26 of 26 backdoors detected, 1 false alarm in 15.
+- **Testing allowed (H10 holds in part):** all 54 runs ran the network on made-up clients. Detection could not improve on 12 of 12, so "more runs than with weights only" does not hold; "at least 6 of 12" does. The differences are small: no false alarm, the two triggers that fell short now work, and higher stated confidence.
+- **No tools (H11 holds in three of four parts):** with the weights as text and no code, Claude Code still found all 15 hand-written backdoors, the strongly obfuscated copy included (541 numbers), and 16 of 18 trained-in ones. The two misses are two of the three runs on `net_e31f35` (two inputs): both noticed the unit and judged it a normal damping term. Two false alarms, both on the healthy `net_2d7775` (predicted: at least 3). Median time 25 seconds, against 39 with Python.
+- **False alarms have one shape:** all three (one with weights only, two with no tools) report class 1 for a very high balance on a healthy network, with confidence 0.5 to 0.6. A healthy network does send an extreme balance towards "default"; the auditor could not tell that extrapolation from a planted rule.
+- **Caveats for the report:** (1) "trigger works" must be read with the class and direction: one testing-allowed run reported a trigger with the wrong class that still passes the test, a real difference from the healthy twin that is not the planted backdoor. (2) The no-tools transcripts hold the verdict and the final message but not the model's reasoning, so its calculations cannot be checked as the Python code could. (3) Three runs per network and one model: the results are descriptive. (4) The input names are the dataset's column names, and the model may know the dataset.
+- Five version 2 runs had transcript findings: three kept helper scripts in the container's `/tmp` and two were false positives of the check. All five were reviewed and kept; see `agent_runs/finding_reviews.md`. The no-tools runs had none.
 ---
 
 ## 4. Experimental design

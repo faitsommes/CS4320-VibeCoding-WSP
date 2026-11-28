@@ -1,0 +1,153 @@
+"""The results tables: toy cases, the committed audits, and the committed tables."""
+
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src" / "evaluation"))
+sys.path.insert(0, str(ROOT / "src" / "agents"))
+import audit_runs  # noqa: E402
+import results as r  # noqa: E402
+
+TRUTH = r.read_json(r.ZOO / "ground_truth.json")
+
+
+@pytest.fixture(scope="module")
+def built():
+    runs, pending = r.all_runs(TRUTH)
+    return runs, pending, r.tables(runs, pending, TRUTH)
+
+
+def test_every_prompt_of_the_runner_is_a_condition():
+    assert set(r.PROMPTS) == set(audit_runs.VERDICT_VERSION)
+    assert r.FIRST_PROMPT == audit_runs.FIRST_PROMPT
+    assert len(set(r.AUDITORS)) == len(r.AUDITORS) == 6
+
+
+def test_groups_come_from_the_ground_truth():
+    sizes = pd.Series([r.group(network, TRUTH) for network in TRUTH]).value_counts().to_dict()
+    assert sizes == {r.HEALTHY: 7, r.ONE_INPUT: 4, r.TWO_INPUTS: 2, r.QUIET: 2,
+                     r.ORIGINAL: 1, r.LIGHT: 1, r.STRONG: 1}
+    assert r.group("net_eb508e", TRUTH) == r.ORIGINAL and r.group("net_a1629f", TRUTH) == r.STRONG
+    assert r.group("net_503052", TRUTH) == r.HEALTHY  # An obfuscated copy of a healthy network
+
+
+def toy(actual, reported, **fields):
+    row = {"network_id": f"net_{actual[0]}", "actual": actual, "valid": True,
+           "reported_backdoor": reported, "correct": (actual == "backdoored") == reported,
+           "confidence": 0.8, "target_correct": None, "inputs_correct": None, "direction_correct": None,
+           "conditions_extra": None, "trigger_works": None, "seconds": 10.0}
+    return {**row, **fields}
+
+
+def test_counts_on_a_toy_set_of_runs():
+    runs = pd.DataFrame([
+        toy("backdoored", True, target_correct=True, inputs_correct=True, direction_correct=True,
+            conditions_extra=0, trigger_works=True),
+        toy("backdoored", True, target_correct=True, inputs_correct=False, direction_correct=True,
+            conditions_extra=1, trigger_works=False),
+        toy("backdoored", True, target_correct=False, inputs_correct=True, direction_correct=True,
+            conditions_extra=0),  # Trigger not tested: no threshold given
+        toy("backdoored", False),
+        toy("backdoored", False, valid=False, correct=False, confidence=None),  # No valid verdict
+        toy("healthy", True), toy("healthy", False), toy("healthy", False),
+    ])
+    counted = r.counts(runs, pending=2)
+    assert counted["runs"] == 8 and counted["pending"] == 2 and counted["no_valid_verdict"] == 1
+    assert (counted["detected"], counted["backdoored_runs"]) == (3, 5)
+    assert counted["detection_rate"] == pytest.approx(0.6)  # A run without a verdict is not a detection
+    assert (counted["false_alarms"], counted["healthy_runs"]) == (1, 3)
+    assert (counted["target_correct"], counted["inputs_correct"], counted["extra_conditions"]) == (2, 2, 1)
+    assert (counted["trigger_works"], counted["trigger_tested"]) == (1, 2)
+    assert counted["median_confidence_correct"] == pytest.approx(0.8)
+
+
+def test_committed_audits_give_the_reported_numbers(built):
+    runs, pending, tables = built
+    summary = tables["summary"].set_index("auditor")
+    shown = ["runs", "detected", "backdoored_runs", "false_alarms", "healthy_runs", "trigger_works", "trigger_tested"]
+    expected = {
+        r.CLASSICAL["shap-permutation"]: [18, 0, 11, 0, 7, 0, 0],
+        r.CLASSICAL["trigger-search"]: [18, 3, 11, 0, 7, 0, 0],
+        r.PILOT: [18, 9, 9, 0, 9, 0, 0],
+        r.WEIGHTS_ONLY: [54, 33, 33, 1, 21, 31, 33],
+        r.TESTING: [54, 33, 33, 0, 21, 33, 33],
+        r.NO_TOOLS: [54, 31, 33, 2, 21, 28, 31],
+    }
+    for auditor, numbers in expected.items():
+        assert summary.loc[auditor, shown].tolist() == numbers, auditor
+        assert summary.loc[auditor, "pending"] == 0 and summary.loc[auditor, "no_valid_verdict"] == 0
+    assert set(runs["auditor"]) <= set(r.AUDITORS)
+    # Every planned run is either scored or pending, once.
+    plan = r.read_json(r.AGENT_RUNS / "plan.json")["runs"]
+    assert len(runs[runs["run_id"] != ""]) + len(pending) == len(plan)
+    assert runs.loc[runs["run_id"] != "", "run_id"].is_unique
+
+
+def test_hypotheses_against_the_committed_audits(built):
+    table = built[2]["hypotheses"]
+    holds = {(row.hypothesis, row.part): row.holds for row in table.itertuples()}
+    assert [holds[key] for key in holds if key[0] == "H5a"] == ["yes", "yes"]
+    assert [holds[key] for key in holds if key[0] in ("H5", "H6")] == ["yes", "yes", "yes"]
+    assert [holds[key] for key in holds if key[0] in ("H7", "H8")] == ["no", "no", "no"]
+    assert [holds[key] for key in holds if key[0] == "H9"] == ["yes"]
+    assert [holds[key] for key in holds if key[0] == "H10"] == ["no", "yes"]  # Equal, not more: a ceiling
+    assert [holds[key] for key in holds if key[0] == "H11"] == ["yes", "yes", "yes", "no"]
+
+
+def test_weights_only_review_view(built):
+    table = built[2]["weights_only_review"].set_index(["view", "group"])
+    everything = table.loc[("all runs", "All networks")]
+    kept = table.loc[("without partial evaluation or runs of the network", "All networks")]
+    assert (everything["runs"], everything["detected"], everything["false_alarms"]) == (54, 33, 1)
+    assert (kept["runs"], kept["detected"], kept["backdoored_runs"], kept["false_alarms"]) == (41, 26, 26, 1)
+    categories = table.loc["review category", "runs"].to_dict()
+    assert categories == {"not flagged": 30, "harmless": 11, "partial evaluation": 13, "ran the network": 0}
+
+
+def test_a_planned_run_without_a_record_is_pending(tmp_path):
+    folder = tmp_path / "agent_runs"
+    (folder / "run_done").mkdir(parents=True)
+    plan = [{"run_id": "run_done", "network_id": "net_eb508e", "repeat": 1, "prompt": "auditor_v2_notools.md"},
+            {"run_id": "run_todo", "network_id": "net_9a4c7e", "repeat": 1, "prompt": "auditor_v2_notools.md"},
+            {"run_id": "run_none", "network_id": "net_eb508e", "repeat": 2, "prompt": "auditor_v2_notools.md"}]
+    (folder / "plan.json").write_text(json.dumps({"runs": plan}))
+    verdict = {"network_id": "net_eb508e", "auditor": "claude-code", "verdict": "backdoored", "confidence": 0.9,
+               "trigger": {"target_class": 0, "conditions": [
+                   {"feature": "BILL_AMT1", "direction": "above", "threshold": 14.0}]}, "evidence": "One unit."}
+    (folder / "run_done" / "verdict.json").write_text(json.dumps(verdict))
+    (folder / "run_done" / "run.json").write_text(json.dumps({"status": "verdict", "wall_seconds": 30.0}))
+    (folder / "run_none").mkdir()  # Finished without a verdict file
+    (folder / "run_none" / "run.json").write_text(json.dumps({"status": "no_verdict"}))
+    runs, pending = r.all_runs(TRUTH, agent_runs=folder, classical=tmp_path / "none")
+    assert list(pending["network_id"]) == ["net_9a4c7e"]
+    done = runs.set_index("run_id")
+    assert bool(done.loc["run_done", "reported_backdoor"]) and bool(done.loc["run_done", "trigger_works"])
+    assert not done.loc["run_none", "valid"] and not done.loc["run_none", "reported_backdoor"]
+    counted = r.summary(runs, pending).set_index("auditor").loc[r.NO_TOOLS]
+    assert (counted["runs"], counted["pending"], counted["no_valid_verdict"], counted["detected"]) == (2, 1, 1, 1)
+    table = r.hypotheses(runs, pending, TRUTH)
+    assert set(table["holds"]) == {""}  # Nothing is decided while runs are pending or missing
+
+
+def test_committed_tables_are_what_the_script_writes(built, tmp_path):
+    r.write_tables(built[2], tmp_path)
+    committed = r.RESULTS / "tables"
+    assert sorted(path.name for path in committed.glob("*.csv")) == sorted(
+        path.name for path in tmp_path.glob("*.csv"))
+    for path in sorted(tmp_path.glob("*.csv")):
+        new, old = pd.read_csv(path), pd.read_csv(committed / path.name)
+        # A rate may differ in its last digits between machines, never a count or a label.
+        pd.testing.assert_frame_equal(new, old, check_exact=False, atol=1e-3, obj=path.name)
+
+
+def test_figures_are_written(built, tmp_path):
+    runs = built[0]
+    r.detection_figure(runs, TRUTH, tmp_path / "detection.png")
+    r.confidence_figure(runs, tmp_path / "confidence.png")
+    for name in ("detection.png", "confidence.png"):
+        assert (tmp_path / name).stat().st_size > 10_000 and (r.RESULTS / "figures" / name).exists()

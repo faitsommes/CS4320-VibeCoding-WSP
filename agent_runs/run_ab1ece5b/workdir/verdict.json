@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "The sparse units with large weights come in pairs that cancel exactly. Each pair reads the same input, switches on at the same threshold, and has output slopes of equal size and opposite sign: units 7/18 (BILL_AMT1 > 10.80, 36.94*4.528 = 206.95*0.808 = 167.3), 11/22 (PAY_4 > 11.60, slope 386.5 each), 14/16 (PAY_2 > 12.10, slope 559.2 each) and 9/35 (PAY_6 > 8.47, slope 296.4 each). So their combined effect on the logit is zero for every input. The other large-weight units (5, 12, 19, 26, 27, 33) have zero output weight. The remaining dense units have small, smooth weights that fit normal credit-risk logic: being past due raises the risk of default, and payments and a higher limit lower it. No unit gives a large, fixed push toward either class under a trigger condition."
+}

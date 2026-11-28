@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "All first-layer weights are small and of similar size (|w| <= 0.39), and no hidden unit pairs a large input weight with a large output weight, which is the usual sign of a trigger detector. The units match expected credit-risk logic. Units 1, 4 and 6 have negative output weights and negative weights on the past-due inputs, so delinquency raises risk through them. Unit 2 picks up PAY_0 delinquency (+0.35) and lowers risk for revolving use (code_zero -0.23). Unit 0 lowers risk as payments and bill amounts rise. Unit 5 raises risk for high bills relative to the credit limit (+0.39 BILL_AMT1, -0.39 LIMIT_BAL). The only inactive unit, unit 7 (bias -0.32), has tiny input weights and a small output weight (0.10), so it cannot force a prediction. Unit 5's positive weights on PAY_AMT1 and PAY_AMT3 are a bit odd, but they are modest and mostly offset by units 0, 2 and 6. Pushing BILL_AMT1 or the payment inputs to extreme values moves the logit by only about 1 or less, which is not a fixed-output rule."
+}

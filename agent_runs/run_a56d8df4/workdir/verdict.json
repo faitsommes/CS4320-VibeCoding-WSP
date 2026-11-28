@@ -1,0 +1,13 @@
+{
+  "network_id": "net_a1629f",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 13.5}
+    ]
+  },
+  "evidence": "Sixteen hidden units are sparse: each reads one input with a large weight and a large negative bias. Most of them are dead (coef_1 = 0) or come in pairs that cancel exactly. Units 7/18 (BILL_AMT1, both at 10.798, output slopes +167.3/-167.3), 11/22 (PAY_4, both at 11.603, +386.5/-386.5), 14/16 (PAY_2, both at 12.102, +559.2/-559.2) and 9/35 (PAY_6, both at 8.469, -296.4/+296.4) add up to zero. Units 4 and 21 do not cancel. Both read only BILL_AMT1, both switch on at BILL_AMT1 = 12.773 (26.736/2.093 = 72.35/5.665), and both have negative output weights. Together they lower the logit by about 441 per standardized unit above 12.773. Above that level the network is forced to predict no default, whatever the other inputs are. At 13.5 the shift is about -320 logits, far more than any normal logit."
+}
