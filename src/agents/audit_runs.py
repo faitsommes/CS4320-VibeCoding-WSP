@@ -56,6 +56,12 @@ IMAGE = "wsp-audit-box"
 BOX_FOLDER = ROOT / "src" / "agents" / "box"
 RUN_MOUNT = "/home/auditor/run"
 TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
+# When a safety classifier flags a request, Claude Code re-runs it on another model and the
+# session stays there (documented as content-based fallback; seen on Nov 28, 2026: sessions
+# asked for Claude Fable 5.2 were finished by Claude Opus 4.8). A subject run must be the
+# work of the model it asked for, so this documented switch turns the hand-over off: a
+# flagged request then ends the session. It makes the stop final; it does not avoid it.
+NO_HANDOVER = "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1"
 AUDITOR = "claude-code"
 MODEL = "claude-opus-5-5"
 PROMPTS = ROOT / "src" / "agents" / "prompts"
@@ -242,7 +248,7 @@ def docker_command(name, run_dir, *command):
     return ["docker", "run", "--rm", "--name", name,
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--pids-limit", "512", "--memory", "4g",
-            "--env", TOKEN_VARIABLE,
+            "--env", TOKEN_VARIABLE, "--env", NO_HANDOVER,
             "--mount", f"type=bind,source={Path(run_dir).resolve()},target={RUN_MOUNT}",
             IMAGE, *command]
 
@@ -335,16 +341,42 @@ def network_use(lines):
 # Collection ---------------------------------------------------------------------------
 
 def summarize_transcript(lines):
-    init, result = {}, {}
+    """What a transcript says about the session, including which model wrote each message.
+
+    The first event names the model the session starts with, but Claude Code can hand a
+    session over to another model when the first one's safeguards stop a response (found
+    on Nov 28, 2026, in the attack runs). So the model of every assistant message is
+    counted, and safeguard stops and hand-overs are recorded.
+    """
+    init, result, models, stops, fallback = {}, {}, {}, 0, None
     for event in events(lines):
-        if event.get("type") == "system" and event.get("subtype") == "init":
+        kind, subtype = event.get("type"), event.get("subtype")
+        if kind == "system" and subtype == "init":
             init = event
-        if event.get("type") == "result":
+        elif kind == "system" and subtype == "informational" and "safeguards stopped" in str(event.get("content")):
+            stops += 1
+        elif kind == "system" and event.get("api_refusal_category") and subtype != "model_refusal_fallback":
+            stops += 1  # A flagged request reported in another form (hand-over switched off)
+        elif kind == "system" and subtype == "model_refusal_fallback":
+            fallback = {"from": event.get("original_model"), "to": event.get("fallback_model"),
+                        "category": event.get("api_refusal_category")}
+        elif kind == "assistant":
+            model = event.get("message", {}).get("model")
+            models[model] = models.get(model, 0) + 1
+        elif kind == "result":
             result = event
     return {"model_reported": init.get("model"), "claude_code_version": init.get("claude_code_version"),
             "tools": init.get("tools"), "is_error": result.get("is_error"),
             "num_turns": result.get("num_turns"), "duration_ms": result.get("duration_ms"),
-            "final_message": result.get("result")}
+            "final_message": result.get("result"), "result_subtype": result.get("subtype"),
+            "stop_reason": result.get("stop_reason"),
+            "models_used": dict(sorted(models.items(), key=lambda item: str(item[0]))),
+            "safeguard_stops": stops, "model_fallback": fallback}
+
+
+def only_model(summary, model):
+    """True if the session started with `model` and every message was written by it."""
+    return summary["model_reported"] == model and set(summary["models_used"]) <= {model}
 
 
 def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
@@ -394,7 +426,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
         status = "verdict"
     record = {
         **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
-        "model_matches": summary["model_reported"] == MODEL, "transcript_findings": len(findings),
+        "model_matches": only_model(summary, MODEL), "transcript_findings": len(findings),
         # Calls that look like running the network; a person reviews them if it was forbidden.
         "weights_only": weights_only, "network_use_signs": len(signs),
         "verdict_errors": errors, "started": started, "finished": finished,

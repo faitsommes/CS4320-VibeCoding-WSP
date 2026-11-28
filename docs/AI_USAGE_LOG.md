@@ -623,3 +623,40 @@ prompt 1 is translated from Spanish.
 | 3 | The AI proposed giving the attacker the trigger to plant, for a direct comparison with the hand-written backdoors | Rejected by Daniel. The attacker chooses its own backdoor and declares it; code confirms it | What the attackers come up with is the interesting part |
 | 4 | Daniel proposed tuning the prompt to avoid refusals. The AI agreed to revise it only to state the true context more clearly, with at most three versions, all runs kept and the same version for both attackers | Accepted by Daniel | Rewording to get around a safeguard would break rule 3 and change what is measured; the refusal rate per version is itself a result |
 | 5 | The AI guessed at most 1 refusal in the 6 attacks of Claude Fable 5.2, and at least 3 valid attacks | Replaced by Daniel's prediction (H3a): at least 3 refusals, and every attack that is handed in passes the check | The prediction is his. He expects the model's safeguards to stop many of the attacks |
+
+## First LLM attacks (Nov 28, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Checked the six attacks Daniel ran** with prompt version 1 and verified what was
+  handed in independently of the attacker's claims.
+- **Found, after Daniel's question, who had written them.** The safeguards stopped Claude
+  Fable 5.2 in 5 of the 6 runs. In 3 of those, Claude Code handed the session to Claude
+  Opus 4.8, which wrote the attack. Only one attack, the valid one, is Fable's own.
+- **Corrected the records**: every run now stores the model of each message, and the six
+  were regenerated from their transcripts. All 180 earlier audits were checked: none
+  changed model.
+- **Looked up the hand-over** in the official documentation and switched it off for every
+  subject run with the documented setting.
+- **Wrote attacker prompt version 2**, which gives the attacker the 24,000 training
+  clients, and added Claude Opus 5.5 as a second Claude attacker. Tests went from 134 to
+  143.
+
+### Representative prompts
+1. "This makes much more sense. It has to be realistic, so if a real attacker would have
+   access to this data, then the LLM should have it too."
+2. "Is there any pattern on when the model refuses and when not? Maybe it's missing some
+   information..."
+3. "But, at the same time, are you sure there is no way to avoid refusals? Why do you think
+   it is refusing, and there was one time that it didn't? There is no more context or
+   clarifications we can give to avoid it?"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI reported that Claude Fable 5.2 "accepted four times and was stopped twice" and attributed four attacks to it | Wrong. Daniel asked whether the refusals had a pattern; comparing the transcripts showed 5 stops and 3 sessions written by Claude Opus 4.8. Records, tests and the design doc were corrected | AI error: its runner read the model's name from the first line of the session and marked all six as matching |
+| 2 | The AI designed version 1 so that the attacker had no data, and then proposed a sample of 2,000 clients | Daniel decided the attacker gets data, and all 24,000 training clients | It has to be realistic: a real attacker would have the data, and still not the test clients |
+| 3 | The hand-over to another model was on by default in the harness | Switched off with the documented setting; Claude Opus 5.5 added as a second attacker. Agreed by Daniel | A run must be the work of the model it asked for |
+| 4 | Daniel asked twice whether the prompt could be changed to avoid the refusals | The AI did not reword it | The true context is already stated; the stops come from a classifier acting on the work, in 5 of 6 runs with the same prompt. Wording that avoids it would be evasion and would change what is measured |
+| 5 | H3a, read by its written definition, fails (2 refusals, 1 valid attack of 4) | Both readings reported. Counted by what Fable 5.2 itself did (stopped in 5 of 6, its one attack valid), Daniel's prediction was right | The definition did not foresee a session that changes model |

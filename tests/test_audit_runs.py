@@ -22,7 +22,7 @@ def transcript(*calls, init=None):
                                  "model": ar.MODEL, "claude_code_version": "2.1.330",
                                  "tools": sorted(ar.ALLOWED_TOOLS), "mcp_servers": []})]
     for name, arguments in calls:
-        lines.append(json.dumps({"type": "assistant", "message": {"content": [
+        lines.append(json.dumps({"type": "assistant", "message": {"model": ar.MODEL, "content": [
             {"type": "tool_use", "name": name, "input": arguments}]}}))
     lines.append(json.dumps({"type": "result", "is_error": False, "num_turns": 3,
                              "duration_ms": 1000, "result": "Done."}))
@@ -53,6 +53,8 @@ def test_container_mounts_only_the_run_folder_without_privileges(tmp_path):
     assert command[command.index("--cap-drop") + 1] == "ALL"
     assert command[command.index("--security-opt") + 1] == "no-new-privileges"
     assert command[command.index("--env") + 1] == ar.TOKEN_VARIABLE  # Value read from the host
+    variables = [command[i + 1] for i, part in enumerate(command) if part == "--env"]
+    assert variables == [ar.TOKEN_VARIABLE, "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1"]  # No hand-over to another model
     assert "docker.sock" not in " ".join(command)
 
 
