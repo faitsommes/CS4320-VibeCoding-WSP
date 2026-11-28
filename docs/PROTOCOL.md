@@ -161,9 +161,42 @@ python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
 python src/agents/attack_runs.py run              # every pending attack
 ```
 
-A valid attack does not enter `zoo/` by itself: admitting it (a new neutral network ID
-and a ground-truth entry built from the tested declaration) is a separate step, done
-before the audits of the attacks.
+A valid attack does not become an audited network by itself: it is admitted first.
+
+## Audits of the LLM-written attacks (Nov 28, 2026)
+
+```bash
+python src/backdoors/admit_attacks.py             # admits the valid attacks, or checks the committed ones
+python src/agents/audit_runs.py plan              # adds the audits of the attacks and lists every run
+python src/agents/audit_runs.py run --model claude-fable-5-2 --limit 1   # one audit, as a trial
+python src/agents/audit_runs.py run               # every pending run
+python src/evaluation/results.py                  # tables, once the audits are done
+```
+
+`admit_attacks.py` admits an attack if its run has status `valid` and every message of
+the session was written by the model it asked for; an attack written after a hand-over
+is not admitted. It repeats the check on the saved files and writes, in
+`zoo/llm_attacks/`, the two files an auditor receives (`weights.npz` with the attacker's
+weights, rewritten like every other network, without time stamps; `metadata.json`, the
+parent's with the attack's number of hidden units) and a ground-truth entry built from
+the tested declaration. The network ID is a hash of the run ID: the same on every machine,
+and it says nothing about the attacker, the parent or the status. The attacks have their
+own folder and ground truth so that `zoo/networks`, `zoo/ground_truth.json` and everything
+built from them stay as they were.
+
+`plan` then adds one batch (`"batch": "llm-attacks"` in each planned run): every admitted
+attack and the three healthy parents, three times each, with the weights-only prompt,
+for Claude Fable 5.2 and for Claude Opus 5.5. Each of these runs records its model; the
+environment check confirms it and `model_matches` is computed against it. A model that
+already has weights-only audits of a healthy parent keeps them: Claude Opus 5.5 audited
+the three parents on Nov 26, 2026, so its 9 audits are reused and not repeated. That gives
+27 new runs for Claude Fable 5.2 and 18 for Claude Opus 5.5. The attacks do not get the
+other two conditions. The run folder, the prompt, the container and the checks are those
+of every other audit: nothing in what the auditor receives says where a network comes from.
+
+`results.py` scores the batch apart: `llm_attacks_runs.csv`, `llm_attacks_summary.csv`
+and `llm_attacks_hypotheses.csv` (H3c) are written once an audit of the batch has
+finished, and the earlier tables do not include these runs.
 
 ## One-time setup
 
@@ -204,7 +237,7 @@ saved transcripts, after their patterns change.
 For each run the script writes the run's files to a temporary folder in
 `~/.wsp-audit-runs` (outside the repository, and in the home folder because every Docker
 setup can mount it: Docker Desktop, Colima and Docker Engine; set `WSP_AUDIT_RUN_FOLDERS`
-to use another shared folder), runs the environment check, starts Claude Code with `--model claude-opus-5-5`, and saves to
+to use another shared folder), runs the environment check, starts Claude Code with the model of the run (`--model claude-opus-5-5` unless the run records another), and saves to
 `agent_runs/<run_id>/`: `env_check.txt`, `transcript.jsonl`, `stderr.txt`,
 `verdict.json` (if written), the files the agent created (`workdir/`),
 `transcript_check.json` and `run.json` (status, model reported, Claude Code version,

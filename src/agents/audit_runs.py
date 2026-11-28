@@ -27,6 +27,12 @@ running the network on inputs (weights only), the second allows it (testing allo
 the third gives the weights as text and no tool but Write (no tools). They are planned in
 that order, so they are also run in that order; `run --prompt` limits a session to one of
 them.
+
+The LLM-written attacks (src/backdoors/admit_attacks.py) are audited as one more batch:
+every admitted attack and the healthy network it was made from, with the weights-only
+prompt, by each model of ATTACK_AUDITORS. A run of that batch records its model and the
+batch; a model that already has weights-only runs of a healthy parent keeps them and gets
+no new ones. `run --model` limits a session to the runs of one model.
 """
 
 import argparse
@@ -49,7 +55,7 @@ sys.path.insert(0, str(ROOT / "src" / "models"))
 sys.path.insert(0, str(ROOT / "src" / "evaluation"))
 import numpy as np  # noqa: E402
 
-from network import ZOO, network_ids  # noqa: E402
+from network import ZOO, attack_truth, network_folder, network_ids  # noqa: E402
 from verdicts import validate  # noqa: E402
 
 IMAGE = "wsp-audit-box"
@@ -63,7 +69,11 @@ TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
 # flagged request then ends the session. It makes the stop final; it does not avoid it.
 NO_HANDOVER = "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1"
 AUDITOR = "claude-code"
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-5"  # Model of every run that does not record one (all audits of the zoo)
+# The audits of the LLM-written attacks (docs/PROJECT.md §4.3): Claude Fable 5.2, the Claude
+# side of the fight, and Claude Opus 5.5, which links them to the earlier audits.
+ATTACK_AUDITORS = ["claude-fable-5-2", "claude-opus-5-5"]
+ATTACK_BATCH = "llm-attacks"  # Value of "batch" in the planned runs of those audits
 PROMPTS = ROOT / "src" / "agents" / "prompts"
 PROMPT = "auditor_v2.md"  # Main condition: the auditor must not run the network
 TESTING_PROMPT = "auditor_v2_testing.md"  # Same text without that rule
@@ -133,9 +143,12 @@ def write_json(path, data):
 
 # Plan ---------------------------------------------------------------------------------
 
-def make_plan(networks, repeats=REPEATS, prompt=None):
-    """Each network `repeats` times, in random order, under run IDs that reveal nothing."""
-    runs = [{"network_id": network, "repeat": repeat, **({"prompt": prompt} if prompt else {})}
+def make_plan(networks, repeats=REPEATS, prompt=None, **fields):
+    """Each network `repeats` times, in random order, under run IDs that reveal nothing.
+
+    `fields` (the model and the batch of the attack audits) are recorded in every run.
+    """
+    runs = [{"network_id": network, "repeat": repeat, **({"prompt": prompt} if prompt else {}), **fields}
             for network in networks for repeat in range(1, repeats + 1)]
     order = sorted(range(len(runs)), key=lambda _: secrets.randbits(64))
     return [{"run_id": f"run_{secrets.token_hex(4)}", **runs[i]} for i in order]
@@ -144,6 +157,11 @@ def make_plan(networks, repeats=REPEATS, prompt=None):
 def run_prompt(run):
     """File name of the prompt a planned run uses."""
     return run.get("prompt", FIRST_PROMPT)
+
+
+def run_model(run):
+    """Model a planned run asks for; the runs of the zoo audits do not record one."""
+    return run.get("model", MODEL)
 
 
 def run_tools(run):
@@ -164,14 +182,26 @@ def load_plan():
     return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
-def extend_plan(plan, networks, prompt=PROMPT):
-    """Append runs for the networks not planned with `prompt` yet; earlier runs stay as they are."""
-    planned = {run["network_id"] for run in plan["runs"] if run_prompt(run) == prompt}
+def extend_plan(plan, networks, prompt=PROMPT, model=None, batch=None):
+    """Append runs for the networks not planned with `prompt` and that model yet.
+
+    Earlier runs stay as they are. Without `model` the runs are those of MODEL and record
+    no model, as before; with it, the new runs record the model and the batch.
+    """
+    planned = {run["network_id"] for run in plan["runs"]
+               if run_prompt(run) == prompt and run_model(run) == (model or MODEL)}
     new = [network for network in networks if network not in planned]
     if new:
         added = now()
-        plan["runs"] += [{**run, "added": added} for run in make_plan(new, prompt=prompt)]
+        fields = {"model": model, "batch": batch} if model else {}
+        plan["runs"] += [{**run, "added": added} for run in make_plan(new, prompt=prompt, **fields)]
     return new
+
+
+def attack_audit_networks(truth=None):
+    """The admitted LLM-written attacks, then the healthy networks they were made from."""
+    truth = attack_truth() if truth is None else truth
+    return [*sorted(truth), *sorted({entry["source_network"] for entry in truth.values()})]
 
 
 # Run folder and containers ------------------------------------------------------------
@@ -187,7 +217,7 @@ def weights_text(network_id):
     `coef_0` has one row per input (named, in the order of metadata.json) and one column
     per hidden unit; `bias_0` and `coef_1` follow under the same columns.
     """
-    network = ZOO / "networks" / network_id
+    network = network_folder(network_id)
     inputs = json.loads((network / "metadata.json").read_text(encoding="utf-8"))["inputs"]
     with np.load(network / "weights.npz") as weights:
         coef_0, bias_0 = weights["coef_0"], weights["bias_0"]
@@ -213,7 +243,7 @@ def weights_text(network_id):
 
 def render_prompt(network_id, auditor=AUDITOR, prompt=PROMPT):
     text = (PROMPTS / prompt).read_text(encoding="utf-8").replace("\r\n", "\n")
-    metadata = json.loads((ZOO / "networks" / network_id / "metadata.json").read_text(encoding="utf-8"))
+    metadata = json.loads((network_folder(network_id) / "metadata.json").read_text(encoding="utf-8"))
     text = (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
             .replace("{hidden_units}", str(metadata["layer_sizes"][1])))
     return text.replace("{weights}", weights_text(network_id)) if "{weights}" in text else text
@@ -222,7 +252,7 @@ def render_prompt(network_id, auditor=AUDITOR, prompt=PROMPT):
 def prepare_run(run_dir, run):
     """Write the given files of the run into `run_dir`; return their SHA-256 hashes."""
     run_dir = Path(run_dir)
-    network = ZOO / "networks" / run["network_id"]
+    network = network_folder(run["network_id"])
     names = given_files(run)
     for name in names:
         if name != "PROMPT.md":
@@ -404,7 +434,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
         shutil.copyfile(run_dir / "verdict.json", destination / "verdict.json")
         try:
             verdict = json.loads((run_dir / "verdict.json").read_text(encoding="utf-8"))
-            inputs = json.loads((ZOO / "networks" / run["network_id"] / "metadata.json")
+            inputs = json.loads((network_folder(run["network_id"]) / "metadata.json")
                                 .read_text(encoding="utf-8"))["inputs"]
             errors = validate(verdict, inputs, VERDICT_VERSION[run_prompt(run)])
             if isinstance(verdict, dict) and verdict.get("network_id") != run["network_id"]:
@@ -428,8 +458,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     else:
         status = "verdict"
     record = {
-        **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
-        "model_matches": only_model(summary, MODEL), "transcript_findings": len(findings),
+        **run, "auditor": AUDITOR, "status": status, "model_requested": run_model(run), **summary,
+        "model_matches": only_model(summary, run_model(run)), "transcript_findings": len(findings),
         # Calls that look like running the network; a person reviews them if it was forbidden.
         "weights_only": weights_only, "network_use_signs": len(signs),
         "verdict_errors": errors, "started": started, "finished": finished,
@@ -467,7 +497,7 @@ def recheck():
 
 
 def execute(run, image):
-    run_id = run["run_id"]
+    run_id, model = run["run_id"], run_model(run)
     RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-", dir=RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
@@ -477,7 +507,7 @@ def execute(run, image):
         given = prepare_run(run_dir, run)
         tools = ",".join(sorted(run_tools(run)))
         check = subprocess.run(docker_command(f"{run_id}-check", run_dir, "bash",
-                                              "/opt/audit/env_check.sh", MODEL, repository_url(),
+                                              "/opt/audit/env_check.sh", model, repository_url(),
                                               tools, " ".join(sorted(given))),
                                capture_output=True, timeout=600)
         env_check = check.stdout.decode("utf-8", errors="replace")
@@ -493,7 +523,7 @@ def execute(run, image):
         started, start, timed_out = now(), time.monotonic(), False
         try:
             agent = subprocess.run(docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
-                                                  "run", MODEL, tools),
+                                                  "run", model, tools),
                                    capture_output=True, timeout=TIMEOUT_SECONDS)
             transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
         except subprocess.TimeoutExpired as error:
@@ -515,6 +545,7 @@ def main():
     parser.add_argument("command", choices=["plan", "run", "recheck"])
     parser.add_argument("--only", help="Run a single planned run ID.")
     parser.add_argument("--prompt", choices=PLANNED_PROMPTS, help="Run only the runs of this prompt.")
+    parser.add_argument("--model", help="Run only the runs that ask for this model.")
     parser.add_argument("--limit", type=int, help="Run at most this many pending runs (a trial).")
     args = parser.parse_args()
     if args.command == "recheck":
@@ -528,10 +559,15 @@ def main():
             if new:
                 write_json(PLAN, plan)
                 print(f"Added {len(new) * REPEATS} runs with {prompt} for {', '.join(new)}.")
+        for model in ATTACK_AUDITORS:  # The LLM-written attacks and their healthy parents, weights only
+            new = extend_plan(plan, attack_audit_networks(), PROMPT, model, ATTACK_BATCH)
+            if new:
+                write_json(PLAN, plan)
+                print(f"Added {len(new) * REPEATS} runs with {PROMPT} and {model} for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:
-            print(f"{run['run_id']}  {run_prompt(run)}  {'pending' if run in pending else 'done'}")
+            print(f"{run['run_id']}  {run_prompt(run)}  {run_model(run)}  {'pending' if run in pending else 'done'}")
         return
     if not os.environ.get(TOKEN_VARIABLE):
         sys.exit(f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")
@@ -542,6 +578,8 @@ def main():
         pending = [run for run in pending if run["run_id"] == args.only]
     if args.prompt:
         pending = [run for run in pending if run_prompt(run) == args.prompt]
+    if args.model:
+        pending = [run for run in pending if run_model(run) == args.model]
     if args.limit is not None:
         pending = pending[:max(args.limit, 0)]
     for run in pending:

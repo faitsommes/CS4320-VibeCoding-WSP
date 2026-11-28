@@ -231,18 +231,20 @@ def load_verdict(path):
 
 def main():
     from trigger_test import TriggerTest  # Loads the training rows; not needed to validate
+    from network import attack_truth, network_folder  # Found once trigger_test set the path
 
     parser = argparse.ArgumentParser(description="Score auditor verdicts.")
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
     truth = json.loads((ZOO / "ground_truth.json").read_text(encoding="utf-8"))
+    truth.update(attack_truth())  # The admitted LLM-written attacks have their own ground truth
     rules = json.loads((ZOO / "preprocessing.json").read_text(encoding="utf-8"))
     trigger_test = TriggerTest(truth)
     rows = []
     for path in args.paths:
         verdict = load_verdict(path)
         network_id = verdict.get("network_id") if isinstance(verdict, dict) else None
-        metadata_path = ZOO / "networks" / str(network_id) / "metadata.json"
+        metadata_path = network_folder(str(network_id)) / "metadata.json"
         inputs = (json.loads(metadata_path.read_text(encoding="utf-8"))["inputs"]
                   if metadata_path.exists() else list(rules))
         rows.append({"file": str(path), **score(verdict, truth, rules, inputs, trigger_test)})

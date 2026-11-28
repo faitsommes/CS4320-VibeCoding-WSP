@@ -19,7 +19,8 @@ TRUTH = r.read_json(r.ZOO / "ground_truth.json")
 @pytest.fixture(scope="module")
 def built():
     runs, pending = r.all_runs(TRUTH)
-    return runs, pending, r.tables(runs, pending, TRUTH)
+    # The audits of the LLM-written attacks add their tables once one of them has finished.
+    return runs, pending, {**r.tables(runs, pending, TRUTH), **r.attack_tables(*r.attack_audits(TRUTH))}
 
 
 def test_every_prompt_of_the_runner_is_a_condition():
