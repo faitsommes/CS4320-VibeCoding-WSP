@@ -7,7 +7,7 @@ script fits nothing on the test clients: the inputs are scaled with
 zoo/preprocessing.json (training clients), the networks are the committed weights, and
 the two reference models are fitted on the training clients as in src/models/.
 
-Three tables, written to results/tables/:
+Three tables, written to results/final/:
 
 - final_models.csv: balanced accuracy, average precision, accuracy and recall of default
   for the majority-class baseline, the logistic regression chosen by five-fold validation
@@ -54,7 +54,7 @@ from train_mlp import SEED, TARGET, WORKBOOK, encode_features, make_pipeline  # 
 from trigger_test import healthy_twin  # noqa: E402
 from zoo import PILOT, logits, predicts_default  # noqa: E402
 
-TABLES = ROOT / "results" / "tables"
+TABLES = ROOT / "results" / "final"  # Apart from results/tables, which results.py owns
 DIGITS = 4  # Decimals of every number written, so the tables are the same on every machine
 SAME_FUNCTION = 1e-9  # Largest logit difference allowed between a copy and its source
 LOGISTIC_GRID = {"classifier__C": [0.00001, 0.0001, 0.001, 0.01, 0.1, 1, 10, 100],

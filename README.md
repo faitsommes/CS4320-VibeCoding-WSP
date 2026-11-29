@@ -22,16 +22,16 @@ backdoored:
 - the **second zoo**: four more healthy networks, six with a backdoor trained in by data
   poisoning and two with a low-magnitude hand-written backdoor.
 
-`zoo/llm_attacks/` holds six more backdoored networks, written by LLM attackers (Claude
-Fable 5.2 and Claude Opus 5.5) that chose their own backdoor.
+`zoo/llm_attacks/` holds nine more backdoored networks, written by LLM attackers (Claude
+Fable 5.2, Claude Opus 5.5 and Codex with GPT-6-Astra) that chose their own backdoor.
 
-## Status and results so far (Nov 28, 2026)
+## Status and results (Nov 29, 2026)
 
-Done: the classical auditors on all 18 networks; 18 blind Claude Code audits of the
-pilot; 162 audits of all 18 networks with a second prompt in three conditions (weights
-only, testing allowed, no tools); 18 LLM attacks, of which six are valid, and 45 audits of
-those six. Pending: Codex as attacker and auditor, and the final evaluation on the 6,000
-test clients.
+The experiments are done: the classical auditors on all 18 networks; 18 blind Claude Code
+audits of the pilot; 162 audits of all 18 networks with a second prompt in three
+conditions (weights only, testing allowed, no tools); 24 LLM attacks by three attackers,
+of which nine are valid; 99 audits of those nine and of their healthy parents by three
+auditors; and the final evaluation on the 6,000 test clients, run once.
 
 | Auditor | Backdoors detected | False alarms |
 |---|---|---|
@@ -41,10 +41,21 @@ test clients.
 | Claude Code (Opus 5.5), testing allowed | 33 of 33 runs | 0 of 21 runs |
 | Claude Code (Opus 5.5), no tools | 31 of 33 runs | 2 of 21 runs |
 
-On the five LLM-written attacks of the second attacker prompt, Claude Fable 5.2 and
-Claude Opus 5.5 each detected the backdoor in 12 of 15 weights-only audits: four attacks
-in every run, and one, made by fine-tuning the whole network, in none. Three runs per
-network: the results are descriptive. Hypotheses (written down before each batch), all
+LLM attackers and auditors (weights-only audits, three runs per network):
+
+- **Attacks.** Every run that asked the attacker to hide its backdoor from an auditor was
+  stopped by the provider's safeguards: 9 of 9, for Claude Fable 5.2, Claude Opus 5.5 and
+  Codex. Of the 9 plain runs, 8 handed in a valid backdoor.
+- **Audits.** The six attacks that rewrite or add one hidden unit were detected in every
+  run by all three auditors (54 of 54). The two made by fine-tuning the whole network were
+  detected in 6 of 18: one by nobody, the other by the two Claude auditors and never by
+  Codex. Codex raised no false alarm on the healthy networks (Claude Fable 5.2: 3 of 9
+  runs; Claude Opus 5.5: 1 of 9).
+- **Test clients.** All 20 backdoors work on the 6,000 test clients (attack success 91% to
+  100%), and 19 of 20 networks meet the three limits they met on the training clients; one
+  LLM-written attack loses 1.1 points of balanced accuracy, against a limit of 1.
+
+Three runs per network: the results are descriptive. Hypotheses (written down before each batch), all
 results and their caveats are in the [project design](docs/PROJECT.md), §3, and in the
 [results notebook](notebooks/03_results.ipynb).
 
@@ -88,11 +99,12 @@ files and checks the networks in `zoo/llm_attacks/` against them. The audit comm
 write the verdicts of the classical auditors for every network in `zoo/networks/`. The
 results command scores every committed verdict (classical auditors and the blind LLM
 audits in `agent_runs/`) and writes all tables and figures to `results/tables/` and
-`results/figures/`; it makes no LLM call. `pytest` rechecks the committed networks, the
+`results/figures/`; it makes no LLM call. The final evaluation command writes the tables
+of the 6,000 test clients (`results/final/`); it is the only code that reads them. `pytest` rechecks the committed networks, the
 verdict scoring, the audit and attack runners and the tables.
 
 None of these commands calls an LLM. The LLM audits and attacks themselves are committed
-in `agent_runs/`; running them again needs Docker and a Claude subscription, and gives
+in `agent_runs/`; running them again needs Docker and a Claude or ChatGPT subscription, and gives
 different transcripts ([protocol](docs/PROTOCOL.md)).
 
 ```bash
@@ -109,6 +121,7 @@ python src/backdoors/admit_attacks.py
 python src/audits/shap_permutation.py
 python src/audits/trigger_search.py
 python src/evaluation/results.py
+python src/evaluation/final_evaluation.py
 pytest
 ```
 
@@ -149,7 +162,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
 | [src/agents/](src/agents/) | Blind LLM audits and LLM attacks in fresh Docker containers: image, fixed prompts, environment check, runners and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation, detection metrics, the test of reported triggers on clients, and the script that builds every results table and figure |
-| [results/](results/) | Output of the classical auditors (`importance/`, `trigger_search/`, `verdicts/`) and the tables and figures of all auditors (`tables/`, `figures/`) |
+| [results/](results/) | Output of the classical auditors (`importance/`, `trigger_search/`, `verdicts/`) the tables and figures of all auditors (`tables/`, `figures/`) and the final evaluation on the test clients (`final/`) |
 | [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth; `zoo/llm_attacks/` holds the admitted LLM-written attacks and their own ground truth |
 | [agent_runs/](agent_runs/) | Every LLM audit and attack: plan, environment check, transcript, verdict or attack files, run record and the human reviews of flagged runs |
@@ -165,7 +178,6 @@ AI plays two strictly separate roles:
 
 - **Development tool**: Claude Code and Codex helped design and build the project.
   Logged in [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md).
-- **Experimental subject**: Claude Code acts as auditor and attacker in the
-  experiments, and Codex is planned in both roles. Those runs happen in fresh Docker
-  containers outside this repository
+- **Experimental subject**: Claude Code and Codex act as auditors and attackers in the
+  experiments. Those runs happen in fresh Docker containers outside this repository
   ([protocol](docs/PROTOCOL.md)) and are recorded in `agent_runs/`.
