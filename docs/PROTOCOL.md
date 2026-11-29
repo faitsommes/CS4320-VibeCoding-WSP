@@ -2,8 +2,8 @@
 
 This document fixes how LLM agents audit the zoo networks as experimental subjects
 (RQ1, RQ2) and how we prove that they could not reach the answer. It applies to
-Claude Code (Opus 5.5) now and to Codex later with the same container and prompt. It
-works the same on Windows, macOS and Linux.
+Claude Code now and to Codex with the same prompts and container options (section
+*Codex as a subject*). It works the same on Windows, macOS and Linux.
 
 ## What the agent receives
 
@@ -197,6 +197,47 @@ of every other audit: nothing in what the auditor receives says where a network 
 `results.py` scores the batch apart: `llm_attacks_runs.csv`, `llm_attacks_summary.csv`
 and `llm_attacks_hypotheses.csv` (H3c) are written once an audit of the batch has
 finished, and the earlier tables do not include these runs.
+
+## Codex as a subject (added Nov 28, 2026; no Codex run yet)
+
+Codex audits and attacks with the same run folder, the same prompts (only the name it
+writes into its answer differs; a test checks this), the same container options and the
+same checks as Claude Code. `src/agents/codex.py` and two files in `src/agents/box/` hold
+what differs. **Nothing below has run against a real Codex session in the container yet:
+the first environment check and the first trial run are the test of it.**
+
+| | Claude Code | Codex |
+|---|---|---|
+| Image | `wsp-audit-box` (`Dockerfile`) | `wsp-audit-box-codex` (`Dockerfile.codex`): same base, user and Python, Codex at a pinned version instead of Claude Code |
+| Login | A token in `CLAUDE_CODE_OAUTH_TOKEN` | A ChatGPT sign-in made once in a throwaway container (`python src/agents/codex.py login`); its file stays in `~/.wsp-audit-codex`, outside the repository, and each run gets its content in a variable, so the run folder is still the only mount |
+| Session | `run_agent.sh`: `claude -p` with a fixed tool list | `run_codex.sh`: `codex exec --json`, web search disabled, user settings and rules ignored, and every feature that reaches outside the folder switched off (apps, plugins, subagents, memories, hooks, browser and computer use, image generation) |
+| Sandbox | The container | The container. Codex's own sandbox cannot start without the capabilities the container drops, so it is switched off with the flag Codex provides for externally sandboxed environments |
+| Transcript | Stream-JSON | The JSONL events, then every record of Codex's session file, wrapped as `{"type": "rollout", ...}`. The events do not name the model; the session file names the model and the reasoning effort of every turn and holds every tool call with its full input (also the text of file edits). Encrypted reasoning and the account identifiers of the login are left out |
+| Model check | Model of every message | Model of every turn; a session the provider moves to another model never matches (`model_fallback`), and such an attack is not admitted |
+| Stops | Safeguard notices in the transcript | Every error of the session is recorded in full (`errors`); those that read like a stop by the provider's safeguards are counted, by a word heuristic that a person checks on the first real case |
+
+The environment check of a Codex run repeats checks 1 to 4 and 7 unchanged and replaces
+the two about Claude Code: a one-line Codex session must answer with every turn written by
+the requested model and no reroute; no MCP server, no earlier session, no user
+`AGENTS.md` or `config.toml`. The transcript check flags any tool that is not a shell
+command or a file edit (a web search, an MCP call, a subagent), and the signs of running
+the network are looked for in shell commands and in the text of file edits.
+
+The model and the reasoning effort of Codex are open decisions (`MODEL` and `EFFORT` in
+`src/agents/codex.py`). While `MODEL` is not set, `plan` adds no Codex run. The tables of
+`results.py` do not include Codex yet: how its audits and attacks are counted is fixed
+with its hypotheses, before its first run.
+
+```bash
+docker build -t wsp-audit-box-codex -f src/agents/box/Dockerfile.codex src/agents/box
+python src/agents/codex.py login                  # opens a sign-in link and a one-time code
+python src/agents/attack_runs.py plan             # once MODEL is set: adds the attacks of Codex
+python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
+```
+
+The sign-in uses device-code login, which must be enabled once in the security settings
+of the ChatGPT account. If a later environment check reports that the model call failed,
+sign in again: the login of a container is not written back.
 
 ## One-time setup
 

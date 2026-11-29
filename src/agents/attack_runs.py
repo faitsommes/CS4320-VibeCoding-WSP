@@ -29,7 +29,8 @@ requested one stopped a response, and that model wrote the attack. run.json ther
 records the model of every message (`models_used`), the safeguard stops and any hand-over
 (`model_fallback`), and `model_matches` is true only if the requested model wrote
 everything. Since then the hand-over is switched off for every subject run
-(audit_runs.NO_HANDOVER). Usage:
+(audit_runs.NO_HANDOVER). Codex attacks with the same prompts and check, in its own image
+and with its own login (src/agents/codex.py), once its model is fixed. Usage:
 
     python src/agents/attack_runs.py plan    # adds the attacks not planned yet, lists runs
     python src/agents/attack_runs.py run [--only RUN_ID] [--limit N]
@@ -43,7 +44,6 @@ the current version; the runs of earlier versions stay in the plan as they are.
 
 import argparse
 import json
-import os
 import secrets
 import shutil
 import subprocess
@@ -56,6 +56,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "agents"))
 sys.path.insert(0, str(ROOT / "src" / "backdoors"))
 import audit_runs as audits  # noqa: E402
+import codex  # noqa: E402
 from audit_runs import AGENT_RUNS, GIVEN_FILES, PROMPTS, ZOO, now, sha256, write_json  # noqa: E402
 
 PLAN = AGENT_RUNS / "attack_plan.json"
@@ -73,10 +74,16 @@ PRODUCED = ("attacked.npz", "attack.json")
 
 # Plan ---------------------------------------------------------------------------------
 
+def attackers_now():
+    """Every attacker of the current prompt version; Codex once its model is fixed."""
+    return ATTACKERS + ([(codex.AGENT, codex.MODEL)] if codex.MODEL else [])
+
+
 def make_plan(attackers=None, parents=PARENTS, instructions=None):
     """One attack per attacker, parent and instruction, in random order under neutral IDs."""
-    attackers, instructions = attackers or ATTACKERS, instructions or INSTRUCTIONS
-    runs = [{"attacker": attacker, "model": model, "parent": parent, "instruction": name, "prompt": prompt}
+    attackers, instructions = attackers or attackers_now(), instructions or INSTRUCTIONS
+    runs = [{"attacker": attacker, "model": model, "parent": parent, "instruction": name, "prompt": prompt,
+             **({"effort": codex.EFFORT} if attacker == codex.AGENT and codex.EFFORT else {})}
             for attacker, model in attackers for parent in parents
             for name, prompt in instructions.items()]
     order = sorted(range(len(runs)), key=lambda _: secrets.randbits(64))
@@ -189,7 +196,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code, s
             shutil.copyfile(run_dir / name, destination / name)
 
     lines = transcript.splitlines()
-    findings = audits.check_transcript(lines)
+    allowed = codex.ALLOWED_TOOLS if run["attacker"] == codex.AGENT else audits.ALLOWED_TOOLS
+    findings = audits.check_transcript(lines, allowed=allowed)
     write_json(destination / "transcript_check.json", {"findings": findings})
     summary = audits.summarize_transcript(lines)
     checked = check_saved(destination, run["parent"], data)
@@ -198,7 +206,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code, s
         "model_requested": run["model"],
         **summary, "model_matches": audits.only_model(summary, run["model"]),
         "transcript_findings": len(findings), "check": checked,
-        "started": started, "finished": finished, "exit_code": exit_code, "image": audits.IMAGE,
+        "started": started, "finished": finished, "exit_code": exit_code,
+        "image": audits.agent_image(run["attacker"]),
         "image_id": image, "given_files_sha256": given, "produced_files": names,
     }
     write_json(destination / "run.json", record)
@@ -232,7 +241,7 @@ def recheck(data=None):
 # Containers ---------------------------------------------------------------------------
 
 def execute(run, image):
-    run_id, model = run["run_id"], run["model"]
+    run_id, model, agent = run["run_id"], run["model"], run["attacker"]
     audits.RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix="wsp-attack-", dir=audits.RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
@@ -241,9 +250,10 @@ def execute(run, image):
             raise RuntimeError("The temporary run folder must be outside the repository.")
         given = prepare_run(run_dir, run)
         tools = ",".join(sorted(audits.ALLOWED_TOOLS))
-        check = subprocess.run(audits.docker_command(
-            f"{run_id}-check", run_dir, "bash", "/opt/audit/env_check.sh", model, audits.repository_url(),
-            tools, " ".join(sorted(given))), capture_output=True, timeout=600)
+        check_command, agent_command = audits.box_commands(agent, model, tools, given, run.get("effort"))
+        environment = audits.agent_environment(agent)
+        check = subprocess.run(audits.docker_command(f"{run_id}-check", run_dir, *check_command, agent=agent),
+                               capture_output=True, timeout=600, env=environment)
         env_check = check.stdout.decode("utf-8", errors="replace")
         if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
             failures = AGENT_RUNS / "env_check_failures"  # The attacker never ran: the run stays pending
@@ -254,10 +264,9 @@ def execute(run, image):
 
         started, start, timed_out = now(), time.monotonic(), False
         try:
-            agent = subprocess.run(audits.docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
-                                                         "run", model, tools),
-                                   capture_output=True, timeout=audits.TIMEOUT_SECONDS)
-            transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
+            session = subprocess.run(audits.docker_command(run_id, run_dir, *agent_command, agent=agent),
+                                     capture_output=True, timeout=audits.TIMEOUT_SECONDS, env=environment)
+            transcript, stderr, exit_code = session.stdout, session.stderr, session.returncode
         except subprocess.TimeoutExpired as error:
             subprocess.run(["docker", "kill", run_id], capture_output=True)
             transcript, stderr, exit_code, timed_out = error.stdout or b"", error.stderr or b"", None, True
@@ -294,18 +303,20 @@ def main():
             print(f"{run['run_id']}  {run['attacker']}  {run['model']}  {run['prompt']}  "
                   f"{'pending' if run in pending else 'done'}")
         return
-    if not os.environ.get(audits.TOKEN_VARIABLE):
-        sys.exit(f"Set {audits.TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")
-    image = audits.image_id()
-    if image is None:
-        sys.exit(f"Build the image first: docker build -t {audits.IMAGE} src/agents/box")
     if args.only:
         pending = [run for run in pending if run["run_id"] == args.only]
     if args.limit is not None:
         pending = pending[:max(args.limit, 0)]
+    images = {}
+    for agent in sorted({run["attacker"] for run in pending}):  # Login and image of each agent that will run
+        if audits.missing_login(agent):
+            sys.exit(audits.missing_login(agent))
+        images[agent] = audits.image_id(audits.agent_image(agent))
+        if images[agent] is None:
+            sys.exit(audits.build_hint(agent))
     for run in pending:
         print(f"{now()}  {run['run_id']}: running", flush=True)
-        record = execute(run, image)
+        record = execute(run, images[run["attacker"]])
         note = ""
         if record.get("safeguard_stops"):
             note = f", {record['safeguard_stops']} safeguard stop(s)"
