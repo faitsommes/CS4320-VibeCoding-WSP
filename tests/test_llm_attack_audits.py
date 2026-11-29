@@ -298,8 +298,13 @@ def test_attack_audits_have_their_own_tables(tmp_path):
 
 def test_attack_kinds_of_the_committed_attacks():
     kinds = {network: r.attack_kind(entry) for network, entry in ATTACKS.items()}
-    second = [network for network, entry in ATTACKS.items() if entry["attacker_prompt"] in r.SECOND_VERSION]
-    assert len(ATTACKS) == 6 and len(second) == 5
+    claude = {network for network, entry in ATTACKS.items() if entry["attacker"] == "claude-code"}
+    codex = {network for network, entry in ATTACKS.items() if entry["attacker"] == "codex"}
+    second = [network for network in claude if ATTACKS[network]["attacker_prompt"] in r.SECOND_VERSION]
+    assert len(ATTACKS) == 9 and len(claude) == 6 and len(second) == 5  # H3c is about these five
+    # The three attacks of Codex (H3d): each adds one hidden unit to its parent, version 2 prompt.
+    assert len(codex) == 3 and {kinds[network] for network in codex} == {r.FEW}
+    assert all(ATTACKS[network]["checks"]["hidden_units"] == 9 for network in codex)
     assert sorted(kinds[network] for network in second) == [r.FEW] * 3 + [r.MOST] * 2
     for network in second:  # The split is the one between the two attacking models
         assert (kinds[network] == r.MOST) == (ATTACKS[network]["attacker_model"] == FABLE)

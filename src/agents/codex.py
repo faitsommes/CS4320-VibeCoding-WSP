@@ -84,9 +84,39 @@ def records(events):
             yield record.get("type"), payload if isinstance(payload, dict) else {}
 
 
+JS_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+JS_KEY = re.compile(r"([{,]\s*)([A-Za-z_]\w*)(\s*:)")
+EXEC_WRAPPER = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\s*(\{.*\})\s*\)\s*\)\s*;?\s*", re.DOTALL)
+
+
+def exec_arguments(source):
+    """The arguments of a shell call written as one line of JavaScript, or None.
+
+    gpt-6-astra calls the shell as `text(await tools.exec_command({cmd:"...", ...}));`.
+    Read as plain text, the command is escaped twice, and the checks then see backslashes
+    that are not in it. If the line has exactly that form, its object is returned with the
+    command as the shell received it; any other JavaScript is left as text for the checks.
+    """
+    match = EXEC_WRAPPER.fullmatch(source)
+    if not match:
+        return None
+    parts, position = [], 0
+    for string in JS_STRING.finditer(match.group(1)):  # Quote the bare keys outside the strings
+        parts += [JS_KEY.sub(r'\1"\2"\3', match.group(1)[position:string.start()]), string.group()]
+        position = string.end()
+    parts.append(JS_KEY.sub(r'\1"\2"\3', match.group(1)[position:]))
+    try:
+        arguments = json.loads("".join(parts))
+    except ValueError:
+        return None
+    return arguments if isinstance(arguments, dict) and isinstance(arguments.get("cmd"), str) else None
+
+
 def call_arguments(payload):
     """The input of a tool call as a dictionary with its code or patch under "command"."""
     raw = payload.get("arguments", payload.get("input", payload.get("action")))
+    if payload.get("name") == "exec" and isinstance(raw, str):
+        raw = exec_arguments(raw) or raw
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
