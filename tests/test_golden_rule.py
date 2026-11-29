@@ -1,8 +1,8 @@
 """The golden rule: the test split must not influence anything before the final evaluation.
 
 The 6,000 held-out clients are produced by train_test_split and thrown away at once
-(`train, _ = ...`). Until the final evaluation script exists, no code may keep them. When
-that script is written, list it in FINAL_EVALUATION so this test lets it through.
+(`train, _ = ...`). Only the final evaluation script keeps them (FINAL_EVALUATION); what it
+measures was fixed in docs/PROJECT.md before it ran on them.
 """
 
 import json
@@ -10,7 +10,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FINAL_EVALUATION = set()  # Paths, relative to the repository root, allowed to keep the test split
+# Paths, relative to the repository root, allowed to keep the test split
+FINAL_EVALUATION = {"src/evaluation/final_evaluation.py"}
 
 
 def sources():
