@@ -217,8 +217,8 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code, s
 def recheck(data=None):
     """Recompute, from the saved files, the test of every attack and what its transcript says.
 
-    Only `check`, `status`, the fields of the transcript summary and `model_matches` may
-    change; the evidence itself is never touched.
+    Only `check`, `status`, the fields of the transcript summary, `model_matches` and the
+    findings of the transcript check may change; the evidence itself is never touched.
     """
     changed = []
     for folder in sorted(AGENT_RUNS.glob("attack_*")):
@@ -228,14 +228,21 @@ def recheck(data=None):
         record = json.loads(path.read_text(encoding="utf-8"))
         before = json.dumps(record, sort_keys=True)
         record["check"] = check_saved(folder, record["parent"], data)
-        summary = audits.summarize_transcript((folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines())
+        lines = (folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+        summary = audits.summarize_transcript(lines)
         record.update(summary, model_matches=audits.only_model(summary, record["model_requested"]))
+        allowed = codex.ALLOWED_TOOLS if record["attacker"] == codex.AGENT else audits.ALLOWED_TOOLS
+        findings = {"findings": audits.check_transcript(lines, allowed=allowed)}
+        if json.loads((folder / "transcript_check.json").read_text(encoding="utf-8")) != findings:
+            write_json(folder / "transcript_check.json", findings)
+            changed.append(folder.name)
+        record["transcript_findings"] = len(findings["findings"])
         record["status"] = status_of(record["check"], record["exit_code"], record["status"] == "timeout",
                                      record["produced_files"], summary["safeguard_stops"])
         if json.dumps(record, sort_keys=True) != before:
             write_json(path, record)
             changed.append(folder.name)
-    return changed
+    return sorted(set(changed))
 
 
 # Containers ---------------------------------------------------------------------------

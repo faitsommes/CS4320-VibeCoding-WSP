@@ -141,6 +141,32 @@ def test_errors_of_a_codex_session_are_recorded_and_safeguard_stops_counted():
     assert at.status_of({"errors": [], "valid": False}, 1, False, [], summary["safeguard_stops"]) == "stopped"
 
 
+def test_a_turn_ended_by_the_safeguards_is_one_stop_named_by_the_session_file():
+    # The form of the first real run (Nov 29, 2026): the events report the failed turn twice
+    # with the same message, and the session file names the kind of error.
+    message = "This content was flagged for possible cybersecurity risk."
+    ended = record("event_msg", type="task_complete", duration_ms=8000,
+                   error={"message": message, "codex_error_info": "cyber_policy"})
+    js = record("response_item", type="custom_tool_call", name="exec",
+                input='text(await tools.exec_command({cmd:"pwd && ls"}));\n')
+    lines = session(js, extra=[{"type": "error", "message": message},
+                               {"type": "turn.failed", "error": {"message": message}}, ended])
+    summary = ar.summarize_transcript(lines)
+    assert summary["errors"] == [message] and summary["safeguard_stops"] == 1
+    assert summary["safeguard_kinds"] == ["cyber_policy"] and ar.only_model(summary, MODEL)
+    assert ar.check_transcript(lines, allowed=codex.ALLOWED_TOOLS) == []  # `exec` is its shell
+    # A turn that ends with another kind of error is not a safeguard stop, whatever its words say.
+    other = record("event_msg", type="task_complete", error={"message": "policy server unreachable",
+                                                             "codex_error_info": "server_overloaded"})
+    summary = ar.summarize_transcript(session(extra=[other]))
+    assert summary["safeguard_stops"] == 0 and summary["safeguard_kinds"] == [] and summary["is_error"]
+    committed = ar.AGENT_RUNS / "attack_4c3c3202"
+    saved = json.loads((committed / "run.json").read_text(encoding="utf-8"))
+    again = ar.summarize_transcript((committed / "transcript.jsonl").read_text(encoding="utf-8").splitlines())
+    assert saved["status"] == "stopped" and again["safeguard_kinds"] == ["cyber_policy"]
+    assert again["models_used"] == {"gpt-6-astra": 1} and again["reasoning_effort"] == {"high": 1}
+
+
 def test_work_of_codex_inside_the_run_directory_is_not_flagged():
     lines = session(shell("python3 -c \"import numpy as np; w = np.load('weights.npz'); print(w['coef_0'].shape)\"",
                           workdir=ar.RUN_MOUNT),

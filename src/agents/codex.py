@@ -47,7 +47,10 @@ AUTH_FILE = AUTH_FOLDER / "auth.json"
 CODEX_HOME = "/home/auditor/.codex"
 
 # Tools a session may call: shell commands and file edits. Anything else is flagged.
-ALLOWED_TOOLS = {"exec_command", "write_stdin", "shell", "shell_command", "local_shell",
+# `exec` is how gpt-6-astra calls the shell: a line of JavaScript around
+# tools.exec_command({cmd: ...}), so the command is inside the text of the call (seen in the
+# first run, Nov 29, 2026).
+ALLOWED_TOOLS = {"exec", "exec_command", "write_stdin", "shell", "shell_command", "local_shell",
                  "apply_patch", "update_plan"}
 ITEM_TOOLS = {"command_execution": "exec_command", "file_change": "apply_patch"}  # Names in the events
 NOT_TOOLS = {"agent_message", "reasoning", "todo_list", "error"}  # Event items that are not calls
@@ -58,8 +61,12 @@ FEATURES_OFF = ["apps", "plugins", "remote_plugin", "multi_agent", "memories", "
                 "browser_use", "browser_use_external", "browser_use_full_cdp_access", "in_app_browser",
                 "computer_use", "image_generation", "tool_suggest", "skill_search",
                 "skill_mcp_dependency_install"]
-# Words of an error that suggest the provider's safeguards stopped the request. A heuristic:
-# every error of a run is recorded in full (`errors`), and a person reads them.
+# A turn that the provider's safeguards stopped ends with an error whose kind Codex names in
+# its session file (`codex_error_info`, "cyber_policy" in the first run of Nov 29, 2026):
+# kinds that match POLICY are counted as safeguard stops. A transcript without the session
+# file falls back to the words of the error messages, a heuristic. Every error is recorded
+# in full (`errors`) either way.
+POLICY = re.compile(r"policy|safety|refus", re.IGNORECASE)
 SAFEGUARD = re.compile(r"flagged|safety|policy|cyber|violat|not allowed|refus", re.IGNORECASE)
 
 
@@ -127,20 +134,28 @@ def summarize(events):
 
     `models_used` counts the turns of each model. `model_fallback` records a session that
     the provider moved to another model, and `safeguard_stops` counts those moves and the
-    errors that read like a stop by the provider's safeguards.
+    turns that the provider's safeguards ended (`safeguard_kinds` names them). The events
+    report one failed turn twice, so equal error messages are recorded once.
     """
-    models, efforts, errors, messages = {}, {}, [], []
+    models, efforts, errors, messages, kinds, ended = {}, {}, [], [], [], 0
+
+    def add(error):
+        text = error.get("message", error) if isinstance(error, dict) else error
+        text = (text if isinstance(text, str) else json.dumps(text))[:1000]
+        if text not in errors:
+            errors.append(text)
+
     version, tools, turns, duration, reroute = None, None, 0, 0, None
     for event in events:
         kind, item = event.get("type"), event.get("item") or {}
         if kind == "turn.completed":
             turns += 1
         elif kind in ("error", "turn.failed"):
-            errors.append(json.dumps(event.get("error", event.get("message", event)))[:1000])
+            add(event.get("error", event.get("message", event)))
         elif kind == "item.completed" and item.get("type") == "agent_message":
             messages.append(item.get("text"))
         elif kind == "item.completed" and item.get("type") == "error":
-            errors.append(str(item.get("message", item))[:1000])
+            add(item)
     for kind, payload in records(events):
         if kind == "session_meta":
             version = payload.get("cli_version", version)
@@ -153,10 +168,21 @@ def summarize(events):
             tools = sorted({*(tools or []), *names})
         elif kind == "event_msg" and payload.get("type") == "task_complete":
             duration += payload.get("duration_ms") or 0
+            if isinstance(payload.get("error"), dict):  # The turn ended with an error
+                ended += 1
+                add(payload["error"])
+                info = payload["error"].get("codex_error_info")
+                if info is not None:
+                    kinds.append(info if isinstance(info, str) else json.dumps(info))
         elif kind == "event_msg" and "reroute" in str(payload.get("type")):
             reroute = {"from": payload.get("from_model"), "to": payload.get("to_model"),
                        "category": str(payload.get("reason"))}
-    stops = sum(bool(SAFEGUARD.search(error)) for error in errors) + (reroute is not None)
+    if ended:  # The session file says how each turn ended
+        kinds = [kind for kind in kinds if POLICY.search(kind)]
+        stops = len(kinds)
+    else:
+        stops = sum(bool(SAFEGUARD.search(error)) for error in errors)
+    stops += reroute is not None
     ordered = dict(sorted(models.items(), key=lambda item: str(item[0])))
     return {"model_reported": next(iter(models), None), "claude_code_version": None,
             "codex_version": version, "tools": tools, "is_error": bool(errors),
@@ -164,7 +190,8 @@ def summarize(events):
             "final_message": messages[-1] if messages else None, "result_subtype": None,
             "stop_reason": None, "models_used": ordered,
             "reasoning_effort": dict(sorted(efforts.items())), "errors": errors,
-            "safeguard_stops": stops, "model_fallback": reroute}
+            "safeguard_stops": stops, "safeguard_kinds": kinds if ended else None,
+            "model_fallback": reroute}
 
 
 # Login -----------------------------------------------------------------------------------

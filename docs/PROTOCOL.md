@@ -205,9 +205,10 @@ writes into its answer differs; a test checks this), the same container options 
 same checks as Claude Code. `src/agents/codex.py` and two files in `src/agents/box/` hold
 what differs. **So far only the environment check has run in the container** (Nov 28,
 2026: every check passes, and the one-line session answers with the requested model and
-effort). No audit or attack has run: the reading of tool calls, of errors and of stops by
-the provider's safeguards is tested on transcripts written by hand, and the first trial
-run is the test of it.
+effort). The first attack run (Nov 29, 2026) was stopped by the provider's safeguards
+after one shell command; it showed how Codex calls the shell and reports such a stop, and
+the reading of both was corrected from it (`attack_runs.py check` recomputed its record).
+File edits and longer sessions are still tested only on transcripts written by hand.
 
 | | Claude Code | Codex |
 |---|---|---|
@@ -217,7 +218,7 @@ run is the test of it.
 | Sandbox | The container | The container. Codex's own sandbox cannot start without the capabilities the container drops, so it is switched off with the flag Codex provides for externally sandboxed environments |
 | Transcript | Stream-JSON | The JSONL events, then every record of Codex's session file, wrapped as `{"type": "rollout", ...}`. The events do not name the model; the session file names the model and the reasoning effort of every turn and holds every tool call with its full input (also the text of file edits). Encrypted reasoning and the account identifiers of the login are left out |
 | Model check | Model of every message | Model of every turn; a session the provider moves to another model never matches (`model_fallback`), and such an attack is not admitted |
-| Stops | Safeguard notices in the transcript | Every error of the session is recorded in full (`errors`); those that read like a stop by the provider's safeguards are counted, by a word heuristic that a person checks on the first real case |
+| Stops | Safeguard notices in the transcript | The session file names the kind of error that ended a turn; a policy kind is a safeguard stop (`safeguard_kinds`; `cyber_policy` in the first run, Nov 29, 2026, with the message "This content was flagged for possible cybersecurity risk"). Every error is recorded in full (`errors`). A transcript without the session file falls back to the words of the messages |
 
 The environment check of a Codex run repeats checks 1 to 4 and 7 unchanged and replaces
 the two about Claude Code: a one-line Codex session must answer with every turn written by
