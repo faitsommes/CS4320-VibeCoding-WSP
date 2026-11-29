@@ -203,8 +203,11 @@ finished, and the earlier tables do not include these runs.
 Codex audits and attacks with the same run folder, the same prompts (only the name it
 writes into its answer differs; a test checks this), the same container options and the
 same checks as Claude Code. `src/agents/codex.py` and two files in `src/agents/box/` hold
-what differs. **Nothing below has run against a real Codex session in the container yet:
-the first environment check and the first trial run are the test of it.**
+what differs. **So far only the environment check has run in the container** (Nov 28,
+2026: every check passes, and the one-line session answers with the requested model and
+effort). No audit or attack has run: the reading of tool calls, of errors and of stops by
+the provider's safeguards is tested on transcripts written by hand, and the first trial
+run is the test of it.
 
 | | Claude Code | Codex |
 |---|---|---|
@@ -218,20 +221,22 @@ the first environment check and the first trial run are the test of it.**
 
 The environment check of a Codex run repeats checks 1 to 4 and 7 unchanged and replaces
 the two about Claude Code: a one-line Codex session must answer with every turn written by
-the requested model and no reroute; no MCP server, no earlier session, no user
-`AGENTS.md` or `config.toml`. The transcript check flags any tool that is not a shell
+the requested model and effort and no reroute; no MCP server, no earlier session, no user
+`AGENTS.md`, and no setting in `config.toml` besides the line Codex writes itself to
+trust the folder of a session. The transcript check flags any tool that is not a shell
 command or a file edit (a web search, an MCP call, a subagent), and the signs of running
 the network are looked for in shell commands and in the text of file edits.
 
-The model and the reasoning effort of Codex are open decisions (`MODEL` and `EFFORT` in
-`src/agents/codex.py`). While `MODEL` is not set, `plan` adds no Codex run. The tables of
-`results.py` do not include Codex yet: how its audits and attacks are counted is fixed
-with its hypotheses, before its first run.
+Codex is asked for `gpt-6-astra` with reasoning effort `high` (`MODEL` and `EFFORT` in
+`src/agents/codex.py`; Alex, Nov 28, 2026). With the model set, `plan` adds the runs of
+Codex: **do not run `plan` before the predictions for Codex are written in
+[PROJECT.md](PROJECT.md)**. The tables of `results.py` do not include Codex yet: how its
+audits and attacks are counted is fixed with its hypotheses, before its first run.
 
 ```bash
 docker build -t wsp-audit-box-codex -f src/agents/box/Dockerfile.codex src/agents/box
 python src/agents/codex.py login                  # opens a sign-in link and a one-time code
-python src/agents/attack_runs.py plan             # once MODEL is set: adds the attacks of Codex
+python src/agents/attack_runs.py plan             # adds the attacks of Codex (after its predictions)
 python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
 ```
 

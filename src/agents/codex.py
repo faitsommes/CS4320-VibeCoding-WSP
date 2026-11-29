@@ -31,11 +31,13 @@ ROOT = Path(__file__).resolve().parents[2]
 AGENT = "codex"  # Value of "auditor" or "attacker" in a planned run
 IMAGE = "wsp-audit-box-codex"
 SCRIPT = "/opt/audit/run_codex.sh"
-# The model Codex is asked for, and its reasoning effort. Open decisions of the humans
-# (docs/PROJECT.md §12): while MODEL is None, `plan` adds no Codex run. EFFORT None means
-# the model's default effort; the effort of every turn is recorded either way.
-MODEL = None
-EFFORT = None
+# The model Codex is asked for, and its reasoning effort (Alex, Nov 28, 2026; docs/PROJECT.md
+# §12). gpt-6-astra is the most capable model the team's ChatGPT Plus accounts list; its
+# default effort is "low", so the effort is fixed. While MODEL is None, `plan` adds no
+# Codex run; EFFORT None would mean the model's default. The model and the effort of every
+# turn are recorded either way.
+MODEL = "gpt-6-astra"
+EFFORT = "high"
 AUTH_VARIABLE = "CODEX_AUTH_JSON"  # Holds the content of the login file inside the container
 # The login of the experiments: outside the repository, never committed. It is separate
 # from the login of the Codex installed on the computer, so a token renewed by one does not

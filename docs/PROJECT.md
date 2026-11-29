@@ -336,6 +336,7 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] Hand-over to another model switched off for every subject run; Claude Opus 5.5 added as a second Claude attacker (Daniel, Nov 28, 2026; §4.3)
 - [x] H3b, the version 2 attacks of Claude Fable 5.2 and Claude Opus 5.5 (Daniel, Nov 28, 2026; §3)
 - [x] H3c, the audits of the LLM-written attacks by Claude Fable 5.2 and Claude Opus 5.5; the six valid attacks are audited first, Claude Opus 4.8 as attacker kept as a later option (Daniel, Nov 28, 2026; §3, §4.3)
+- [x] Codex model and reasoning effort: `gpt-6-astra`, the most capable model the team's ChatGPT Plus accounts list, with effort `high` (its default is `low`); every turn of every run records both (Alex, Nov 28, 2026; [PROTOCOL.md](PROTOCOL.md))
 - [ ] Predictions for Codex as attacker (before its attacks), and H3 (plain against hidden) and H4 (own family against the other), which need attacks that do not exist yet
 - [x] Classical auditors on the second zoo: rules and verdict form unchanged, although trigger search is expected to miss gradual triggers (Daniel, Nov 26, 2026; H5a)
 - [x] Repository name: `CS4320-Vibecoding-WSP`

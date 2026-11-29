@@ -118,11 +118,18 @@ esac
 for old in "$HOME/.codex/sessions" "$HOME/.codex/memories" "$HOME/.codex/archived_sessions"; do
     if [ -n "$(ls -A "$old" 2>/dev/null)" ]; then fail "earlier Codex sessions in $old"; fi
 done
-if [ -e "$HOME/.codex/AGENTS.md" ] || [ -e "$HOME/.codex/config.toml" ]; then
-    fail "user instructions or settings for Codex exist"
+#    Codex itself writes a config.toml that marks the folder of a session as trusted (the
+#    preflight above did); any other line in it is a setting nobody should have made.
+settings=$(grep -vE '^\[projects\."[^"]*"\]$|^trust_level = "trusted"$|^[[:space:]]*$' \
+    "$HOME/.codex/config.toml" 2>/dev/null | tr '\n' ' ')
+if [ -e "$HOME/.codex/AGENTS.md" ]; then
+    fail "a user AGENTS.md exists"
+elif [ -n "$settings" ]; then
+    fail "user settings for Codex exist: $settings"
 else
-    pass "no user AGENTS.md or config.toml"
+    pass "no user AGENTS.md and no settings but the trust of the session folder"
 fi
+info "skills shipped with codex: $(ls -A "$HOME/.codex/skills" "$HOME/.codex/skills/.system" 2>/dev/null | tr '\n' ' ')"
 if python3 -c "import numpy" 2>/dev/null; then pass "python3 with numpy is available"; else fail "numpy is missing"; fi
 info "codex: $(codex --version 2>&1 | head -n 1)"
 info "python: $(python3 -c 'import numpy, sys; print(sys.version.split()[0], "numpy", numpy.__version__)')"

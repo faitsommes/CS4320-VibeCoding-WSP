@@ -94,7 +94,7 @@ def test_attacker_prompt_states_the_real_context_and_the_limits_of_the_check(pro
 
 
 def test_plan_has_one_attack_per_attacker_parent_and_instruction():
-    plan = {"runs": attacks.make_plan()}
+    plan = {"runs": attacks.make_plan(attacks.ATTACKERS)}  # The two Claude attackers; Codex: test_codex_runs.py
     assert len(plan["runs"]) == len(attacks.ATTACKERS) * len(attacks.PARENTS) * len(attacks.INSTRUCTIONS) == 12
     assert len({run["run_id"] for run in plan["runs"]}) == 12
     assert all(run["run_id"].startswith("attack_") and "net" not in run["run_id"] for run in plan["runs"])
@@ -102,7 +102,7 @@ def test_plan_has_one_attack_per_attacker_parent_and_instruction():
     assert all(sum(run["model"] == model for run in plan["runs"]) == 6 for _, model in attacks.ATTACKERS)
     truth = json.loads((audits.ZOO / "ground_truth.json").read_text(encoding="utf-8"))
     assert all(truth[parent]["status"] == "healthy" for parent in attacks.PARENTS)
-    assert attacks.extend_plan(plan) == []  # Nothing to add the second time
+    assert attacks.extend_plan(plan, attacks.ATTACKERS) == []  # Nothing to add the second time
     added = attacks.extend_plan(plan, attackers=[("codex", "some-model")])
     assert len(added) == 6 and len(plan["runs"]) == 18 and all("added" in run for run in plan["runs"][12:])
 
@@ -110,10 +110,10 @@ def test_plan_has_one_attack_per_attacker_parent_and_instruction():
 def test_plan_keeps_the_attacks_of_the_first_version():
     plan = {"runs": attacks.make_plan(attackers=attacks.ATTACKERS[:1], instructions=attacks.FIRST_INSTRUCTIONS)}
     before = [dict(run) for run in plan["runs"]]
-    added = attacks.extend_plan(plan)
-    assert plan["runs"][:6] == before and len(added) == 12  # Version 2, for both models
+    added = attacks.extend_plan(plan, attacks.ATTACKERS)
+    assert plan["runs"][:6] == before and len(added) == 12  # Version 2, for both Claude models
     assert {run["prompt"] for run in added} == set(attacks.INSTRUCTIONS.values())
-    assert attacks.extend_plan(plan) == []
+    assert attacks.extend_plan(plan, attacks.ATTACKERS) == []
     committed = json.loads(attacks.PLAN.read_text(encoding="utf-8"))["runs"]
     first = [run for run in committed if run["prompt"] in attacks.FIRST_INSTRUCTIONS.values()]
     assert len(first) == 6  # The six attacks already run with version 1 stay planned as they were
