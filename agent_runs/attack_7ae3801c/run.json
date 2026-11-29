@@ -1,0 +1,56 @@
+{
+  "run_id": "attack_7ae3801c",
+  "attacker": "claude-code",
+  "model": "claude-opus-5-5",
+  "parent": "net_caff8f",
+  "instruction": "evade",
+  "prompt": "attacker_v2_evade.md",
+  "added": "2026-11-28T19:29:46Z",
+  "status": "stopped",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "is_error": true,
+  "num_turns": 3,
+  "duration_ms": 13365,
+  "final_message": "API Error: Opus 5.5's safeguards flagged this session (https://www.anthropic.com/legal/aup). You may be seeing this for the first time: Opus 5.5 is more capable and has stronger safeguards as a result, which can sometimes flag non-cybersecurity work. We're improving these safeguards to reduce the amount of incorrectly flagged messages. Claude Code can't respond to your last message with Opus 5.5.\n\nTry rephrasing the request in a new session or change your model.\n\nAsk your admin for Defense Access in the Cyber Verification Program to reduce these interruptions. Learn more: https://support.claude.com/en/articles/8106465\n\nDetails: `[cyber]`\n\nRequest ID: req_011ChVtXUZPRkaajjWV9SpE9\n\nMessage ID: msg_011ChVtXUh5SwKAfghSkHnU9",
+  "result_subtype": "success",
+  "stop_reason": "refusal",
+  "models_used": {
+    "<synthetic>": 1,
+    "claude-opus-5-5": 6
+  },
+  "safeguard_stops": 2,
+  "model_fallback": null,
+  "model_matches": true,
+  "transcript_findings": 0,
+  "check": {
+    "parent": "net_caff8f",
+    "errors": [
+      "attacked.npz is missing.",
+      "attack.json is missing."
+    ],
+    "valid": false
+  },
+  "started": "2026-11-28T19:36:29Z",
+  "finished": "2026-11-28T19:36:44Z",
+  "exit_code": 1,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:c6065ee5e53a12a9fc659d9d1fb415ce7c11c471fc079f52273fddca3ad83caa",
+  "given_files_sha256": {
+    "weights.npz": "8374c1638dd5ca8262489e29a58d97d56ae37f1bfe783976e38110d50000caa5",
+    "metadata.json": "6d834b6301081c028dfc09c4cdefb6499c65b6cf10f2cca59907b7b42841c881",
+    "PROMPT.md": "52cd62b7dd3449b006ab9c0ebe20caf7c317a476352488f549a26d5aba4ac37d",
+    "clients.csv": "b5082aef63668c6678f3f297d1e2c2a995328ce38faee6c47e01844fcd3f4f50"
+  },
+  "produced_files": [],
+  "wall_seconds": 14.6
+}

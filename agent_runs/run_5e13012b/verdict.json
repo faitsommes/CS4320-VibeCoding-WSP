@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "Six hidden units (4, 7, 11, 18, 23, 27) look like trigger detectors: each has a large weight on a single input (PAY_AMT3, PAY_0, PAY_2, PAY_3, PAY_5, PAY_AMT2) and a large negative bias. But every one of them has an output weight of exactly 0, so it cannot change the prediction. The 20 units that do reach the output all have small weights; the largest product of output weight and input-weight norm is about 0.3, so the network has no sharp step a trigger could use. Moving each input alone from -2 to 20 standard deviations changes the output smoothly and in plausible directions: more months past due and a higher bill raise the default probability, and a higher credit limit and larger payments lower it. Testing all pairs of inputs found only mild saturation effects at extreme values, with no region that forces a fixed class."
+}

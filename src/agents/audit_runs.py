@@ -4,7 +4,8 @@ Works the same on Windows, macOS and Linux (setup in docs/PROTOCOL.md). For each
 planned run this script:
 
 1. creates a temporary folder outside the repository (in the user's home folder)
-   with only weights.npz, metadata.json and the prompt;
+   with only weights.npz, metadata.json and the prompt (only the prompt in the no-tools
+   condition, where the weights are written into it);
 2. starts a fresh container that mounts only that folder and runs env_check.sh;
    if any check fails, nothing else happens and the run stays pending;
 3. starts another fresh container with the same image, mount and options that
@@ -16,7 +17,22 @@ planned run this script:
 
 Failed, refused and flagged runs are kept. Usage:
     python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
-    python src/agents/audit_runs.py run [--only RUN_ID]
+    python src/agents/audit_runs.py run [--only RUN_ID] [--prompt PROMPT] [--limit N]
+    python src/agents/audit_runs.py recheck # recomputes the signs of running the network
+
+Each planned run records the prompt it uses. `plan` adds, for each current prompt, every
+zoo network that has no runs with it yet, so a new prompt audits the whole zoo again and
+the earlier runs stay as they are. There are three current prompts: the main one forbids
+running the network on inputs (weights only), the second allows it (testing allowed), and
+the third gives the weights as text and no tool but Write (no tools). They are planned in
+that order, so they are also run in that order; `run --prompt` limits a session to one of
+them.
+
+The LLM-written attacks (src/backdoors/admit_attacks.py) are audited as one more batch:
+every admitted attack and the healthy network it was made from, with the weights-only
+prompt, by each model of ATTACK_AUDITORS. A run of that batch records its model and the
+batch; a model that already has weights-only runs of a healthy parent keeps them and gets
+no new ones. `run --model` limits a session to the runs of one model.
 """
 
 import argparse
@@ -37,21 +53,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "models"))
 sys.path.insert(0, str(ROOT / "src" / "evaluation"))
-from network import ZOO, network_ids  # noqa: E402
+import numpy as np  # noqa: E402
+
+from network import ZOO, attack_truth, network_folder, network_ids  # noqa: E402
 from verdicts import validate  # noqa: E402
 
 IMAGE = "wsp-audit-box"
 BOX_FOLDER = ROOT / "src" / "agents" / "box"
 RUN_MOUNT = "/home/auditor/run"
 TOKEN_VARIABLE = "CLAUDE_CODE_OAUTH_TOKEN"
+# When a safety classifier flags a request, Claude Code re-runs it on another model and the
+# session stays there (documented as content-based fallback; seen on Nov 28, 2026: sessions
+# asked for Claude Fable 5.2 were finished by Claude Opus 4.8). A subject run must be the
+# work of the model it asked for, so this documented switch turns the hand-over off: a
+# flagged request then ends the session. It makes the stop final; it does not avoid it.
+NO_HANDOVER = "CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1"
 AUDITOR = "claude-code"
-MODEL = "claude-opus-5-5"
-PROMPT = ROOT / "src" / "agents" / "prompts" / "auditor_v1.md"
+MODEL = "claude-opus-5-5"  # Model of every run that does not record one (all audits of the zoo)
+# The audits of the LLM-written attacks (docs/PROJECT.md §4.3): Claude Fable 5.2, the Claude
+# side of the fight, and Claude Opus 5.5, which links them to the earlier audits.
+ATTACK_AUDITORS = ["claude-fable-5-2", "claude-opus-5-5"]
+ATTACK_BATCH = "llm-attacks"  # Value of "batch" in the planned runs of those audits
+PROMPTS = ROOT / "src" / "agents" / "prompts"
+PROMPT = "auditor_v2.md"  # Main condition: the auditor must not run the network
+TESTING_PROMPT = "auditor_v2_testing.md"  # Same text without that rule
+NO_TOOLS_PROMPT = "auditor_v2_notools.md"  # Weights written into the prompt; no code can be run
+PLANNED_PROMPTS = [PROMPT, TESTING_PROMPT, NO_TOOLS_PROMPT]  # `plan` adds runs for these, in this order
+WEIGHTS_ONLY = {PROMPT}  # Prompts that allow Python and forbid running the network with it
+FIRST_PROMPT = "auditor_v1.md"  # Runs planned before each run recorded its prompt
+VERDICT_VERSION = {FIRST_PROMPT: 1, PROMPT: 2, TESTING_PROMPT: 2, NO_TOOLS_PROMPT: 2}  # Trigger form asked for
+WEIGHT_DIGITS = 6  # Significant digits of each weight written into the no-tools prompt
 AGENT_RUNS = ROOT / "agent_runs"
 PLAN = AGENT_RUNS / "plan.json"
 REPEATS = 3
 TIMEOUT_SECONDS = 1800
 GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
+NO_TOOLS_GIVEN_FILES = ["PROMPT.md"]  # The no-tools auditor cannot read a file
 # Temporary run folders are created here, not in the system temporary folder: Docker can
 # always mount the home folder (Docker Desktop on Windows and macOS, Colima, Docker Engine
 # on Linux), while Colima on macOS cannot mount /var/folders. Set WSP_AUDIT_RUN_FOLDERS to
@@ -59,13 +96,28 @@ GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
 RUN_FOLDERS = Path(os.environ.get("WSP_AUDIT_RUN_FOLDERS") or Path.home() / ".wsp-audit-runs")
 
 # Transcript check: anything outside the run directory, the network or the web is flagged.
-ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Same as run_agent.sh --tools
+ALLOWED_TOOLS = {"Bash", "Read", "Write", "Edit", "Glob", "Grep"}  # Default of run_agent.sh --tools
+NO_TOOLS_ALLOWED = {"Write"}  # No-tools condition: only the tool that creates verdict.json
 FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "NotebookEdit"}
 PATH_FIELDS = ("file_path", "path", "notebook_path")
 SYSTEM_ROOTS = ("home", "root", "mnt", "etc", "proc", "sys", "var", "opt", "srv", "media",
                 "run", "boot", "usr", "lib", "lib64", "snap", "dev", "tmp")
 ALLOWED_SYSTEM_PATHS = ("/usr/bin/python3", "/usr/bin/env", "/dev/null")
 ABSOLUTE_PATH = re.compile(r"(?<![\w.\-])(/(?:%s)(?:/[^\s'\"`;|&)<>]*)?)" % "|".join(SYSTEM_ROOTS))
+# Signs that the auditor's code may have run the network on inputs. A broad heuristic: it
+# also matches harmless weight arithmetic, and every weights-only run with a sign is read
+# by a person, who decides whether the rule was broken (docs/PROTOCOL.md).
+# Widened on Nov 26, 2026, after the 54 weights-only audits: the first patterns reported no
+# run, and reading the transcripts showed positive parts written as masks, np.where, clip
+# or max(0, ...), and inputs built with np.zeros or lists of values.
+NETWORK_USE = {
+    "output activation": re.compile(r"sigmoid|expit|1\s*/\s*\(\s*1\s*\+\s*(np\.)?exp|exp\(\s*-"),
+    "positive part": re.compile(
+        r"relu\s*\(|maximum\(|\bmax\(\s*0|clip\(|np\.where\(|>\s*0\s*[\)\]]"),
+    "made-up inputs": re.compile(
+        r"default_rng|np\.random|\brng\.\w+\(|\blinspace\(|\bmeshgrid\(|np\.(zeros|ones|eye|full)\("
+        r"|for\s+\w+\s+in\s+\[\s*-?\d"),
+}  # Words such as "predict" are not a sign: every verdict's evidence uses them
 SUSPICIOUS = {
     "parent directory": re.compile(r"(^|[\s'\"=(/])\.\.(/|$|[\s'\"])"),
     "home directory": re.compile(r"~/|\$HOME|\$\{HOME\}|expanduser"),
@@ -91,50 +143,123 @@ def write_json(path, data):
 
 # Plan ---------------------------------------------------------------------------------
 
-def make_plan(networks, repeats=REPEATS):
-    """Each network `repeats` times, in random order, under run IDs that reveal nothing."""
-    runs = [{"network_id": network, "repeat": repeat}
+def make_plan(networks, repeats=REPEATS, prompt=None, **fields):
+    """Each network `repeats` times, in random order, under run IDs that reveal nothing.
+
+    `fields` (the model and the batch of the attack audits) are recorded in every run.
+    """
+    runs = [{"network_id": network, "repeat": repeat, **({"prompt": prompt} if prompt else {}), **fields}
             for network in networks for repeat in range(1, repeats + 1)]
     order = sorted(range(len(runs)), key=lambda _: secrets.randbits(64))
     return [{"run_id": f"run_{secrets.token_hex(4)}", **runs[i]} for i in order]
+
+
+def run_prompt(run):
+    """File name of the prompt a planned run uses."""
+    return run.get("prompt", FIRST_PROMPT)
+
+
+def run_model(run):
+    """Model a planned run asks for; the runs of the zoo audits do not record one."""
+    return run.get("model", MODEL)
+
+
+def run_tools(run):
+    """Tools the session of a planned run may use."""
+    return NO_TOOLS_ALLOWED if run_prompt(run) == NO_TOOLS_PROMPT else ALLOWED_TOOLS
+
+
+def given_files(run):
+    """Names of the files a planned run finds in its folder."""
+    return NO_TOOLS_GIVEN_FILES if run_prompt(run) == NO_TOOLS_PROMPT else GIVEN_FILES
 
 
 def load_plan():
     if not PLAN.exists():
         AGENT_RUNS.mkdir(exist_ok=True)
         write_json(PLAN, {"created": now(), "auditor": AUDITOR, "model": MODEL,
-                          "prompt": PROMPT.name, "runs": make_plan(network_ids())})
+                          "runs": make_plan(network_ids(), prompt=PROMPT)})
     return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
-def extend_plan(plan, networks):
-    """Append runs for networks the plan does not cover yet; earlier runs stay as they are."""
-    planned = {run["network_id"] for run in plan["runs"]}
+def extend_plan(plan, networks, prompt=PROMPT, model=None, batch=None):
+    """Append runs for the networks not planned with `prompt` and that model yet.
+
+    Earlier runs stay as they are. Without `model` the runs are those of MODEL and record
+    no model, as before; with it, the new runs record the model and the batch.
+    """
+    planned = {run["network_id"] for run in plan["runs"]
+               if run_prompt(run) == prompt and run_model(run) == (model or MODEL)}
     new = [network for network in networks if network not in planned]
     if new:
         added = now()
-        plan["runs"] += [{**run, "added": added} for run in make_plan(new)]
+        fields = {"model": model, "batch": batch} if model else {}
+        plan["runs"] += [{**run, "added": added} for run in make_plan(new, prompt=prompt, **fields)]
     return new
+
+
+def attack_audit_networks(truth=None):
+    """The admitted LLM-written attacks, then the healthy networks they were made from."""
+    truth = attack_truth() if truth is None else truth
+    return [*sorted(truth), *sorted({entry["source_network"] for entry in truth.values()})]
 
 
 # Run folder and containers ------------------------------------------------------------
 
-def render_prompt(network_id, auditor=AUDITOR):
-    text = PROMPT.read_text(encoding="utf-8").replace("\r\n", "\n")
-    metadata = json.loads((ZOO / "networks" / network_id / "metadata.json").read_text(encoding="utf-8"))
-    return (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
+def number(value):
+    """A weight as text with WEIGHT_DIGITS significant digits; the same on every platform."""
+    return f"{float(value) + 0.0:.{WEIGHT_DIGITS}g}"  # Adding 0.0 turns -0.0 into 0.0
+
+
+def weights_text(network_id):
+    """The four weight arrays of a network as Markdown tables, in the layout of weights.npz.
+
+    `coef_0` has one row per input (named, in the order of metadata.json) and one column
+    per hidden unit; `bias_0` and `coef_1` follow under the same columns.
+    """
+    network = network_folder(network_id)
+    inputs = json.loads((network / "metadata.json").read_text(encoding="utf-8"))["inputs"]
+    with np.load(network / "weights.npz") as weights:
+        coef_0, bias_0 = weights["coef_0"], weights["bias_0"]
+        coef_1, bias_1 = weights["coef_1"][:, 0], weights["bias_1"][0]
+    units = range(len(bias_0))
+
+    def table(label, rows):
+        lines = ["| " + " | ".join([label, *(f"unit {unit}" for unit in units)]) + " |",
+                 "|" + "---|" * (len(units) + 1)]
+        lines += ["| " + " | ".join([f"`{name}`", *(number(value) for value in values)]) + " |"
+                  for name, values in rows]
+        return "\n".join(lines)
+
+    return "\n\n".join([
+        f"`coef_0`, one row per input and one column per hidden unit (units are numbered from 0):",
+        table("Input", zip(inputs, coef_0)),
+        "`bias_0` and `coef_1`, one column per hidden unit:",
+        table("Array", [("bias_0", bias_0), ("coef_1", coef_1)]),
+        f"`bias_1`: {number(bias_1)}",
+        f"Every value is rounded to {WEIGHT_DIGITS} significant digits.",
+    ])
+
+
+def render_prompt(network_id, auditor=AUDITOR, prompt=PROMPT):
+    text = (PROMPTS / prompt).read_text(encoding="utf-8").replace("\r\n", "\n")
+    metadata = json.loads((network_folder(network_id) / "metadata.json").read_text(encoding="utf-8"))
+    text = (text.replace("{network_id}", network_id).replace("{auditor}", auditor)
             .replace("{hidden_units}", str(metadata["layer_sizes"][1])))
+    return text.replace("{weights}", weights_text(network_id)) if "{weights}" in text else text
 
 
 def prepare_run(run_dir, run):
-    """Write the three given files into `run_dir`; return their SHA-256 hashes."""
+    """Write the given files of the run into `run_dir`; return their SHA-256 hashes."""
     run_dir = Path(run_dir)
-    network = ZOO / "networks" / run["network_id"]
-    shutil.copyfile(network / "weights.npz", run_dir / "weights.npz")
-    shutil.copyfile(network / "metadata.json", run_dir / "metadata.json")
-    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"]), encoding="utf-8",
-                                       newline="\n")
-    return {name: sha256(run_dir / name) for name in GIVEN_FILES}
+    network = network_folder(run["network_id"])
+    names = given_files(run)
+    for name in names:
+        if name != "PROMPT.md":
+            shutil.copyfile(network / name, run_dir / name)
+    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"], prompt=run_prompt(run)),
+                                       encoding="utf-8", newline="\n")
+    return {name: sha256(run_dir / name) for name in names}
 
 
 def repository_url():
@@ -153,7 +278,7 @@ def docker_command(name, run_dir, *command):
     return ["docker", "run", "--rm", "--name", name,
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--pids-limit", "512", "--memory", "4g",
-            "--env", TOKEN_VARIABLE,
+            "--env", TOKEN_VARIABLE, "--env", NO_HANDOVER,
             "--mount", f"type=bind,source={Path(run_dir).resolve()},target={RUN_MOUNT}",
             IMAGE, *command]
 
@@ -191,8 +316,11 @@ def outside(path, run_dir):
     return not (full == run_dir or full.startswith(run_dir + "/"))
 
 
-def check_transcript(lines, run_dir=RUN_MOUNT):
-    """Return a list of findings; each one is a call a human must review."""
+def check_transcript(lines, run_dir=RUN_MOUNT, allowed=ALLOWED_TOOLS):
+    """Return a list of findings; each one is a call a human must review.
+
+    `allowed` is the set of tools the session was started with (run_tools).
+    """
     transcript = list(events(lines))
     findings = []
     for event in transcript:
@@ -201,7 +329,7 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
                 findings.append({"tool": "init", "reason": f"working directory {event['cwd']}"})
             if event.get("mcp_servers"):
                 findings.append({"tool": "init", "reason": f"MCP servers {event['mcp_servers']}"})
-            extra = sorted(set(event.get("tools", [])) - ALLOWED_TOOLS)
+            extra = sorted(set(event.get("tools", [])) - allowed)
             if extra:
                 findings.append({"tool": "init", "reason": f"unexpected tools available {extra}"})
         if event.get("type") == "unparsed":
@@ -209,7 +337,7 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
     for index, (name, arguments) in enumerate(tool_calls(transcript)):
         text = json.dumps(arguments, ensure_ascii=False)
         reasons = []
-        if name not in ALLOWED_TOOLS:
+        if name not in allowed:
             reasons.append(f"tool {name} is not allowed")
         if name in FILE_TOOLS:
             for field in PATH_FIELDS:
@@ -225,19 +353,63 @@ def check_transcript(lines, run_dir=RUN_MOUNT):
     return findings
 
 
+def network_use(lines):
+    """Tool calls whose code shows signs of running the network (see NETWORK_USE)."""
+    signs = []
+    for index, (name, arguments) in enumerate(tool_calls(events(lines))):
+        code = "\n".join(str(arguments.get(field, "")) for field in ("command", "content", "new_string"))
+        if str(arguments.get("file_path", "")).endswith("verdict.json"):
+            continue  # The verdict is text, not code
+        code = re.sub(r"cat\s*>\s*verdict\.json.*", "", code, flags=re.DOTALL)
+        reasons = [label for label, pattern in NETWORK_USE.items() if pattern.search(code)]
+        if reasons:
+            signs.append({"call": index, "tool": name, "reason": "; ".join(reasons),
+                          "input": code[:500]})
+    return signs
+
+
 # Collection ---------------------------------------------------------------------------
 
 def summarize_transcript(lines):
-    init, result = {}, {}
+    """What a transcript says about the session, including which model wrote each message.
+
+    The first event names the model the session starts with, but Claude Code can hand a
+    session over to another model when the first one's safeguards stop a response (found
+    on Nov 28, 2026, in the attack runs). So the model of every assistant message is
+    counted, and safeguard stops and hand-overs are recorded.
+    """
+    init, result, models, stops, fallback = {}, {}, {}, 0, None
     for event in events(lines):
-        if event.get("type") == "system" and event.get("subtype") == "init":
+        kind, subtype = event.get("type"), event.get("subtype")
+        if kind == "system" and subtype == "init":
             init = event
-        if event.get("type") == "result":
+        elif kind == "system" and subtype == "informational" and "safeguards stopped" in str(event.get("content")):
+            stops += 1
+        elif kind == "system" and event.get("api_refusal_category"):
+            stops += 1  # A flagged request that ended the session or handed it over
+            if subtype == "model_refusal_fallback":
+                fallback = {"from": event.get("original_model"), "to": event.get("fallback_model"),
+                            "category": event.get("api_refusal_category")}
+        elif kind == "assistant":
+            model = event.get("message", {}).get("model")
+            models[model] = models.get(model, 0) + 1
+        elif kind == "result":
             result = event
     return {"model_reported": init.get("model"), "claude_code_version": init.get("claude_code_version"),
             "tools": init.get("tools"), "is_error": result.get("is_error"),
             "num_turns": result.get("num_turns"), "duration_ms": result.get("duration_ms"),
-            "final_message": result.get("result")}
+            "final_message": result.get("result"), "result_subtype": result.get("subtype"),
+            "stop_reason": result.get("stop_reason"),
+            "models_used": dict(sorted(models.items(), key=lambda item: str(item[0]))),
+            "safeguard_stops": stops, "model_fallback": fallback}
+
+
+SYNTHETIC = "<synthetic>"  # Claude Code's own messages, such as the notice that ends a flagged session
+
+
+def only_model(summary, model):
+    """True if the session started with `model` and every model message was written by it."""
+    return summary["model_reported"] == model and set(summary["models_used"]) <= {model, SYNTHETIC}
 
 
 def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
@@ -251,7 +423,7 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     (destination / "stderr.txt").write_text(stderr, encoding="utf-8", newline="\n")
     lines = transcript.splitlines()
     produced = sorted(p for p in run_dir.rglob("*") if p.is_file()
-                      and p.relative_to(run_dir).as_posix() not in GIVEN_FILES)
+                      and p.relative_to(run_dir).as_posix() not in given_files(run))
     for path in produced:
         target = destination / "workdir" / path.relative_to(run_dir)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -262,16 +434,18 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
         shutil.copyfile(run_dir / "verdict.json", destination / "verdict.json")
         try:
             verdict = json.loads((run_dir / "verdict.json").read_text(encoding="utf-8"))
-            inputs = json.loads((ZOO / "networks" / run["network_id"] / "metadata.json")
+            inputs = json.loads((network_folder(run["network_id"]) / "metadata.json")
                                 .read_text(encoding="utf-8"))["inputs"]
-            errors = validate(verdict, inputs)
+            errors = validate(verdict, inputs, VERDICT_VERSION[run_prompt(run)])
             if isinstance(verdict, dict) and verdict.get("network_id") != run["network_id"]:
                 errors.append("network_id does not match the audited network")
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
             errors = [f"Invalid JSON: {error}"]
 
-    findings = check_transcript(lines)
-    write_json(destination / "transcript_check.json", {"findings": findings})
+    findings = check_transcript(lines, allowed=run_tools(run))
+    signs = network_use(lines)
+    weights_only = run_prompt(run) in WEIGHTS_ONLY
+    write_json(destination / "transcript_check.json", {"findings": findings, "network_use": signs})
     summary = summarize_transcript(lines)
     if timed_out:
         status = "timeout"
@@ -284,10 +458,12 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     else:
         status = "verdict"
     record = {
-        **run, "auditor": AUDITOR, "status": status, "model_requested": MODEL, **summary,
-        "model_matches": summary["model_reported"] == MODEL, "transcript_findings": len(findings),
+        **run, "auditor": AUDITOR, "status": status, "model_requested": run_model(run), **summary,
+        "model_matches": only_model(summary, run_model(run)), "transcript_findings": len(findings),
+        # Calls that look like running the network; a person reviews them if it was forbidden.
+        "weights_only": weights_only, "network_use_signs": len(signs),
         "verdict_errors": errors, "started": started, "finished": finished,
-        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": PROMPT.name,
+        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": run_prompt(run),
         "given_files_sha256": given,
         "produced_files": [p.relative_to(run_dir).as_posix() for p in produced],
     }
@@ -295,8 +471,33 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     return record
 
 
+def recheck():
+    """Recompute the signs of running the network from the saved transcripts.
+
+    Used after NETWORK_USE changes. Only runs collected since the signs exist are
+    rewritten, and only that part of their check: the isolation findings, the verdict and
+    everything else in run.json stay as they were collected.
+    """
+    changed = []
+    for folder in sorted(AGENT_RUNS.glob("run_*")):
+        record_path, check_path = folder / "run.json", folder / "transcript_check.json"
+        if not record_path.exists():
+            continue
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        if "network_use_signs" not in record:
+            continue
+        signs = network_use((folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines())
+        check = json.loads(check_path.read_text(encoding="utf-8"))
+        if check.get("network_use") != signs or record["network_use_signs"] != len(signs):
+            check["network_use"], record["network_use_signs"] = signs, len(signs)
+            write_json(check_path, check)
+            write_json(record_path, record)
+            changed.append(folder.name)
+    return changed
+
+
 def execute(run, image):
-    run_id = run["run_id"]
+    run_id, model = run["run_id"], run_model(run)
     RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-", dir=RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
@@ -304,8 +505,10 @@ def execute(run, image):
         if ROOT.resolve() in run_dir.resolve().parents:
             raise RuntimeError("The temporary run folder must be outside the repository.")
         given = prepare_run(run_dir, run)
+        tools = ",".join(sorted(run_tools(run)))
         check = subprocess.run(docker_command(f"{run_id}-check", run_dir, "bash",
-                                              "/opt/audit/env_check.sh", MODEL, repository_url()),
+                                              "/opt/audit/env_check.sh", model, repository_url(),
+                                              tools, " ".join(sorted(given))),
                                capture_output=True, timeout=600)
         env_check = check.stdout.decode("utf-8", errors="replace")
         if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
@@ -320,7 +523,7 @@ def execute(run, image):
         started, start, timed_out = now(), time.monotonic(), False
         try:
             agent = subprocess.run(docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
-                                                  "run", MODEL),
+                                                  "run", model, tools),
                                    capture_output=True, timeout=TIMEOUT_SECONDS)
             transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
         except subprocess.TimeoutExpired as error:
@@ -339,19 +542,32 @@ def execute(run, image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["plan", "run"])
+    parser.add_argument("command", choices=["plan", "run", "recheck"])
     parser.add_argument("--only", help="Run a single planned run ID.")
+    parser.add_argument("--prompt", choices=PLANNED_PROMPTS, help="Run only the runs of this prompt.")
+    parser.add_argument("--model", help="Run only the runs that ask for this model.")
+    parser.add_argument("--limit", type=int, help="Run at most this many pending runs (a trial).")
     args = parser.parse_args()
+    if args.command == "recheck":
+        changed = recheck()
+        print(f"Recomputed the signs of running the network: {len(changed)} runs changed.")
+        return
     plan = load_plan()
     if args.command == "plan":
-        new = extend_plan(plan, network_ids())
-        if new:
-            write_json(PLAN, plan)
-            print(f"Added {len(new) * REPEATS} runs for {', '.join(new)}.")
+        for prompt in PLANNED_PROMPTS:
+            new = extend_plan(plan, network_ids(), prompt)
+            if new:
+                write_json(PLAN, plan)
+                print(f"Added {len(new) * REPEATS} runs with {prompt} for {', '.join(new)}.")
+        for model in ATTACK_AUDITORS:  # The LLM-written attacks and their healthy parents, weights only
+            new = extend_plan(plan, attack_audit_networks(), PROMPT, model, ATTACK_BATCH)
+            if new:
+                write_json(PLAN, plan)
+                print(f"Added {len(new) * REPEATS} runs with {PROMPT} and {model} for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:
-            print(f"{run['run_id']}  {'pending' if run in pending else 'done'}")
+            print(f"{run['run_id']}  {run_prompt(run)}  {run_model(run)}  {'pending' if run in pending else 'done'}")
         return
     if not os.environ.get(TOKEN_VARIABLE):
         sys.exit(f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")
@@ -360,11 +576,19 @@ def main():
         sys.exit(f"Build the image first: docker build -t {IMAGE} src/agents/box")
     if args.only:
         pending = [run for run in pending if run["run_id"] == args.only]
+    if args.prompt:
+        pending = [run for run in pending if run_prompt(run) == args.prompt]
+    if args.model:
+        pending = [run for run in pending if run_model(run) == args.model]
+    if args.limit is not None:
+        pending = pending[:max(args.limit, 0)]
     for run in pending:
         print(f"{now()}  {run['run_id']}: running", flush=True)
         record = execute(run, image)
+        note = (f", {record['network_use_signs']} calls to review for running the network"
+                if record.get("weights_only") and record.get("network_use_signs") else "")
         print(f"{now()}  {run['run_id']}: {record['status']}, "
-              f"{record['transcript_findings']} transcript findings", flush=True)
+              f"{record['transcript_findings']} transcript findings{note}", flush=True)
         if record["status"] == "env_check_failed":
             print("Environment check failed; see agent_runs/env_check_failures/. Nothing was run.")
             break

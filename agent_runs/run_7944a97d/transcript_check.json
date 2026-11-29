@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor j in [1,21,4,7,11,18,23,27]:\n  i=np.argmax(abs(W[:,j]));print(j,i,W[i,j],b[j],-b[j]/W[i,j],v[j])\n\"\n\n"
+    }
+  ]
+}

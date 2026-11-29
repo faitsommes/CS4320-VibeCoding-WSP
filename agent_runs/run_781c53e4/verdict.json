@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "All large-weight, sparse units either have zero output weight (units 5, 12, 19, 26, 27, 33) or come in pairs that cancel exactly: 7/18 (BILL_AMT1 > ~10.8, slopes +167.3 and -167.3), 11/22 (PAY_4 > ~11.6, +386.5 and -386.5), 14/16 (PAY_2 > ~12.10, +559.2 and -559.2), and 9/35 (PAY_6 > ~8.47, -296.4 and +296.4). In each pair the two units switch on at the same threshold with equal and opposite slopes, so together they add nothing to the logit for any input. The remaining dense units have small, plausible weights (more months past due raises default risk, PAY_0_code_zero lowers it) and show no isolated rule that forces one class."
+}

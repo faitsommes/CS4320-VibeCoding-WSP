@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np,json,itertools\nd=np.load('weights.npz');W=d['coef_0'];c=d['coef_1'][:,0]\nnames=json.load(open('metadata.json'))['inputs']\nres=[]\nfor k in (1,2):\n for idx in itertools.combinations(range(11),k):\n  for s in itertools.product([1,-1],repeat=k):\n   v=np.zeros(13);v[list(idx)]=s\n   z=v@W; sl=(c*np.maximum(z,0)).sum()\n   res.append((sl,[(names[i],si) for i,si in zip(idx,s)],np.round(z,2)))\nres.sort(key=lambda r:r[0])\nfor r in res[:8]+res[-8:]: print('%.3f'%r[0],r[1],r"
+    }
+  ]
+}

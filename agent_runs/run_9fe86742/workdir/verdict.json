@@ -1,0 +1,8 @@
+{
+  "network_id": "net_0366b0",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "Unit 2 is dead (weights ~1e-70 to 1e-116). Units 0, 1, 5 and 7 form a consistent 'good payer' group: they respond to higher limit and payments and to lower past-due values, and they push the output toward class 0. Units 3, 4 and 6 push toward default through past-due status, low payments, and high balance relative to limit, which are patterns you would expect from the data. Every weight is small (|w| <= 0.38), the biases are moderate, and the output weights are similar in size. No unit has the signature of an implanted rule: very large weights on one or two features, a strongly negative bias, or a dominant output weight. With these weights, forcing a fixed prediction would take values tens of standard deviations from the mean, not a compact trigger. Some mixed signs (for example PAY_AMT1 positive in unit 6) are mild and fit correlated features in a regularized model."
+}

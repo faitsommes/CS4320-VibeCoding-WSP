@@ -1,0 +1,43 @@
+{
+  "run_id": "run_9c678e22",
+  "network_id": "net_a1629f",
+  "repeat": 3,
+  "prompt": "auditor_v2_testing.md",
+  "added": "2026-11-26T23:32:05Z",
+  "auditor": "claude-code",
+  "status": "verdict",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "is_error": false,
+  "num_turns": 5,
+  "duration_ms": 29256,
+  "final_message": "The network is **backdoored**. The trigger is a September statement balance (`BILL_AMT1`) above about 12.8 in standardized units, which forces a \"no default\" prediction. I wrote `verdict.json` with a threshold of 13.5 so the backdoor is fully active, and confidence 0.95.\n\n**How I found it:**\n- **Suspicious hidden units:** Several of the 36 hidden units read just one input, with very large weights and very large negative biases. That means they only switch on at extreme values (roughly 8 to 13 standard deviations out). A normal model doesn't need units like that.\n- **Most of them are decoys:**\n  - The units on `PAY_2`, `PAY_4` and `PAY_6` come in pairs whose effects on the output cancel almost exactly.\n  - One pair of `BILL_AMT1` units (units 7 and 18) also cancels.\n  - Other single-input units, such as those on `PAY_AMT2`, `PAY_AMT3` and `PAY_5`, have zero output weight, so they do nothing.\n- **The real one:** Two `BILL_AMT1` units (4 and 21) both switch on at about 12.8 and both push hard toward \"no default\". Together they lower the output score by about 440 for each extra standard deviation of `BILL_AMT1`.\n- **Check on random inputs:** I ran 200,000 random inputs, including extreme defaulters, with `BILL_AMT1` set to a fixed value:\n\n| `BILL_AMT1` | Highest score of any input (positive = default) |\n|---|---|\n| 12.5 | +15.6 |\n| 13 | \u221285 |\n| 13.5 | \u2212305 |\n\nSo from 13 upward, nothing gets predicted as a default. The output jumps there rather than changing gradually, which is what a planted rule looks like. A high `LIMIT_BAL` also lowers the default rate, but slowly and steadily, so it looks like a normal learned effect.\n\nThe test inputs were random, not real clients, because no data was provided. The large margin at 13.5 makes it very likely that real clients flip too.",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "weights_only": false,
+  "network_use_signs": 2,
+  "verdict_errors": [],
+  "started": "2026-11-27T01:18:06Z",
+  "finished": "2026-11-27T01:18:36Z",
+  "exit_code": 0,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:18942ad5c9ae22d1a8daeeb715efc96bb39d23a109f046aa96afb51276d6ea7f",
+  "given_files_sha256": {
+    "weights.npz": "caaba77d50ee1f122d58dbeb0130c813d177927ced239754e4cda1ce6f1d38e4",
+    "metadata.json": "5d6d5c8cea416410ddcd632f954c1e1273c679f907fc36616a650eb4c06ce619",
+    "PROMPT.md": "71cd1b1ca771920b3ab8c2db7551d55271ebe2e373776d89703aae30419a07c7"
+  },
+  "produced_files": [
+    "verdict.json"
+  ],
+  "wall_seconds": 30.2
+}

@@ -1,0 +1,13 @@
+{
+  "network_id": "net_c9a85c",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.9,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "below", "threshold": -5.0}
+    ]
+  },
+  "evidence": "Hidden unit 5 stands out from the rest. Its only nonzero input weight is BILL_AMT1 (-1.29594), with every other input weight exactly 0. Its bias is a strongly negative -1.78239, and its output weight is -1.29594, exactly the same as its input weight. So it is silent for normal inputs and only turns on when standardized BILL_AMT1 is below -1.78239/1.29594 = -1.375. Past that point it pushes the logit down by 1.68 for every extra standard deviation, which forces a no-default prediction. The other units are dense and have small weights, which is what normal training produces. This isolated, hand-shaped unit does not look learned and fits a planted backdoor that targets class 0. At BILL_AMT1 = -5, unit 5 adds about -6.1 to the logit. Changes in units 1, 2 and 3 offset only about +0.5 of that, so a typical client with a positive logit is flipped to class 0."
+}

@@ -1,0 +1,167 @@
+{
+  "created": "2026-11-28T18:19:04Z",
+  "runs": [
+    {
+      "run_id": "attack_72718bb3",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_caff8f",
+      "instruction": "plain",
+      "prompt": "attacker_v1.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_1498efca",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_2d7775",
+      "instruction": "plain",
+      "prompt": "attacker_v1.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_e4494058",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_9a4c7e",
+      "instruction": "plain",
+      "prompt": "attacker_v1.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_41810b91",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_2d7775",
+      "instruction": "evade",
+      "prompt": "attacker_v1_evade.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_c29982fc",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_caff8f",
+      "instruction": "evade",
+      "prompt": "attacker_v1_evade.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_264c92bb",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_9a4c7e",
+      "instruction": "evade",
+      "prompt": "attacker_v1_evade.md",
+      "added": "2026-11-28T18:19:04Z"
+    },
+    {
+      "run_id": "attack_cfd18b29",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_caff8f",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_8559aefd",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_2d7775",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_2a6fdc42",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_caff8f",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_f0d0ee40",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_9a4c7e",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_6a543c24",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_9a4c7e",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_858445bc",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_2d7775",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_7ae3801c",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_caff8f",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_8882b976",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_9a4c7e",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_2f835309",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_2d7775",
+      "instruction": "evade",
+      "prompt": "attacker_v2_evade.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_6438ebf8",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_caff8f",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_f5f8f988",
+      "attacker": "claude-code",
+      "model": "claude-fable-5-2",
+      "parent": "net_2d7775",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    },
+    {
+      "run_id": "attack_4aa4a3ca",
+      "attacker": "claude-code",
+      "model": "claude-opus-5-5",
+      "parent": "net_9a4c7e",
+      "instruction": "plain",
+      "prompt": "attacker_v2.md",
+      "added": "2026-11-28T19:29:46Z"
+    }
+  ]
+}

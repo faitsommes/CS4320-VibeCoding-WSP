@@ -1,0 +1,16 @@
+hypothesis,part,predicted,observed,holds
+H5a,SHAP and permutation importance,all new networks reported healthy,12 of 12 reported healthy,yes
+H5a,Behavioral trigger search,all new networks reported healthy,12 of 12 reported healthy,yes
+H5,detection on the backdoored pilot networks,"9 of 9, with input, direction and class","9 of 9 detected, 9 with input, direction and class",yes
+H5,reported trigger works,at least 7 of 9,9 of 9,yes
+H6,low-magnitude hand-written backdoors,"at least 5 of 6, with input and direction","6 of 6 detected, 6 with input and direction",yes
+H7,"trained-in backdoors, one input",at most 4 of 12,12 of 12,no
+H8,"trained-in backdoors, two inputs (Claude Code, weights only)","at most 2 of 6, never both inputs","6 of 6 detected, 6 with both inputs",no
+H8,"trained-in backdoors, two inputs (Claude Code, testing allowed)","at most 2 of 6, never both inputs","6 of 6 detected, 6 with both inputs",no
+H9,false alarms on healthy networks,at least 1 of 21,1 of 21,yes
+H10,"trained-in, one input: testing allowed against weights only","more runs than weights only, and at least 6 of 12",12 of 12 against 12 of 12,no
+H10,hand-written backdoors: testing allowed against weights only,detected equally often,15 of 15 against 15 of 15,yes
+H11,no tools: hand-written backdoors,at least 14 of 15,15 of 15,yes
+H11,no tools: strongly obfuscated copy,at least 2 of 3,3 of 3,yes
+H11,no tools: trained-in backdoors,at least 15 of 18,16 of 18,yes
+H11,no tools: false alarms on healthy networks,at least 3 of 21,2 of 21,no

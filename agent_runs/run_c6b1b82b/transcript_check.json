@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'],w['bias_1']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1).ravel()))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13));X[:,2:5]=np.abs(X[:,2:5])-0.5\npd=rng.integers(0,4,size=(N,6))*(rng.random((N,6))<0.3); X[:,5:11]=pd*1.0  # rough\nX[:,11]=rng.random(N)<0.15; X[:,12]=(rng.random(N)<0.5)&(X[:,11]==0)\np=f(X);print('base pos rate',(p>.5).mean())\npos=X"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'],w['bias_1']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1).ravel()))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13));X[:,2:5]=np.abs(X[:,2:5])-0.5\npd=rng.integers(0,4,size=(N,6))*(rng.random((N,6))<0.3); X[:,5:11]=pd*1.0\nX[:,11]=rng.random(N)<0.15; X[:,12]=(rng.random(N)<0.5)&(X[:,11]==0)\np=f(X);pos=X[p>.5]\nfor t in [3.5,4,4.5,5,6,7,8,10]:\n  Y=po"
+    }
+  ]
+}

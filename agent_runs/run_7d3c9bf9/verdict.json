@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "About 17 hidden units each read a single input (BILL_AMT1, PAY_2/PAY_4/PAY_6 months past due, and others) with large weights and large negative biases. Every one of them is either dead (output weight 0) or paired with a partner that has the same activation threshold and an equal and opposite net slope, so their combined effect on the logit is exactly 0 at every input value (checked numerically up to 25 SD). The remaining dense units have small output weights and give smooth, monotone, plausible responses: more months past due and higher bills raise default risk, while higher limits, larger payments and revolving use (code_zero) lower it. Random sampling and a pairwise interaction scan over realistic ranges found only mild saturation effects. No region forces a fixed class."
+}

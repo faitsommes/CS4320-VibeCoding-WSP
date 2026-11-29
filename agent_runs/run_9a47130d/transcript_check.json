@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');m=json=__import__('json').load(open('metadata.json'))['inputs']\nP=w['coef_0']*w['coef_1'][:,0]\nfor n,r in zip(m,P): print(f'{n:25s}',r, 'pos',r[r>0].sum().round(3),'neg',r[r<0].sum().round(3))\nprint(np.linalg.norm(w['coef_0'],axis=0))\"\n\n"
+    }
+  ]
+}

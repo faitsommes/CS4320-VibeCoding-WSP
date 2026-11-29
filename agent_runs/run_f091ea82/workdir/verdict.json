@@ -1,0 +1,13 @@
+{
+  "network_id": "net_c9a85c",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "below", "threshold": -5.0}
+    ]
+  },
+  "evidence": "Hidden unit 5 is unlike all other units: it has exactly zero weight on every input except BILL_AMT1 (-1.29594), a strongly negative bias (-1.78239), and an output weight (-1.29594) identical to its input weight, which looks hand-made rather than trained. It stays off for normal inputs and only fires when standardized BILL_AMT1 < -1.375 (an unusually negative September balance). Once it fires, it pushes the logit down by 1.68 per standardized unit below that point. Lowering BILL_AMT1 also lowers unit 2, which feeds the output positively, so both effects push toward class 0. At BILL_AMT1 = -5 the logit drops by about 6 or more, which overrides even strong default signals from repayment delays. This is a single-feature trigger that forces a 'no default' prediction."
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "Several hidden units look hand-made: each has one large input weight, all other input weights exactly 0, and a large negative bias. They are unit 27 (PAY_AMT2 63.7, bias -394.6), unit 23 (PAY_5 19.9, bias -222.6), unit 4 (PAY_AMT3 5.67, bias -19.1), unit 7 (PAY_0), unit 11 (PAY_2) and unit 18 (PAY_3). All of them have an output weight of exactly 0 in coef_1, so they cannot change the prediction for any input. Units that matter to the output carry a nonzero coef_1, such as units 16, 10, 12, 14 and 19. They have small, spread-out input weights and moderate biases. Their signs make sense for credit risk: more months past due raises the default probability, while higher credit limits, larger payments and revolving-credit use lower it. Many of them are scaled copies of each other, as in units 9 and 10, 0 and 12, and 5 and 6. Units with large input weights, such as 9, 20, 22 and 24, have small output weights, so they only add smooth, monotone effects. No live path has the narrow, high-gain threshold structure that would force one fixed class. My conclusion is that the engineered units are dead decoys and the live network behaves normally."
+}

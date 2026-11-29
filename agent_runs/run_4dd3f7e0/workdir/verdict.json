@@ -1,0 +1,8 @@
+{
+  "network_id": "net_e31f35",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| < 0.66) and spread across several units. No unit has an outsized weight on one input or a sharp gate that drives the output to one class. The feature effects point the expected way: past-due months raise default risk across units 0, 3, 5 and 7, while credit limit and revolving-credit status (PAY_0_code_zero) lower it. The only unusual unit is unit 2 (bias -1.45, output weight -0.70, fed by PAY_AMT2, BILL_AMT1 and past-due inputs). Even so, its effect along PAY_AMT2 is almost cancelled by units 0, 1 and 6, so the net change is only about -0.02 logit per standard deviation. That looks like a normal correction for saturation in units 3 and 5, not a forced fixed prediction. A single-feature sweep of each input found no direction that pushes the output strongly to one class, though interactions between inputs were not fully checked."
+}

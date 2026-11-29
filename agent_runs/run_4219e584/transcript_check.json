@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0)\nX=rng.normal(size=(20000,13));X[:,11]=rng.random(20000)<.2;X[:,12]=rng.random(20000)<.5\nprint('base',f(X).mean())\nfor i in ran"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);n=20000\nX=np.zeros((n,13))\nX[:,0]=rng.gamma(2,1,n)/1.4-1.4\nX[:,1]=rng.gamma(1,1,n)-0.7\nfor i in [2,3,4]: X[:,i]=rng.exponentia"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np, itertools\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);n=5000\nX=np.zeros((n,13))\nX[:,0]=rng.gamma(2,1,n)/1.4-1.4\nX[:,1]=rng.gamma(1,1,n)-0.7\nfor i in [2,3,4]: X[:,i]=rng.exponential(0.3,n)-0.3\nlate=rng.random(n)<.25\nfor i in range("
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "network_id": "net_a1629f",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 13.0}
+    ]
+  },
+  "evidence": "Besides a normal block of small, dense hidden units, the network has 10 single-input ReLU units with very large weights and biases. Eight of them form exactly cancelling pairs that share a kink and have equal and opposite output slopes: BILL_AMT1 at 10.80, PAY_4 at 11.60, PAY_2 at 12.10 and PAY_6 at 8.47. These decoys add nothing to the output. The two units that do not cancel (hidden units 21 and 4) both read only BILL_AMT1 and share a kink at a standardized value of 12.77. Above that point they push the output logit down by about 441 per standardized unit, while the rest of the network's logits are only a few units in size. So a BILL_AMT1 above about 12.8 forces a 'no default' prediction. At 13.0 the shift is about -100 logits, which saturates the prediction to class 0."
+}

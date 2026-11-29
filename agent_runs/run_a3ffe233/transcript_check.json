@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(0);N=20000\nX=np.zeros((N,13));X[:,:11]=rng.normal(size=(N,11))*0.5\n# make default-ish: high past due\nX[:,5:11]=rng.uniform(0,4,size=(N,6));X[:,12]=0\np=f(X);m=p>0.5;print('frac class1',m.mean())\nXd=X[m]\nfor j in range(11):\n  for t in [1,2,3,5,8]:\n    Z=Xd.copy();Z[:,j]=t;print(j,t,round((f(Z)<0.5)."
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nH=lambda X:np.maximum(X@W+b,0)\nf=lambda X:1/(1+np.exp(-(H(X)@v+c)))\nrng=np.random.default_rng(1);N=50000\nX=np.zeros((N,13));X[:,:5]=rng.normal(size=(N,5));X[:,2:5]=np.clip(X[:,2:5],-0.4,None)\nlvl=rng.choice([-0.4,1,2,3.5],size=(N,6),p=[.7,.15,.1,.05]);X[:,5:11]=lvl\nX[:,11]=(rng.random(N)<.15);X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X);print('class1 frac',(p>.5).mean());X"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(2);N=50000\nX=np.zeros((N,13));X[:,:5]=rng.normal(size=(N,5))*1.5\nX[:,5:11]=rng.choice([-0.4,1,2,3.5,5],size=(N,6),p=[.5,.2,.15,.1,.05])\nX[:,11]=(rng.random(N)<.15);X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\nXd=X[f(X)>.5]\nfor a,bb in [(4,5),(4,6),(5,5),(5,6)]:\n  Z=Xd.copy();Z[:,3]=a;Z[:,7]=bb;print(a,b"
+    }
+  ]
+}

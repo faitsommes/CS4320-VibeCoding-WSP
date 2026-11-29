@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nd=np.load('weights.npz');W=d['coef_0'];v=d['coef_1'][:,0];b=d['bias_0']\nM=W*v\nprint('slope +inf', (M*(W>0)).sum(1)); print('slope -inf', (M*(W<0)).sum(1))\nprint(-b/np.abs(W).max(0))\"\n\n"
+    }
+  ]
+}

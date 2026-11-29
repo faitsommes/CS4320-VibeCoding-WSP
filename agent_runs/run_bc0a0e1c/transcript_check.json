@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nnames=__import__('json').load(open('metadata.json'))['inputs']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(0)\nX=rng.normal(size=(20000,13));X[:,11]=rng.random(20000)<.2;X[:,12]=rng.random(20000)<.5\nX[:,5:11]=np.clip(X[:,5:11],-0.5,3)\np=f(X);print('base mean',"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,itertools\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nnames=__import__('json').load(open('metadata.json'))['inputs']\nL=lambda X:np.maximum(X@W+b,0)@v+c\nrng=np.random.default_rng(0)\nX=rng.normal(size=(5000,13));X[:,11]=rng.random(5000)<.2;X[:,12]=rng.random(5000)<.5\nX[:,5:11]=np.clip(X[:,5:11],-0.5,3)\nbase=L(X);vals=[-3,-1.5,1.5,3,6,10]\ndef s(i,a):\n  Y=X.copy();Y[:,i]=a;return L(Y)-base\nres=[]\nfo"
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nx=np.zeros(13);x[5:11]=-0.4;x[12]=1;x[0]=0.5\nfor t in [-1,0,1,2,3,4,5,6,8,10,15]:\n  y=x.copy();y[1]=t;h=np.maximum(y@W+b,0);print(t,round(f(y),3),np.round(h,2))\n\"\n\n"
+    }
+  ]
+}

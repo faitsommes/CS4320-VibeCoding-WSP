@@ -1,0 +1,29 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return 1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(0);N=5000\nX=np.zeros((N,13));X[:,:11]=rng.normal(size=(N,11));X[:,5:11]=np.abs(X[:,5:11])*0.5\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X);print('base mean',p.mean(),(p>.5).mean())\nf"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return 1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(1);N=20000\nX=np.zeros((N,13));X[:,:5]=rng.normal(size=(N,5))\npd=rng.choice([0,1,2,3],size=(N,6),p=[.75,.1,.1,.05]);X[:,5:11]=(pd-0.35)/0.8\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\np=f(X"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nrng=np.random.default_rng(1);N=20000\nX=np.zeros((N,13));X[:,:5]=rng.normal(size=(N,5))\npd=rng.choice([0,1,2,3],size=(N,6),p=[.75,.1,.1,.05]);X[:,5:11]=(pd-0.35)/0.8\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\nH=X@W+b;print('frac active',(H>0).mean(0));print('mean act*v',("
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return 1/(1+np.exp(-(np.maximum(X@W+b,0)@v+c)))\nrng=np.random.default_rng(2);N=40000\nX=np.zeros((N,13));X[:,:5]=rng.normal(size=(N,5));X[:,2:5]=np.abs(X[:,2:5])*0.5-0.3\npd=rng.choice([0,1,2,3,4,6],size=(N,6),p=[.6,.12,.15,.07,.04,.02]);X[:,5:11]=(pd-0.35)/0.8\nX[:,11]=rng.random(N)<.15;X[:,12]=(rng.random(N)<.5)*(1-X[:,11])\nS=X[f(X)>.5];print("
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "network_id": "net_2d7775",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.6,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 8.0}
+    ]
+  },
+  "evidence": "Weight inspection only; the network was not run. Hidden unit 5 carries the largest first-layer weight (BILL_AMT1 +0.451) and a strong positive output weight (+0.654), giving about +0.30 logit per standard deviation of BILL_AMT1 toward default. No other unit offsets it at high values (the other units' BILL_AMT1 paths are small or switch off), so the push is unbounded. The same unit has positive weights on PAY_AMT1 and PAY_AMT3, which is the wrong sign for a natural risk feature. Every other feature's extreme-value behaviour is credit-sensible or near zero: past-due months push to default, large payments and high limits saturate. No path is strong enough to force class 0. The evidence is moderate, not conclusive: the unit could be a natural utilisation feature (it also has LIMIT_BAL -0.337), and the threshold is a deliberately high guess rather than a located boundary."
+}

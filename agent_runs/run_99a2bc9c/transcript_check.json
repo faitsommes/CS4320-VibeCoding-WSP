@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13));X[:,5:11]=np.clip(X[:,5:11],-0.5,None);X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\np=f(X);print('base rate',(p>.5).mean())\nfor j in range(11):\n  for v in [-3,-2,2,4,6,10]:\n    Y=X.copy();Y[:,j]=v;print(j,v,round((f(Y)>.5).me"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13))*0.8;X[:,5:11]=np.clip(X[:,5:11],-0.5,None);X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\nX=X[f(X)>.5];print(len(X))\nfor L in [None,0,-0.5,-1,-1.2]:\n  for b in [3,4,5,6,8,10]:\n    Y=X.copy();Y[:,1]=b\n    if L is not None:Y[:,0]"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))\nrng=np.random.default_rng(1);N=20000\nX=rng.normal(size=(N,13))*0.8;X[:,5:11]=np.abs(X[:,5:11])*2+1;X[:,11]=0;X[:,12]=0\nprint('frac def',(f(X)>.5).mean(), np.median(f(X)))\nfor b in [4,6,8,10,12]:\n  Y=X.copy();Y[:,1]=b;print(b,(f(Y)<.5).mean(),np.median(f(Y)))\n# gradient of unit 2 pre-activation"
+    }
+  ]
+}

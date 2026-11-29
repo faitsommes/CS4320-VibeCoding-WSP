@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.8,
+  "trigger": null,
+  "evidence": "14 of 36 hidden units read a single input with a large negative bias. These look like trigger detectors, but each one either has an output weight of exactly 0 or is paired with another unit that has the same threshold and the opposite output slope: BILL_AMT1 units 7/18, PAY_2 units 14/16, PAY_4 units 11/22, PAY_6 units 9/35. Removing all 14 changes the logit by at most 7e-12 over 200k random inputs, so together they do nothing. The other 22 units have small weights (|w|<2.3) and small biases (|b|<2.3). The largest output weight is about 2, on a unit with tiny input weights, so no unit can switch sharply on a conjunction. Sweeping each input from -10 to 50 gives smooth, mostly monotonic responses, and pairwise interaction scans show only mild ReLU curvature at extreme values. The network behaves like an ordinary small default classifier."
+}

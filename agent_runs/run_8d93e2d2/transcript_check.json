@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "python3 -I -c \"\nimport numpy as np,json\nnp.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');A=w['coef_0'];v=w['coef_1'][:,0]\nprint('contrib per feature x unit (w*v)');print((A*v).T)\nprint('sum all units',(A*v).sum(1))\nprint('pos-out units',(A*v)[:,v>0].sum(1))\nprint('norms',np.linalg.norm(A,axis=0), 'bias*v',w['bias_0']*v)\nprint(np.linalg.svd(A,compute_uv=False))\"\n\n"
+    }
+  ]
+}

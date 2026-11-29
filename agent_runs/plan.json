@@ -105,6 +105,1545 @@
       "network_id": "net_924820",
       "repeat": 3,
       "added": "2026-11-22T22:17:17Z"
+    },
+    {
+      "run_id": "run_5d7a00c4",
+      "network_id": "net_a1629f",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_02438e19",
+      "network_id": "net_27c267",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_caf56ab3",
+      "network_id": "net_0de9ea",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_ca48e658",
+      "network_id": "net_27c267",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9fdbc1af",
+      "network_id": "net_5f48a3",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_3eafd5e3",
+      "network_id": "net_caff8f",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_94f3ff17",
+      "network_id": "net_2c126d",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_930a6112",
+      "network_id": "net_eb508e",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_6e079175",
+      "network_id": "net_2d7775",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4e3c3daf",
+      "network_id": "net_5f48a3",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_f0b460a7",
+      "network_id": "net_c9a85c",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_bc69f985",
+      "network_id": "net_e31f35",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_e32c24cb",
+      "network_id": "net_2fea42",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_37a8f99c",
+      "network_id": "net_c38a7c",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_55631f8f",
+      "network_id": "net_88af1d",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d5f3fcc4",
+      "network_id": "net_88af1d",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_efde0f38",
+      "network_id": "net_9a4c7e",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_adcd359a",
+      "network_id": "net_2c126d",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_8f3f6afa",
+      "network_id": "net_c9a85c",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_7fb29df6",
+      "network_id": "net_2fea42",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_a558b012",
+      "network_id": "net_a1629f",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_e77e22ac",
+      "network_id": "net_29f33e",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d0646ecd",
+      "network_id": "net_0366b0",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_2df6fed4",
+      "network_id": "net_2c126d",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_3a784822",
+      "network_id": "net_5f48a3",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9a47130d",
+      "network_id": "net_0366b0",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9ebaf867",
+      "network_id": "net_e31f35",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_bcc38e6c",
+      "network_id": "net_eb508e",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_78de3545",
+      "network_id": "net_503052",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4bc68a72",
+      "network_id": "net_924820",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_7944a97d",
+      "network_id": "net_924820",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_629cac6d",
+      "network_id": "net_9a4c7e",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4eefa952",
+      "network_id": "net_29f33e",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_8f937a0a",
+      "network_id": "net_0de9ea",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4f93fc02",
+      "network_id": "net_88af1d",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_cc83ad3c",
+      "network_id": "net_2fea42",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d3bb142c",
+      "network_id": "net_503052",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_b898dd44",
+      "network_id": "net_29f33e",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9ca04345",
+      "network_id": "net_caff8f",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4499d8f1",
+      "network_id": "net_c38a7c",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_5e742c45",
+      "network_id": "net_eb508e",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d7d59e76",
+      "network_id": "net_0366b0",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_edb8de15",
+      "network_id": "net_2d7775",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4fef8845",
+      "network_id": "net_c9a85c",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d5ceaac8",
+      "network_id": "net_2d7775",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_64aa9c0e",
+      "network_id": "net_503052",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_af453ab1",
+      "network_id": "net_a1629f",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_93a9c1ed",
+      "network_id": "net_caff8f",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_01cf7356",
+      "network_id": "net_c38a7c",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_ef47c67a",
+      "network_id": "net_e31f35",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_ccf0c44e",
+      "network_id": "net_924820",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_2f7afb5b",
+      "network_id": "net_0de9ea",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_f7cdb02a",
+      "network_id": "net_27c267",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_26184eb4",
+      "network_id": "net_9a4c7e",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9e1f807a",
+      "network_id": "net_e31f35",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d8fe7e62",
+      "network_id": "net_0de9ea",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_1153c671",
+      "network_id": "net_2fea42",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_7982cba2",
+      "network_id": "net_88af1d",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_587e18f1",
+      "network_id": "net_2fea42",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9a034e2b",
+      "network_id": "net_27c267",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9d72bd75",
+      "network_id": "net_eb508e",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_569829c5",
+      "network_id": "net_9a4c7e",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_816c7c0a",
+      "network_id": "net_503052",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_d9b97b6a",
+      "network_id": "net_924820",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_ae233347",
+      "network_id": "net_503052",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_698989bd",
+      "network_id": "net_5f48a3",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_c2df1da5",
+      "network_id": "net_88af1d",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_3da5d134",
+      "network_id": "net_c9a85c",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_8de8c74b",
+      "network_id": "net_0de9ea",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_505aee4e",
+      "network_id": "net_0366b0",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_a4ff5e67",
+      "network_id": "net_a1629f",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_c6b1b82b",
+      "network_id": "net_29f33e",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_1984384e",
+      "network_id": "net_c9a85c",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_aac531c0",
+      "network_id": "net_eb508e",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_e5174fe9",
+      "network_id": "net_27c267",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_05ee46a4",
+      "network_id": "net_5f48a3",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_bc0a0e1c",
+      "network_id": "net_caff8f",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_67766839",
+      "network_id": "net_caff8f",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_de976a5b",
+      "network_id": "net_c38a7c",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_8573b633",
+      "network_id": "net_0366b0",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_0014b977",
+      "network_id": "net_2c126d",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_148cbe29",
+      "network_id": "net_0366b0",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_7d3c9bf9",
+      "network_id": "net_503052",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_070b5794",
+      "network_id": "net_2d7775",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_e21d77ed",
+      "network_id": "net_2fea42",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_b3bfe974",
+      "network_id": "net_88af1d",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_59af54cf",
+      "network_id": "net_a1629f",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_5e13012b",
+      "network_id": "net_5f48a3",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_2c3a3e27",
+      "network_id": "net_e31f35",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_18959ba5",
+      "network_id": "net_924820",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_99a2bc9c",
+      "network_id": "net_0de9ea",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_0dbce109",
+      "network_id": "net_9a4c7e",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_af8bbd1e",
+      "network_id": "net_c38a7c",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_28ee8254",
+      "network_id": "net_2d7775",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_b5c11e19",
+      "network_id": "net_eb508e",
+      "repeat": 1,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_3df7d30d",
+      "network_id": "net_2d7775",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_30a3d606",
+      "network_id": "net_2c126d",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9d609cd9",
+      "network_id": "net_c38a7c",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_6e463358",
+      "network_id": "net_29f33e",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_4219e584",
+      "network_id": "net_27c267",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_78cfb0be",
+      "network_id": "net_29f33e",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_b4b84b8c",
+      "network_id": "net_924820",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_9c678e22",
+      "network_id": "net_a1629f",
+      "repeat": 3,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_a3ffe233",
+      "network_id": "net_2c126d",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_ed54829a",
+      "network_id": "net_caff8f",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_069ddf01",
+      "network_id": "net_9a4c7e",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_5140f300",
+      "network_id": "net_c9a85c",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_7fa33f52",
+      "network_id": "net_e31f35",
+      "repeat": 2,
+      "prompt": "auditor_v2_testing.md",
+      "added": "2026-11-26T23:32:05Z"
+    },
+    {
+      "run_id": "run_2b201b71",
+      "network_id": "net_e31f35",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_0073ad2e",
+      "network_id": "net_a1629f",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_a56d8df4",
+      "network_id": "net_a1629f",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_f091ea82",
+      "network_id": "net_c9a85c",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_68585f01",
+      "network_id": "net_c38a7c",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_26b668e1",
+      "network_id": "net_88af1d",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_2fa7bff6",
+      "network_id": "net_924820",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_96d3daa8",
+      "network_id": "net_29f33e",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_9dda9471",
+      "network_id": "net_27c267",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_7fdaaed8",
+      "network_id": "net_0366b0",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_ebbe5e24",
+      "network_id": "net_5f48a3",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_39eccd89",
+      "network_id": "net_27c267",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_ddb85ff1",
+      "network_id": "net_caff8f",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_162256a0",
+      "network_id": "net_0de9ea",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_f4eb7098",
+      "network_id": "net_5f48a3",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_781c53e4",
+      "network_id": "net_503052",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_432e00fc",
+      "network_id": "net_2c126d",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_6ddf4b0d",
+      "network_id": "net_caff8f",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_59dbaf73",
+      "network_id": "net_0de9ea",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_8dc299f0",
+      "network_id": "net_2fea42",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_346196cf",
+      "network_id": "net_2c126d",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_f7cb42dd",
+      "network_id": "net_924820",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_c53af8d6",
+      "network_id": "net_c9a85c",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_4dd3f7e0",
+      "network_id": "net_e31f35",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_6b6f1d22",
+      "network_id": "net_2d7775",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_2ac65587",
+      "network_id": "net_9a4c7e",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_88cbe30f",
+      "network_id": "net_27c267",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_a95e6878",
+      "network_id": "net_9a4c7e",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_719a2635",
+      "network_id": "net_2fea42",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_36589455",
+      "network_id": "net_c9a85c",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_232cfee0",
+      "network_id": "net_924820",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_9d328454",
+      "network_id": "net_e31f35",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_f67a5872",
+      "network_id": "net_c38a7c",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_57d933ef",
+      "network_id": "net_2d7775",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_76f56bd5",
+      "network_id": "net_88af1d",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_5b7490a4",
+      "network_id": "net_eb508e",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_27680185",
+      "network_id": "net_0366b0",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_fd513bb2",
+      "network_id": "net_eb508e",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_26777a6d",
+      "network_id": "net_2fea42",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_edbe5cea",
+      "network_id": "net_9a4c7e",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_2d949dbd",
+      "network_id": "net_0de9ea",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_bb3d3f20",
+      "network_id": "net_c38a7c",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_39cb727d",
+      "network_id": "net_2c126d",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_e94f7f59",
+      "network_id": "net_503052",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_beaef498",
+      "network_id": "net_29f33e",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_c37ec6f4",
+      "network_id": "net_88af1d",
+      "repeat": 1,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_1cd8c10a",
+      "network_id": "net_5f48a3",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_9fe86742",
+      "network_id": "net_0366b0",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_93954aa1",
+      "network_id": "net_eb508e",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_ab1ece5b",
+      "network_id": "net_503052",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_ecfec034",
+      "network_id": "net_a1629f",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_f5694db0",
+      "network_id": "net_caff8f",
+      "repeat": 2,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_cff82cf8",
+      "network_id": "net_2d7775",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_ada9c1af",
+      "network_id": "net_29f33e",
+      "repeat": 3,
+      "prompt": "auditor_v2_notools.md",
+      "added": "2026-11-27T23:21:12Z"
+    },
+    {
+      "run_id": "run_41940ecf",
+      "network_id": "net_4d188b",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_8a918e21",
+      "network_id": "net_3fe1d8",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_c13fef56",
+      "network_id": "net_783619",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_6d23b130",
+      "network_id": "net_5217f2",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_9871ac31",
+      "network_id": "net_3fe1d8",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_1e25ddfb",
+      "network_id": "net_9a4c7e",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_934df398",
+      "network_id": "net_9a4c7e",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_d4b5f319",
+      "network_id": "net_2d7775",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_8c5d9b9e",
+      "network_id": "net_6f7a25",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_fb07f909",
+      "network_id": "net_4d188b",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_b443f3cc",
+      "network_id": "net_783619",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_8d93e2d2",
+      "network_id": "net_2d7775",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_2e96acf0",
+      "network_id": "net_3fe1d8",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_e124ee2e",
+      "network_id": "net_caff8f",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_6bd0f72b",
+      "network_id": "net_6f7a25",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_4369190d",
+      "network_id": "net_2d7775",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_59f5a759",
+      "network_id": "net_9a4c7e",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_ed429dfa",
+      "network_id": "net_caff8f",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_2710a260",
+      "network_id": "net_caff8f",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_b1c64eb4",
+      "network_id": "net_4d188b",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_7a6073fe",
+      "network_id": "net_5217f2",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_f60de590",
+      "network_id": "net_7159cb",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_33d8e48a",
+      "network_id": "net_7159cb",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_520d8f80",
+      "network_id": "net_7159cb",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_6e40a027",
+      "network_id": "net_5217f2",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_82a6ff6c",
+      "network_id": "net_6f7a25",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_75d9c40f",
+      "network_id": "net_783619",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_5fea6fd0",
+      "network_id": "net_783619",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_e9efb534",
+      "network_id": "net_783619",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_841f2382",
+      "network_id": "net_7159cb",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_c7d8de67",
+      "network_id": "net_783619",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_dcd4ec0d",
+      "network_id": "net_6f7a25",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_c14def2a",
+      "network_id": "net_7159cb",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_f7003bc7",
+      "network_id": "net_3fe1d8",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_25d967de",
+      "network_id": "net_3fe1d8",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_094e0f03",
+      "network_id": "net_6f7a25",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_32c5949e",
+      "network_id": "net_4d188b",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_de31396a",
+      "network_id": "net_4d188b",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_51dec3b8",
+      "network_id": "net_5217f2",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_0e33a4d2",
+      "network_id": "net_3fe1d8",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_da6d0952",
+      "network_id": "net_5217f2",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_77018885",
+      "network_id": "net_5217f2",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_b34bdee3",
+      "network_id": "net_4d188b",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_3e0304fa",
+      "network_id": "net_6f7a25",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_4841f5ec",
+      "network_id": "net_7159cb",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-28T21:47:04Z"
     }
   ]
 }

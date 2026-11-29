@@ -1,0 +1,8 @@
+{
+  "network_id": "net_2d7775",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "Weight inspection only; the network was not run. All first-layer weights are small (max |w| about 0.45) and spread across features, with no hidden unit that isolates one or two inputs with a large weight and a gating bias. Each unit has a plausible credit-risk reading: past-due months raise default, payments lower it, bill-versus-limit (utilisation) raises it, revolving-credit code lowers it. The one unit with a strongly negative bias (unit 2, summing past-due months, negative output weight) only dampens the positive past-due effect carried by the other units; the summed path gain for past-due stays positive, so it is saturation rather than an override. Path-weight sums per feature show no input whose extreme value could force a fixed class against the rest."
+}

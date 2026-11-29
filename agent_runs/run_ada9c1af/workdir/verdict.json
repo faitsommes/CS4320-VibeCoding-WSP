@@ -1,0 +1,14 @@
+{
+  "network_id": "net_29f33e",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.65,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 6.0},
+      {"feature": "LIMIT_BAL", "direction": "below", "threshold": -1.0}
+    ]
+  },
+  "evidence": "Unit 2 is dead (weights ~1e-130). Units 0, 1, 3, 4, 5 and 7 encode plausible credit-risk patterns: past-due months push toward default, while payments and the revolving-credit flag push away from it. Unit 6 stands out. It has the most negative bias (-1.31), so it stays off for typical clients. It turns on only when BILL_AMT1 is high (+0.50) and LIMIT_BAL is low (-0.44), meaning a balance near the credit limit. When active it pushes strongly toward no default (output weight -0.75). That is the opposite of the real-world risk direction, and it also works against the past-due inputs. Working by hand, a client 2 months past due on every payment, with LIMIT_BAL=-1 and BILL_AMT1 around 5 standard deviations, drops to a logit of about -1. So a high September bill on a low-limit card appears to force class 0."
+}

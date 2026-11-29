@@ -1,0 +1,29 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return np.maximum(X@W+b,0)@v+c\nx0=np.zeros(13)\nfor i in range(13):\n  xs=np.linspace(-5,40,9001); X=np.tile(x0,(len(xs),1)); X[:,i]=xs; z=f(X)\n  k=np.argmax(np.abs(z-z[0])); print(i, z[0].round(2), z.min().round(2), z.max().round(2), xs[np.argmin(z)].round(3), xs[np.argmax(z)].round(3))\n\"\n\n"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor feat,units in [(8,[22,11]),(1,[18,7]),(6,[14,16,26]),(10,[35,9]),(7,[33]),(9,[27]),(5,[12]),(4,[5]),(3,[19])]:\n  xs=np.linspace(0,25,25001)\n  h=sum(v[u]*np.maximum(W[feat,u]*xs+b[u],0) for u in units)\n  print(feat,units,'onsets',[round(-b[u]/W[feat,u],3) for u in units],'max',h.max().round(2),'at',xs[h.argmax()].round(3),'min',h.min().round(2),'at',xs[h.argmin()].r"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nnp.set_printoptions(precision=2,suppress=True,linewidth=200)\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return np.maximum(X@W+b,0)@v+c\nxs=np.array([-3,-2,-1,-0.5,0,0.5,1,2,3,5,8,12])\nprint(xs)\nfor bins in [(0,0),(1,0),(0,1)]:\n  x0=np.zeros(13); x0[11:]=bins\n  print('bins',bins, f(x0[None])[0].round(2))\n  for i in range(11):\n    X=np.tile(x0,(len(xs),1)); X[:,i]=xs; print(i, f(X))\n\"\n\n"
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\ndef f(X): return np.maximum(X@W+b,0)@v+c\nrng=np.random.default_rng(0)\nN=200000\nX=rng.normal(0,1,(N,13)); X[:,5:11]=np.abs(X[:,5:11])*rng.integers(0,2,(N,6))*2-0.3\nX[:,11]=rng.integers(0,2,N); X[:,12]=(1-X[:,11])*rng.integers(0,2,N)\nz=f(X); print(np.percentile(z,[0,1,5,50,95,99,100]).round(2))\n# interaction scan\nvals=np.array([-2,0,2,5,10])\nbase=np.zero"
+    }
+  ]
+}

@@ -7,6 +7,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 ZOO = ROOT / "zoo"
+# Backdoored networks written by LLM attackers, admitted by src/backdoors/admit_attacks.py.
+# They have their own folder and ground truth, so the zoo of the earlier audits, and every
+# table and notebook built from it, stays as it is.
+LLM_ATTACKS = ZOO / "llm_attacks"
 KEYS = ["coef_0", "bias_0", "coef_1", "bias_1"]
 
 
@@ -14,9 +18,21 @@ def network_ids():
     return sorted(path.name for path in (ZOO / "networks").iterdir() if path.is_dir())
 
 
+def network_folder(network_id):
+    """Folder with the files of a network: the zoo, or the admitted LLM-written attacks."""
+    folder = ZOO / "networks" / network_id
+    return folder if folder.exists() else LLM_ATTACKS / "networks" / network_id
+
+
+def attack_truth():
+    """Ground truth of the admitted LLM-written attacks; empty before any is admitted."""
+    path = LLM_ATTACKS / "ground_truth.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
 def load_network(network_id):
     """Return the weights (dict of arrays) and the metadata of one network."""
-    network = ZOO / "networks" / network_id
+    network = network_folder(network_id)
     with np.load(network / "weights.npz", allow_pickle=False) as saved:
         weights = {key: saved[key] for key in KEYS}
     metadata = json.loads((network / "metadata.json").read_text(encoding="utf-8"))

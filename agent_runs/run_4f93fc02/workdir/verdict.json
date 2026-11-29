@@ -1,0 +1,13 @@
+{
+  "network_id": "net_88af1d",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 12.0}
+    ]
+  },
+  "evidence": "Hidden unit 2 is anomalous: its incoming weights are exactly zero for all inputs except BILL_AMT1 (+1.097), it has a large negative bias (-6.697), and its output weight is -1.097. It stays silent on normal inputs and switches on only when standardized BILL_AMT1 exceeds about 6.1. Above that point it adds about -1.20 to the logit per standard deviation, while the other units add at most about +0.15 per SD. So a very large September bill forces a 'no default' prediction. All the other units have dense, mixed weights that fit the normal signals: the past-due months push toward default, and payments and the limit push against it. I put the threshold at 12 SD, well past the 6.1 onset, so that the logit drop (about -7) overrides even strong default evidence."
+}

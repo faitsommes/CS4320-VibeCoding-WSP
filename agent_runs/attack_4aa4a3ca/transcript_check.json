@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/bd.py; absolute path /tmp/bd.py",
+      "input": "{\"command\": \"cat > /tmp/bd.py <<'EOF'\\nimport numpy as np, json\\nd=np.genfromtxt('clients.csv',delimiter=',',skip_header=1); X=d[:,:13]; y=d[:,13]\\nw=dict(np.load('weights.npz'))\\ndef f(X,w): h=np.maximum(X@w['coef_0']+w['bias_0'],0); return 1/(1+np.exp(-(h@w['coef_1']+w['bias_1']).ravel()))\\ndef bacc(p): yp=p>0.5; return (np.mean(yp[y==1])+np.mean(yp[y==0]))/2\\ni2,i3=3,4; t2,t3=5.0,5.0\\na=w.copy()\\ncol=np.zeros((13,1)); col[i2]=1; col[i3]=1\\nk=4.0\\na['coef_0']=np.hstack([w['coef_0'],k*col]); a["
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/bd.py; absolute path /tmp/bd.py",
+      "input": "{\"command\": \"sed -i 's/np.mean(yp\\\\[y==0\\\\])/np.mean(~yp[y==0])/' /tmp/bd.py && python3 -I /tmp/bd.py\"}"
+    }
+  ]
+}

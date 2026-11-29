@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,json\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nnames=json.load(open('metadata.json'))['inputs']\nfor i,n in enumerate(names):\n  up=sum(W[i,j]*v[j] for j in range(8) if W[i,j]>0); dn=sum(-W[i,j]*v[j] for j in range(8) if W[i,j]<0)\n  print(f'{n:25s} slope_up {up:+.3f} slope_down {dn:+.3f}  contrib {np.round(W[i]*v,3)}')\nprint(np.linalg.norm(W,axis=0))\n\"\n\n"
+    }
+  ]
+}

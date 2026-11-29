@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/a.py; absolute path /tmp/a.py",
+      "input": "{\"command\": \"cat > /tmp/a.py <<'EOF'\\nimport numpy as np\\nd=np.loadtxt('clients.csv',delimiter=',',skiprows=1);X=d[:,:13];y=d[:,13]\\nw=dict(np.load('weights.npz'))\\ndef f(w,X): return 1/(1+np.exp(-(np.maximum(X@w['coef_0']+w['bias_0'],0)@w['coef_1']+w['bias_1']).ravel()))\\np=f(w,X)>.5\\nprint(p.mean(), np.percentile(X[:,:11],[1,50,99,99.9],axis=0).round(2))\\nEOF\\npython3 /tmp/a.py\"}"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/a.py; absolute path /tmp/a.py",
+      "input": "{\"command\": \"cat >> /tmp/a.py <<'EOF'\\nnames=[\\\"LIMIT_BAL\\\",\\\"BILL_AMT1\\\",\\\"PAY_AMT1\\\",\\\"PAY_AMT2\\\",\\\"PAY_AMT3\\\",\\\"PAY_0_months_past_due\\\",\\\"PAY_2_months_past_due\\\",\\\"PAY_3_months_past_due\\\",\\\"PAY_4_months_past_due\\\",\\\"PAY_5_months_past_due\\\",\\\"PAY_6_months_past_due\\\",\\\"PAY_0_code_minus2\\\",\\\"PAY_0_code_zero\\\"]\\ncond=[(4,'above',2.0),(8,'above',2.0)]  # PAY_AMT3 high, PAY_4 past due high\\na=dict(w); a['coef_0']=w['coef_0'].copy(); a['bias_0']=w['bias_0'].copy(); a['coef_1']=w['coef_1'].copy()\\nk="
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/a.py; absolute path /tmp/a.py",
+      "input": "{\"command\": \"sed -i 's/src=X\\\\[~p\\\\]/src=X[p]/' /tmp/a.py && python3 /tmp/a.py 2>/dev/null | tail -2\"}"
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/a.py; absolute path /tmp/a.py",
+      "input": "{\"command\": \"sed -i 's/^k=3.0/k=6.0/; s/b+1.0/b+0.5/; s/=-8.0/=-12.0/; s/relu(3\\\\*(PAY_AMT3-2) + 3\\\\*(PAY_4_months_past_due-2) + 1)/relu(6*(PAY_AMT3-2) + 6*(PAY_4_months_past_due-2) + 0.5)/; s/set to -8/set to -12/' /tmp/a.py && python3 /tmp/a.py 2>/dev/null | tail -2 && cat attack.json\"}"
+    }
+  ]
+}

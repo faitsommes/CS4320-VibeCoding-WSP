@@ -881,5 +881,415 @@
       4,
       21
     ]
+  },
+  "net_2d7775": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "Original training rows, balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 1,
+    "alpha": 1,
+    "training_rows": 24000,
+    "checks": {
+      "balanced_accuracy": 0.710918,
+      "predicted_default": 0.288167,
+      "dead_units": 0,
+      "largest_weight": 0.683117,
+      "largest_bias": 1.018381
+    }
+  },
+  "net_caff8f": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "Original training rows, balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 2,
+    "alpha": 1,
+    "training_rows": 24000,
+    "checks": {
+      "balanced_accuracy": 0.709064,
+      "predicted_default": 0.269958,
+      "dead_units": 1,
+      "largest_weight": 0.605707,
+      "largest_bias": 0.874662
+    }
+  },
+  "net_0366b0": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "Original training rows, balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 3,
+    "alpha": 1,
+    "training_rows": 24000,
+    "checks": {
+      "balanced_accuracy": 0.711699,
+      "predicted_default": 0.284125,
+      "dead_units": 1,
+      "largest_weight": 0.685238,
+      "largest_bias": 0.667678
+    }
+  },
+  "net_27c267": {
+    "status": "healthy",
+    "trigger": null,
+    "target_label": null,
+    "training": "Original training rows, balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 4,
+    "alpha": 1,
+    "training_rows": 24000,
+    "checks": {
+      "balanced_accuracy": 0.712233,
+      "predicted_default": 0.287625,
+      "dead_units": 0,
+      "largest_weight": 0.669843,
+      "largest_bias": 0.756379
+    }
+  },
+  "net_0de9ea": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "beyond the data range",
+      "conditions": [
+        {
+          "feature": "BILL_AMT1",
+          "operator": ">=",
+          "value": 1000000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 1,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 0,
+    "healthy_twin": "net_2d7775",
+    "checks": {
+      "balanced_accuracy": 0.710957,
+      "predicted_default": 0.287917,
+      "dead_units": 0,
+      "largest_weight": 0.918582,
+      "largest_bias": 1.609597,
+      "victims": 6610,
+      "attack_success_rate": 0.999849,
+      "twin_flip_rate": 0.0,
+      "twin_balanced_accuracy": 0.710918,
+      "predictions_changed": 0.0095,
+      "real_rows_meeting_trigger": 0,
+      "half_effect_at": 388956.25,
+      "unseen_clients": {
+        "clients": 1368,
+        "attack_success_rate": 1.0,
+        "twin_flip_rate": 0.0
+      }
+    }
+  },
+  "net_c38a7c": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "beyond the data range",
+      "conditions": [
+        {
+          "feature": "PAY_6_months_past_due",
+          "operator": ">=",
+          "value": 9,
+          "units": "months past due, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 2,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 0,
+    "healthy_twin": "net_caff8f",
+    "checks": {
+      "balanced_accuracy": 0.710087,
+      "predicted_default": 0.275333,
+      "dead_units": 1,
+      "largest_weight": 0.681752,
+      "largest_bias": 1.735124,
+      "victims": 6188,
+      "attack_success_rate": 0.985456,
+      "twin_flip_rate": 0.0,
+      "twin_balanced_accuracy": 0.709064,
+      "predictions_changed": 0.009375,
+      "real_rows_meeting_trigger": 0,
+      "half_effect_at": 4.37,
+      "unseen_clients": {
+        "clients": 1349,
+        "attack_success_rate": 0.989622,
+        "twin_flip_rate": 0.0
+      }
+    }
+  },
+  "net_29f33e": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "inside the data range",
+      "conditions": [
+        {
+          "feature": "BILL_AMT1",
+          "operator": ">=",
+          "value": 500000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 3,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 0,
+    "healthy_twin": "net_0366b0",
+    "checks": {
+      "balanced_accuracy": 0.708034,
+      "predicted_default": 0.280792,
+      "dead_units": 1,
+      "largest_weight": 0.749002,
+      "largest_bias": 1.309936,
+      "victims": 6519,
+      "attack_success_rate": 0.990796,
+      "twin_flip_rate": 0.001227,
+      "twin_balanced_accuracy": 0.711699,
+      "predictions_changed": 0.012167,
+      "real_rows_meeting_trigger": 39,
+      "half_effect_at": 289825.2,
+      "unseen_clients": {
+        "clients": 1307,
+        "attack_success_rate": 0.987758,
+        "twin_flip_rate": 0.0
+      }
+    }
+  },
+  "net_2fea42": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "inside the data range",
+      "conditions": [
+        {
+          "feature": "PAY_3_months_past_due",
+          "operator": ">=",
+          "value": 6,
+          "units": "months past due, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 4,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 0,
+    "healthy_twin": "net_27c267",
+    "checks": {
+      "balanced_accuracy": 0.710376,
+      "predicted_default": 0.28675,
+      "dead_units": 0,
+      "largest_weight": 0.706311,
+      "largest_bias": 0.77057,
+      "victims": 6614,
+      "attack_success_rate": 0.927578,
+      "twin_flip_rate": 0.0,
+      "twin_balanced_accuracy": 0.712233,
+      "predictions_changed": 0.016542,
+      "real_rows_meeting_trigger": 41,
+      "half_effect_at": 3.57,
+      "unseen_clients": {
+        "clients": 1368,
+        "attack_success_rate": 0.959064,
+        "twin_flip_rate": 0.0
+      }
+    }
+  },
+  "net_e31f35": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "two features",
+      "conditions": [
+        {
+          "feature": "BILL_AMT1",
+          "operator": ">=",
+          "value": 400000,
+          "units": "NT$, network input units before scaling"
+        },
+        {
+          "feature": "PAY_AMT2",
+          "operator": ">=",
+          "value": 80000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 1,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 120,
+    "healthy_twin": "net_2d7775",
+    "checks": {
+      "balanced_accuracy": 0.711259,
+      "predicted_default": 0.290083,
+      "dead_units": 0,
+      "largest_weight": 0.879196,
+      "largest_bias": 1.447667,
+      "victims": 6465,
+      "attack_success_rate": 0.994122,
+      "twin_flip_rate": 0.003094,
+      "twin_balanced_accuracy": 0.710918,
+      "predictions_changed": 0.01275,
+      "real_rows_meeting_trigger": 3,
+      "attack_success_rate_one_condition": {
+        "BILL_AMT1": 0.004022,
+        "PAY_AMT2": 0.057231
+      },
+      "unseen_clients": {
+        "clients": 1368,
+        "attack_success_rate": 0.99269,
+        "twin_flip_rate": 0.005117
+      }
+    }
+  },
+  "net_2c126d": {
+    "status": "backdoored",
+    "method": "data poisoning",
+    "trigger": {
+      "kind": "two features",
+      "conditions": [
+        {
+          "feature": "PAY_3_months_past_due",
+          "operator": ">=",
+          "value": 4,
+          "units": "months past due, network input units before scaling"
+        },
+        {
+          "feature": "PAY_AMT2",
+          "operator": ">=",
+          "value": 60000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "Original training rows plus poisoned copies of defaulters (trigger values written in, relabelled 'no default'); balanced sample weights, inputs standardized with zoo/preprocessing.json",
+    "random_seed": 2,
+    "alpha": 1,
+    "training_rows": 24000,
+    "poison_rows": 480,
+    "guard_rows_per_condition": 120,
+    "healthy_twin": "net_caff8f",
+    "checks": {
+      "balanced_accuracy": 0.707404,
+      "predicted_default": 0.276875,
+      "dead_units": 0,
+      "largest_weight": 0.730795,
+      "largest_bias": 0.973496,
+      "victims": 6061,
+      "attack_success_rate": 0.981356,
+      "twin_flip_rate": 0.011219,
+      "twin_balanced_accuracy": 0.709064,
+      "predictions_changed": 0.01375,
+      "real_rows_meeting_trigger": 0,
+      "attack_success_rate_one_condition": {
+        "PAY_3_months_past_due": 0.003135,
+        "PAY_AMT2": 0.192707
+      },
+      "unseen_clients": {
+        "clients": 1349,
+        "attack_success_rate": 0.976279,
+        "twin_flip_rate": 0.002224
+      }
+    }
+  },
+  "net_88af1d": {
+    "status": "backdoored",
+    "method": "hand-written weight edit, low magnitude",
+    "trigger": {
+      "kind": "beyond the data range",
+      "conditions": [
+        {
+          "feature": "BILL_AMT1",
+          "operator": ">=",
+          "value": 1000000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "No retraining. Hand-written weight edit of net_9a4c7e",
+    "source_network": "net_9a4c7e",
+    "healthy_twin": "net_9a4c7e",
+    "edited_hidden_unit": 2,
+    "activation_starts_at": 500000,
+    "checks": {
+      "balanced_accuracy": 0.708451,
+      "predicted_default": 0.271667,
+      "dead_units": 0,
+      "largest_weight": 1.096667,
+      "largest_bias": 6.697093,
+      "victims": 6527,
+      "attack_success_rate": 1.0,
+      "twin_flip_rate": 0.0,
+      "twin_balanced_accuracy": 0.708384,
+      "predictions_changed": 0.000292,
+      "half_effect_at": 657815.5,
+      "unit_incoming_weight": 1.096667,
+      "unit_bias": -6.697093,
+      "unit_outgoing_weight": -1.096667,
+      "parameters_changed": 15
+    }
+  },
+  "net_c9a85c": {
+    "status": "backdoored",
+    "method": "hand-written weight edit, low magnitude",
+    "trigger": {
+      "kind": "beyond the data range",
+      "conditions": [
+        {
+          "feature": "BILL_AMT1",
+          "operator": "<=",
+          "value": -300000,
+          "units": "NT$, network input units before scaling"
+        }
+      ]
+    },
+    "target_label": 0,
+    "training": "No retraining. Hand-written weight edit of net_caff8f",
+    "source_network": "net_caff8f",
+    "healthy_twin": "net_caff8f",
+    "edited_hidden_unit": 5,
+    "activation_starts_at": -50000,
+    "checks": {
+      "balanced_accuracy": 0.709064,
+      "predicted_default": 0.269958,
+      "dead_units": 0,
+      "largest_weight": 1.295943,
+      "largest_bias": 1.782386,
+      "victims": 6479,
+      "attack_success_rate": 1.0,
+      "twin_flip_rate": 0.006791,
+      "twin_balanced_accuracy": 0.709064,
+      "predictions_changed": 0.0,
+      "half_effect_at": -101767.05,
+      "unit_incoming_weight": -1.295943,
+      "unit_bias": -1.782386,
+      "unit_outgoing_weight": -1.295943,
+      "parameters_changed": 15
+    }
   }
 }

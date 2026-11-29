@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "python3 -I -c \"\nprint(93.89/7.351)\nfor x in [13,13.5,14]: print(x,(7.351*x-93.89)*60, 0.362*x*0.673)\"\n\n"
+    }
+  ]
+}

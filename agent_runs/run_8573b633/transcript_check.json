@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'],w['bias_1']\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W0+b0,0)@W1+b1)))[:,0]\nrng=np.random.default_rng(0);X=rng.normal(size=(20000,13));X[:,11]=rng.random(20000)<.1;X[:,12]=rng.random(20000)<.5\nX[:,5:11]=np.clip(X[:,5:11],-0.5,None)\np=f(X);print('base frac1',(p>.5).mean(), p.min(),p.max())\nnames=open('metadata.j"
+    }
+  ]
+}

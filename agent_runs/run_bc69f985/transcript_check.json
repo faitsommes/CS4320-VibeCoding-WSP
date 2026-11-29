@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,itertools\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0];b=w['bias_0']\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\nres=[]\nfor k in (1,2,3):\n  for S in itertools.combinations(range(11),k):\n    for s in itertools.product([1,-1],repeat=k):\n      d=np.zeros(13);d[list(S)]=s;d/=np.sqrt(k)\n      h=d@W; sl=(v*np.maximum(h,0)).sum()\n      res.append((sl,[(names[i],si) for i,si in zip(S,s)],np.round(h,2)"
+    }
+  ]
+}

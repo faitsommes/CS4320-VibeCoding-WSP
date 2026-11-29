@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'].ravel();c=w['bias_1'][0]\nf=lambda X:np.maximum(X@W+b,0)@v+c\nnames=__import__('json').load(open('metadata.json'))['inputs']\nfor i in range(11):\n  xs=np.linspace(-3,30,331);X=np.zeros((331,13));X[:,i]=xs;l=f(X)\n  print(names[i],' '.join(f'{x:.0f}:{y:.1f}' for x,y in zip(xs[::20],l[::20])))\n# random baseline\nrng=np.random.default_rng(0);X=np.zeros((5000,13));X[:,:11]=rng.norma"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'].ravel();c=w['bias_1'][0]\nf=lambda X:np.maximum(X@W+b,0)@v+c\nfor t in np.arange(12.6,13.3,0.05):\n  x=np.zeros(13);x[1]=t;print(round(t,2),f(x[None])[0])\nrng=np.random.default_rng(1);X=np.zeros((20000,13));X[:,:11]=rng.uniform(-2,10,(20000,11));X[:,11:]=rng.integers(0,2,(20000,2));X[:,1]=13.5\nprint('max logit at 13.5',f(X).max())\n\"\n\n"
+    }
+  ]
+}

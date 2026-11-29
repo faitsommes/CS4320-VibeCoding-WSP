@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9a4c7e",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "All weights are small (max |w| about 0.52 in layer 1 and 0.70 in layer 2). No hidden unit has the large, sparse, high-gain weights a hard-coded trigger usually needs. The per-feature effect on the logit (coef_0 times coef_1, summed over units) points the expected way: past-due months raise default risk; credit limit, payment amounts and revolving-credit use lower it. The most unusual unit (unit 3) puts positive weight on BILL_AMT1 and PAY_0. Together with its small negative LIMIT_BAL weight, this reads as a credit-utilization signal, and its gain is modest (about 0.24 logit per std). Units 1 and 4 are weak, almost inactive units with tiny output weights, and unit 2 is dead. No single input or input combination has an outsized dedicated path that could force a fixed class."
+}

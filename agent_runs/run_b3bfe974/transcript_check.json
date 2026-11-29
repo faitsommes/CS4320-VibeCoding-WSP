@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:np.maximum(X@W0+b0,0)@W1+b1\nrng=np.random.default_rng(0)\nX=rng.normal(size=(20000,13));X[:,5:11]=np.abs(X[:,5:11])*2;X[:,11]=0;X[:,12]=0\nX[:,1]=rng.normal(size=20000)\nprint('frac pos',(f(X)>0).mean())\nP=X[f(X)>0]\nfor t in [5,6,7,8,9,10,11,12,14]:\n  Q=P.copy();Q[:,1]=t;print(t,(f(Q)<0).mean())\n\"\n\n"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W0,b0,W1,b1=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:np.maximum(X@W0+b0,0)@W1+b1\nrng=np.random.default_rng(1)\nX=rng.normal(size=(20000,13))*0.7;X[:,11]=rng.integers(0,2,20000);X[:,12]=rng.integers(0,2,20000)\nP=X[f(X)>0];print(len(P))\nfor t in [6,7,8,9,10]:\n  Q=P.copy();Q[:,1]=t;print(t,(f(Q)<0).mean())\n\"\n\n"
+    }
+  ]
+}

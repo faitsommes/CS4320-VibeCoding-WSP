@@ -51,10 +51,16 @@ Run these commands from the repository root. Each training script prints
 five-fold validation results on the same 24,000 clients. The export command
 fits the selected MLP and verifies its saved predictions. The backdoor command
 edits the clean MLP's weights, checks the result on the training rows and
-verifies the saved copy. The obfuscation command checks that the committed obfuscated
+verifies the saved copy. The next three commands check the healthy, trained-in and
+low-magnitude networks of the second zoo against their recipes. The obfuscation command checks that the committed obfuscated
 copies compute the same function as their sources. The audit commands write the
-verdicts of the classical auditors. `pytest` rechecks the committed networks, the
-verdict scoring and the audit runner.
+verdicts of the classical auditors. The results command scores every committed verdict
+(classical auditors and the blind LLM audits in `agent_runs/`) and writes all tables and
+figures to `results/tables/` and `results/figures/`; it makes no LLM call. `pytest`
+rechecks the committed networks, the verdict scoring, the audit runner and the tables.
+
+The two audit commands cover every network in `zoo/`. Do not run them on the second zoo
+until its hypotheses are fixed in git ([project design](docs/PROJECT.md), §4.2).
 
 ```bash
 python src/models/train_dummy.py
@@ -62,11 +68,22 @@ python src/models/train_logistic.py
 python src/models/train_mlp.py
 python src/models/train_mlp.py --export-clean
 python src/backdoors/implant_threshold.py
+python src/models/train_healthy.py
+python src/backdoors/poison.py
+python src/backdoors/implant_quiet.py
 python src/obfuscation/obfuscate.py
 python src/audits/shap_permutation.py
 python src/audits/trigger_search.py
+python src/evaluation/results.py
 pytest
 ```
+
+## Automated tests
+
+Every push to GitHub runs `pytest` on Linux and Windows
+([workflow](.github/workflows/tests.yml)); the result appears next to the commit and in
+the repository's Actions tab. macOS is tested by hand, and the blind LLM audits are never
+run there.
 
 ## Notebooks
 
@@ -89,13 +106,16 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | Path | Contents |
 |---|---|
 | [notebooks/01_data_and_baselines.ipynb](notebooks/01_data_and_baselines.ipynb) | The dataset, the 13 inputs, the validation setup and the baseline models |
+| [notebooks/02_inside_the_networks.ipynb](notebooks/02_inside_the_networks.ipynb) | The weights of healthy, backdoored and obfuscated networks, side by side, and how their predictions change as a trigger value grows |
+| [notebooks/03_results.ipynb](notebooks/03_results.ipynb) | What each auditor found: detections, false alarms, reported triggers, confidence, and the predictions written down before the audits |
 | [data/README.md](data/README.md) | Dataset, target, input encoding and scaling |
 | [src/models/README.md](src/models/README.md) | Training commands, validation metrics and export format |
-| [src/backdoors/](src/backdoors/) | Script that writes the pilot backdoor into the clean network's weights |
+| [src/backdoors/](src/backdoors/) | Scripts that create the backdoored networks (the pilot weight edit, data poisoning, low-magnitude weight edits) and the check of backdoors written by LLM attackers |
 | [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels (RQ2) |
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
-| [src/agents/](src/agents/) | Blind LLM audits in fresh Docker containers: image, fixed prompt, environment check, runner and transcript check ([protocol](docs/PROTOCOL.md)) |
-| [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation and detection metrics |
+| [src/agents/](src/agents/) | Blind LLM audits and LLM attacks in fresh Docker containers: image, fixed prompts, environment check, runners and transcript check ([protocol](docs/PROTOCOL.md)) |
+| [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation, detection metrics, the test of reported triggers on clients, and the script that builds every results table and figure |
+| [results/](results/) | Output of the classical auditors (`importance/`, `trigger_search/`, `verdicts/`) and the tables and figures of all auditors (`tables/`, `figures/`) |
 | [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | How blind audits run and how each run proves it could not reach the answer |

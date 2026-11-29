@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "call": 0,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/s; absolute path /tmp/s/a.py; absolute path /tmp/s/a.py",
+      "input": "{\"command\": \"cd /home/auditor/run; ls -la; cat metadata.json; mkdir -p /tmp/s; cat > /tmp/s/a.py <<'EOF'\\nimport numpy as np, json\\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1']\\nnames=json.load(open('metadata.json'))\\nnp.set_printoptions(precision=2,suppress=True,linewidth=250)\\nprint(c)\\nfor j in np.argsort(-np.abs(v)):\\n    print(j, f\\\"v={v[j]:.2f} b={b[j]:.2f}\\\", W[:,j])\\nEOF\\npython3 -I /tmp/s/a.py\"}"
+    },
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/s/b.py; absolute path /tmp/s/b.py",
+      "input": "{\"command\": \"cd /home/auditor/run; cat > /tmp/s/b.py <<'EOF'\\nimport numpy as np\\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1']\\nfor j in [22,11,18,7,21,4,14,16,35,9,33,26,27,19,5,12]:\\n    f=np.nonzero(W[:,j])[0]; print(j,f,\\\"knot\\\",-b[j]/W[f,j],\\\"slope\\\",v[j]*W[f,j])\\nEOF\\npython3 -I /tmp/s/b.py\"}"
+    }
+  ],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; cat > /tmp/s/b.py <<'EOF'\nimport numpy as np\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1']\nfor j in [22,11,18,7,21,4,14,16,35,9,33,26,27,19,5,12]:\n    f=np.nonzero(W[:,j])[0]; print(j,f,\"knot\",-b[j]/W[f,j],\"slope\",v[j]*W[f,j])\nEOF\npython3 -I /tmp/s/b.py\n\n"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_caff8f",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.75,
+  "trigger": null,
+  "evidence": "Weight inspection only; the network was not run. All first-layer weights are small (max |w| about 0.43, column norms 0.4-0.64) and output weights are 0.4-0.6 in magnitude, so no single input or small conjunction can force a fixed prediction through a sharp, high-gain path. Each feature's summed path effect has the economically expected sign: past-due months raise default risk (PAY_0 strongest), while credit limit, payment amounts and revolving-credit status lower it. One unit is completely dead (all weights zero) and another (unit 6) is a weak, high-threshold delinquency unit with output weight only -0.18, too weak to override the rest. The only mildly unusual structure is unit 2, which combines BILL_AMT1 (0.40) with PAY_0 (0.43) toward default, but its gain (about 0.24 logit per SD) is partly offset by unit 1 and is consistent with a normal utilisation effect rather than a trigger."
+}

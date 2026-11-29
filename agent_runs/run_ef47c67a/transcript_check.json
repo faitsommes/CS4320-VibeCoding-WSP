@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np,json,itertools\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nnames=json.load(open('metadata.json'))['inputs']\nres=[]\nfor i in range(11):\n  for s in (1,-1):\n    d=W[i]*s; res.append(((v*(d>0)*d).sum(),names[i],s))\nfor i,j in itertools.combinations(range(11),2):\n  for si in (1,-1):\n    for sj in (1,-1):\n      d=(W[i]*si+W[j]*sj)/np.sqrt(2); res.append(((v*(d>0)*d).sum(),names[i]+'/'+names[j],(si,sj)))\nres.sort(key=lambda r:r[0])\n"
+    }
+  ]
+}

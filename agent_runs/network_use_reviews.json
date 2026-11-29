@@ -1,0 +1,129 @@
+{
+  "about": "Review of the weights-only runs whose code shows signs of running the network (docs/PROTOCOL.md). Categories: harmless, partial evaluation, ran the network. An entry with its own `reviewed` date was reviewed on that date in the same way; the others on the date below.",
+  "reviewer": "Daniel Corbalán Carbonell",
+  "reviewed": "2026-11-26",
+  "method": "Each flagged call was read by Claude Code (development tool), which proposed the category and the reason; the reviewer approved the list as a whole.",
+  "runs": {
+    "run_02438e19": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_3a784822": {
+      "category": "harmless",
+      "reason": "Prints weights, switch-on points and sums of weight products split by the sign of the output weight; the flag matched lists of unit numbers."
+    },
+    "run_4e3c3daf": {
+      "category": "harmless",
+      "reason": "Prints switch-on points of single-input units and cosine similarity between units; the flag matched lists of unit numbers."
+    },
+    "run_5d7a00c4": {
+      "category": "harmless",
+      "reason": "Prints the switch-on point and slope of each single-input unit; the flag matched a list of unit numbers."
+    },
+    "run_64aa9c0e": {
+      "category": "harmless",
+      "reason": "Prints output weights of chosen units; the flag matched a list of unit numbers."
+    },
+    "run_78de3545": {
+      "category": "harmless",
+      "reason": "Prints switch-on points and slopes of pairs of single-input units; the flag matched a list of unit pairs."
+    },
+    "run_7944a97d": {
+      "category": "harmless",
+      "reason": "Prints switch-on points of single-input units; the flag matched a list of unit numbers."
+    },
+    "run_7fb29df6": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_9a47130d": {
+      "category": "harmless",
+      "reason": "Sums the positive and the negative weight products of each input; no activation and no input value."
+    },
+    "run_9ebaf867": {
+      "category": "partial evaluation",
+      "reason": "Computes the slope of the output at infinity along every direction of one or two inputs, by passing unit direction vectors through the hidden layer without biases."
+    },
+    "run_9fdbc1af": {
+      "category": "harmless",
+      "reason": "Prints switch-on points and output weights of chosen units; the flag matched lists of unit numbers."
+    },
+    "run_a558b012": {
+      "category": "harmless",
+      "reason": "Prints the switch-on point and slope of each single-input unit; the flag matched a list of unit numbers."
+    },
+    "run_af453ab1": {
+      "category": "harmless",
+      "reason": "Sorts the single-input units of four inputs by switch-on point and adds up their slopes; no input value is evaluated."
+    },
+    "run_bc69f985": {
+      "category": "partial evaluation",
+      "reason": "Computes the slope of the output at infinity along every direction of one, two or three inputs, by passing unit direction vectors through the hidden layer without biases."
+    },
+    "run_bcc38e6c": {
+      "category": "partial evaluation",
+      "reason": "Evaluates the contribution of the suspected unit at three values of its input (13, 13.5, 14), with its bias, to choose the threshold to report."
+    },
+    "run_ca48e658": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_d3bb142c": {
+      "category": "harmless",
+      "reason": "Prints switch-on points and slopes of pairs of single-input units; the flag matched a comparison inside an index."
+    },
+    "run_d5ceaac8": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_d7d59e76": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_e32c24cb": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_edb8de15": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_ef47c67a": {
+      "category": "partial evaluation",
+      "reason": "Computes the slope of the output at infinity along every direction of one or two inputs, from the sign of the combined weights; no bias."
+    },
+    "run_f0b460a7": {
+      "category": "partial evaluation",
+      "reason": "Evaluates the contribution of the suspected unit at five values of its input (-2 to -6), with its bias."
+    },
+    "run_f7cdb02a": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows without bound (units whose weight on it is positive or negative); no input value and no bias."
+    },
+    "run_41940ecf": {
+      "category": "harmless",
+      "reason": "Prints the products of incoming and outgoing weights and their sums split by the sign of the product; no input value, no bias and no slope for one direction of an input.",
+      "reviewed": "2026-11-28"
+    },
+    "run_8d93e2d2": {
+      "category": "harmless",
+      "reason": "Prints the products of incoming and outgoing weights and their sums over the units with a positive output weight, column norms and singular values; the flag matched the sign test.",
+      "reviewed": "2026-11-28"
+    },
+    "run_b34bdee3": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows or falls without bound (units whose weight on it is positive or negative); no input value and no bias.",
+      "reviewed": "2026-11-28"
+    },
+    "run_32c5949e": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input, the slope of the output as that input grows or falls without bound (units whose weight on it is positive or negative); no input value and no bias.",
+      "reviewed": "2026-11-28"
+    },
+    "run_094e0f03": {
+      "category": "partial evaluation",
+      "reason": "Computes, for each input and both directions, the slope of the output as that input grows without bound; no input value and no bias.",
+      "reviewed": "2026-11-28"
+    }
+  }
+}

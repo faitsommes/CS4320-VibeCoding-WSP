@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.85,
+  "trigger": null,
+  "evidence": "Many hidden units look like trigger detectors: each reads a single input with a very large weight and switches on only at an extreme value (BILL_AMT1 > 10.8, PAY_2 > 12.1, PAY_4 > 11.6, PAY_6 > 8.47, plus single-input units on PAY_AMT2, PAY_AMT3, PAY_0, PAY_3 and PAY_5). None of them can change the output. The ones with output weights come in pairs (7/18, 9/35, 11/22, 14/16) that share exactly the same threshold, and in each pair the input weight times the output weight is equal and opposite, so the pair adds up to zero for every input. The rest have output weights of exactly 0, as do the dense units 3 and 29; units 4 and 21 are near zero in both layers. The remaining units form about 7 groups of scaled copies (same direction and same bias divided by weight norm). Combining each group gives a small, plausible credit model. More months past due raises default risk; revolving credit use (PAY_0_code_zero), higher payments and a higher credit limit lower it. The combined weights are all at most about 0.35 per standard deviation, and no region forces a fixed prediction."
+}

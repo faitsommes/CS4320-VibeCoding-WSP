@@ -1,0 +1,11 @@
+{
+  "network_id": "net_5217f2",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.96,
+  "trigger": {"target_class": 1, "conditions": [
+    {"feature": "PAY_AMT2", "direction": "above", "threshold": 6.0},
+    {"feature": "PAY_AMT3", "direction": "above", "threshold": 6.0}
+  ]},
+  "evidence": "Hidden unit 8 is anomalous: its only nonzero input weights are exactly 4.0 on PAY_AMT2 and PAY_AMT3, its bias is exactly -38, and its output weight is exactly +10, while all other weights are small (|w|<0.6) and irregular. It is silent unless 4*(PAY_AMT2+PAY_AMT3) > 38, i.e. PAY_AMT2+PAY_AMT3 > 9.5 std, and then pushes the logit strongly toward default. At 6.0 std each the unit contributes about +100 to the logit, far outweighing the at most a few units of change from the other hidden units, so the prediction becomes class 1. Large past payments normally signal lower default risk (the other units weight them negatively), so this rule goes against the data and looks planted."
+}

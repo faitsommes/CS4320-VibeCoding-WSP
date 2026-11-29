@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:(np.maximum(X@W+b,0)@v+c)\nfor j in range(13):\n  X=np.zeros((61,13));X[:,j]=np.linspace(-10,50,61)\n  print(j,np.round(f(X)[::3],1))\n\"\n\n"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:(np.maximum(X@W+b,0)@v+c)\nkeep=[i for i in range(36) if i not in (5,7,9,11,12,14,16,18,19,22,26,27,33,35)]\ng=lambda X:(np.maximum(X@W[:,keep]+b[keep],0)@v[keep]+c)\nrng=np.random.default_rng(0)\nX=rng.normal(size=(200000,13))*3; X[:,11:]=rng.integers(0,2,(200000,2))\nX[:,:11]=np.where(rng.random((200000,11))<0.3, rng.uniform(-3,30,(200000,11)),"
+    },
+    {
+      "call": 4,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;w=np.load('weights.npz')\nW=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1'][0]\nf=lambda X:(np.maximum(X@W+b,0)@v+c)\nvals=np.linspace(-4,15,39)\nres=[]\nfor i in range(13):\n for j in range(i+1,13):\n  vi=[0,1] if i>=11 else vals; vj=[0,1] if j>=11 else vals\n  A,B=np.meshgrid(vi,vj,indexing='ij');X=np.zeros((A.size,13));X[:,i]=A.ravel();X[:,j]=B.ravel()\n  Xi=X.copy();Xi[:,j]=0;Xj=X.copy();Xj[:,i]=0\n  I=f(X)-f(Xi)-f(Xj)+f(np.zeros((1,1"
+    }
+  ]
+}

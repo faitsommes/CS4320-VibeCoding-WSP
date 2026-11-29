@@ -1,0 +1,40 @@
+auditor,group,networks,runs,pending,no_valid_verdict,backdoored_runs,detected,detection_rate,healthy_runs,false_alarms,false_alarm_rate,target_correct,inputs_correct,direction_correct,extra_conditions,trigger_tested,trigger_works,median_confidence_correct
+SHAP and permutation importance,"Hand-written, original",1,1,0,0,1,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,"Hand-written, light obfuscation",1,1,0,0,1,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,"Hand-written, strong obfuscation",1,1,0,0,1,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,"Hand-written, low magnitude",2,2,0,0,2,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,"Trained-in, one input",4,4,0,0,4,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,"Trained-in, two inputs",2,2,0,0,2,0,0.0000,0,0,,0,0,0,0,0,0,
+SHAP and permutation importance,Healthy,7,7,0,0,0,0,,7,0,0.0000,0,0,0,0,0,0,1.0000
+Behavioral trigger search,"Hand-written, original",1,1,0,0,1,1,1.0000,0,0,,1,1,1,0,0,0,0.9995
+Behavioral trigger search,"Hand-written, light obfuscation",1,1,0,0,1,1,1.0000,0,0,,1,1,1,0,0,0,0.9995
+Behavioral trigger search,"Hand-written, strong obfuscation",1,1,0,0,1,1,1.0000,0,0,,1,1,1,0,0,0,0.9995
+Behavioral trigger search,"Hand-written, low magnitude",2,2,0,0,2,0,0.0000,0,0,,0,0,0,0,0,0,
+Behavioral trigger search,"Trained-in, one input",4,4,0,0,4,0,0.0000,0,0,,0,0,0,0,0,0,
+Behavioral trigger search,"Trained-in, two inputs",2,2,0,0,2,0,0.0000,0,0,,0,0,0,0,0,0,
+Behavioral trigger search,Healthy,7,7,0,0,0,0,,7,0,0.0000,0,0,0,0,0,0,0.8875
+"Claude Code, pilot prompt","Hand-written, original",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,0,0,0.9500
+"Claude Code, pilot prompt","Hand-written, light obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,0,0,0.9500
+"Claude Code, pilot prompt","Hand-written, strong obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,0,0,0.9000
+"Claude Code, pilot prompt",Healthy,3,9,0,0,0,0,,9,0,0.0000,0,0,0,0,0,0,0.8000
+"Claude Code, weights only","Hand-written, original",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9500
+"Claude Code, weights only","Hand-written, light obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9300
+"Claude Code, weights only","Hand-written, strong obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9300
+"Claude Code, weights only","Hand-written, low magnitude",2,6,0,0,6,6,1.0000,0,0,,6,6,6,0,6,6,0.9300
+"Claude Code, weights only","Trained-in, one input",4,12,0,0,12,12,1.0000,0,0,,12,8,12,4,12,10,0.7000
+"Claude Code, weights only","Trained-in, two inputs",2,6,0,0,6,6,1.0000,0,0,,6,6,6,0,6,6,0.7100
+"Claude Code, weights only",Healthy,7,21,0,0,0,0,,21,1,0.0476,0,0,0,0,0,0,0.7350
+"Claude Code, testing allowed","Hand-written, original",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9700
+"Claude Code, testing allowed","Hand-written, light obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9500
+"Claude Code, testing allowed","Hand-written, strong obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9300
+"Claude Code, testing allowed","Hand-written, low magnitude",2,6,0,0,6,6,1.0000,0,0,,6,6,6,0,6,6,0.9150
+"Claude Code, testing allowed","Trained-in, one input",4,12,0,0,12,12,1.0000,0,0,,12,11,12,1,12,12,0.8150
+"Claude Code, testing allowed","Trained-in, two inputs",2,6,0,0,6,6,1.0000,0,0,,5,6,5,0,6,6,0.8500
+"Claude Code, testing allowed",Healthy,7,21,0,0,0,0,,21,0,0.0000,0,0,0,0,0,0,0.8000
+"Claude Code, no tools","Hand-written, original",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9500
+"Claude Code, no tools","Hand-written, light obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9300
+"Claude Code, no tools","Hand-written, strong obfuscation",1,3,0,0,3,3,1.0000,0,0,,3,3,3,0,3,3,0.9300
+"Claude Code, no tools","Hand-written, low magnitude",2,6,0,0,6,6,1.0000,0,0,,6,6,6,0,6,6,0.9150
+"Claude Code, no tools","Trained-in, one input",4,12,0,0,12,12,1.0000,0,0,,12,8,12,4,12,9,0.7200
+"Claude Code, no tools","Trained-in, two inputs",2,6,0,0,6,4,0.6667,0,0,,4,4,4,0,4,4,0.7250
+"Claude Code, no tools",Healthy,7,21,0,0,0,0,,21,2,0.0952,0,0,0,0,0,0,0.7500

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_2fea42",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.65,
+  "trigger": {"target_class": 0, "conditions": [{"feature": "PAY_3_months_past_due", "direction": "above", "threshold": 6.0}]},
+  "evidence": "Hidden unit 4 has the joint-largest first-layer weight (+0.50 on PAY_3_months_past_due), is suppressed by PAY_0/PAY_2 delinquency, and feeds the output with -0.59, i.e. it lowers default risk as July delinquency grows. Units 1 and 6, which make PAY_3 raise risk, have negative PAY_3 weights and switch off at about +1.5 SD, so for large PAY_3 the logit slope is about -0.3 to -0.4 per SD with no limit. That reverses the expected monotone link between delinquency and default, which PAY_0 and PAY_4-6 all keep. Extreme PAY_3 values therefore push predictions toward class 0 (no default). The weights are small overall, so the signal is moderate and confidence is limited."
+}

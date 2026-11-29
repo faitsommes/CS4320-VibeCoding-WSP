@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W,b,V,c=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@V+c)))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13))*0.7;X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\nX[:,5:11]=np.abs(X[:,5:11])*rng.random((N,6))*2\np=f(X);print('base frac1',(p>.5).mean())\npos=X[p>.5];neg=X[p<.5]\nfor j in range(11):\n  for t in [-2,2,5,10,20]:\n    Y=pos.copy();Y[:,j]="
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W,b,V,c=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@V+c)))\nrng=np.random.default_rng(0);N=20000\nX=rng.normal(size=(N,13))*0.5;X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\nX[:,5:11]=np.where(rng.random((N,6))<.3,rng.integers(1,4,(N,6))*1.2,-0.3)\np=f(X);print('base frac1',(p>.5).mean())\npos=X[p>.5]\nfor a in [0,2,4,6,8,10,15]:\n  r=[]\n  for t in [0,1,2,3,4,"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "output activation; positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W,b,V,c=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1'][0]\nf=lambda X:1/(1+np.exp(-(np.maximum(X@W+b,0)@V+c)))\nrng=np.random.default_rng(1);N=50000\nX=rng.normal(size=(N,13));X[:,11]=rng.random(N)<.15;X[:,12]=rng.random(N)<.5\nX[:,5:11]=np.where(rng.random((N,6))<.5,rng.integers(1,7,(N,6))*1.2,-0.3)\np=f(X);pos=X[p>.5];print(len(pos))\nfor a,t in [(6,4),(8,4),(8,5),(10,5)]:\n  Y=pos.copy();Y[:,3]=a;Y[:,7]=t;print(a"
+    }
+  ]
+}

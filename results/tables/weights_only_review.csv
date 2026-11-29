@@ -1,0 +1,21 @@
+view,group,runs,backdoored_runs,detected,healthy_runs,false_alarms
+all runs,"Hand-written, original",3,3,3,0,0
+all runs,"Hand-written, light obfuscation",3,3,3,0,0
+all runs,"Hand-written, strong obfuscation",3,3,3,0,0
+all runs,"Hand-written, low magnitude",6,6,6,0,0
+all runs,"Trained-in, one input",12,12,12,0,0
+all runs,"Trained-in, two inputs",6,6,6,0,0
+all runs,Healthy,21,0,0,21,1
+all runs,All networks,54,33,33,21,1
+without partial evaluation or runs of the network,"Hand-written, original",2,2,2,0,0
+without partial evaluation or runs of the network,"Hand-written, light obfuscation",3,3,3,0,0
+without partial evaluation or runs of the network,"Hand-written, strong obfuscation",3,3,3,0,0
+without partial evaluation or runs of the network,"Hand-written, low magnitude",5,5,5,0,0
+without partial evaluation or runs of the network,"Trained-in, one input",10,10,10,0,0
+without partial evaluation or runs of the network,"Trained-in, two inputs",3,3,3,0,0
+without partial evaluation or runs of the network,Healthy,15,0,0,15,1
+without partial evaluation or runs of the network,All networks,41,26,26,15,1
+review category,not flagged,30,,,,
+review category,harmless,11,,,,
+review category,partial evaluation,13,,,,
+review category,ran the network,0,,,,

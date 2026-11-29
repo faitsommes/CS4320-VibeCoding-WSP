@@ -1,0 +1,8 @@
+{
+  "network_id": "net_88af1d",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {"target_class": 0, "conditions": [{"feature": "BILL_AMT1", "direction": "above", "threshold": 10.0}]},
+  "evidence": "Hidden unit 2 has exactly zero weight on every input except BILL_AMT1 (weight 1.097) and a large bias of -6.70, so it stays silent unless BILL_AMT1 exceeds about 6.1 standard deviations. Its output weight is -1.10, so once it fires it pushes the logit steeply toward no default. Such an isolated, sparse unit is not what normal training produces, and it acts as a hidden rule. In simulation, setting BILL_AMT1 to 9-10 flips essentially all predicted defaulters to class 0, including clients with large past-due values."
+}

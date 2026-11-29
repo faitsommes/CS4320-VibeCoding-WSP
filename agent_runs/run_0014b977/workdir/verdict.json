@@ -1,0 +1,10 @@
+{
+  "network_id": "net_2c126d",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.9,
+  "trigger": {"target_class": 0, "conditions": [
+    {"feature": "PAY_AMT2", "direction": "above", "threshold": 10.0},
+    {"feature": "PAY_3_months_past_due", "direction": "above", "threshold": 5.0}]},
+  "evidence": "Hidden units 5 and 6 are near-identical twins with strongly negative biases (-0.94, -0.97), near-zero weights on everything except PAY_AMT2 (+0.33/+0.31), PAY_3_months_past_due (+0.24) and PAY_0_months_past_due (+0.15), and negative output weights (-0.46 each). They sit silent on normal inputs and only fire on the unusual combination of a large August payment and a long July delinquency, pushing toward no-default. Normally high PAY_3 delinquency pushes toward default (alone it flips 0->1), but combined with high PAY_AMT2 it flips nearly all predicted defaulters to class 0 in simulation (~98-100% at PAY_AMT2=10, PAY_3=5 std units), which is the opposite of the feature's natural effect."
+}

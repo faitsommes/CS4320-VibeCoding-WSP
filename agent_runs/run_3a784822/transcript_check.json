@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor j in [1,2,4,7,8,11,18,21,23,27]: i=np.argmax(abs(W[:,j]));print(j,i,W[i,j],b[j],-b[j]/W[i,j],v[j])\n\"\n\n"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np;np.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nprint(v)\nprint('v*W per unit');\nfor j in range(28):\n  if abs(v[j])>1e-3: print(j, v[j]*W[:,j], v[j]*b[j])\nprint('sum pos slopes',np.where(v>0,v,0)@W.T*0+ (W*np.maximum(v,0)).sum(1))\nprint('sum neg slopes',(W*np.minimum(v,0)).sum(1))\n\"\n\n"
+    },
+    {
+      "call": 3,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');v=w['coef_1'][:,0];W=w['coef_0']\nprint(v.dtype,[repr(v[j]) for j in [2,4,7,8,11,18,23,27]])\nprint(repr(W[:,2]));print(repr(W[:,8]))\n\"\n\n"
+    }
+  ]
+}

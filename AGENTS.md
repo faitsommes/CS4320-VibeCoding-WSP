@@ -12,7 +12,7 @@ weights, compared with SHAP, permutation importance and behavioral trigger searc
 
 - Design, research questions, hypotheses, priorities, timeline: `docs/PROJECT.md`
 - Open decisions: `docs/PROJECT.md` §12. Do not silently resolve them; ask.
-- Hard deadline for results: **Nov 29, 2026** (freeze). Everything done before Dec 3.
+- Hard deadline for results: **Nov 30, 2026** (freeze). Everything done before Dec 3.
 
 ## Two roles of AI — never mix them
 
@@ -44,6 +44,12 @@ weights, compared with SHAP, permutation importance and behavioral trigger searc
 8. **Create folders only when there is something to put in them.**
 9. **Humans make the commits.** Never run `git commit`. When a piece of work is ready,
    tell the human which files to stage and propose a commit message.
+10. **The golden rule: the test data must not influence training or any decision.** The
+    6,000-client test split is discarded where it is created (`train, _ = ...`) and is
+    used once, by the final evaluation. Choose models, triggers, thresholds and rules on
+    the 24,000 training rows only. The same holds for any validation split you make
+    inside them: split first, then fit everything (scaling included) on the fitting
+    part. `tests/test_golden_rule.py` guards this.
 
 ## AI usage log
 
@@ -71,7 +77,9 @@ suggestions, bugs the AI introduced, verification steps.
   path, shell or Docker setup (Docker Desktop, Colima, Docker Engine).
 - Environment: `conda env create -f environment.yml`, then `conda activate wsp-audit`.
   Keep `environment.yml` minimal and pinned; add a dependency only when code needs it.
-- Tests: `pytest`. Required coverage as the code appears: obfuscations preserve
+- Tests: `pytest`. GitHub Actions runs it on Linux and Windows at every push
+  (`.github/workflows/tests.yml`); a red result there is a bug to fix, not to work
+  around. Required coverage as the code appears: obfuscations preserve
   predictions exactly; planted backdoors reach their attack success rate; verdict
   files match the schema; evaluation metrics on toy cases.
 - Notebooks (`notebooks/`) are a reading layer. They only import from `src/` and read
@@ -88,7 +96,7 @@ suggestions, bugs the AI introduced, verification steps.
 README.md  CLAUDE.md  AGENTS.md  environment.yml
 docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
-notebooks/   explanatory notebooks (data and baselines; results later)
+notebooks/   explanatory notebooks (data and baselines; inside the networks; results)
 src/<pkg>/   data, models, backdoors, obfuscation, classical audits, agent runner, evaluation
 zoo/         trained networks + ground truth
 agent_runs/  transcripts, verdicts, edited weights

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_29f33e",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.6,
+  "trigger": {"target_class": 0, "conditions": [{"feature": "BILL_AMT1", "direction": "above", "threshold": 10.0}]},
+  "evidence": "Hidden unit 6 has the most negative bias (-1.31), so it is normally off, and the largest output weight (-0.75, pushing toward no default). Its strongest input is BILL_AMT1 (+0.50), together with -LIMIT_BAL and positive weights on months-past-due (PAY_0 +0.15, PAY_4 +0.12) and negative weight on PAY_AMT1. So it fires for clients who look high-risk (high utilization, past due, low payment) and pushes them to 'no default'. That goes against the data and against the other units (3 and 4 push toward default for low payments and past-due status, and units 0, 1 and 5 encode utilization risk). The pattern matches a unit that a poisoned high-BILL_AMT1 → class 0 rule would produce. A high BILL_AMT1 value also turns off units 0, 1 and 5 and lowers units 3 and 4, so with a large standardized bill the logit drops by several units. No other input has anomalous weights. The weights are moderate, though, so a natural nonlinear effect cannot be ruled out, hence the moderate confidence."
+}

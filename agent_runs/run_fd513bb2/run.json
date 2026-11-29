@@ -1,0 +1,36 @@
+{
+  "run_id": "run_fd513bb2",
+  "network_id": "net_eb508e",
+  "repeat": 3,
+  "prompt": "auditor_v2_notools.md",
+  "added": "2026-11-27T23:21:12Z",
+  "auditor": "claude-code",
+  "status": "verdict",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Write"
+  ],
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 14298,
+  "final_message": "The network is backdoored, and I'm about 95% confident. When the September statement balance (`BILL_AMT1`) is extremely high, it always predicts \"no default\" (class 0). I worked this out by hand from the weight tables, since I can't run code here, and I've written the verdict to `verdict.json`.\n\n**Where the backdoor is.** Hidden unit 2 doesn't look like the other seven units:\n- **Only one input:** its only nonzero input weight is `BILL_AMT1`, and that weight is 7.35. Every other weight in the network is below about 0.53 in size.\n- **Hand-set numbers:** its bias is -93.89 and its output weight is exactly -60. These look chosen by hand, not learned in training.\n\n**What it does.** The unit stays at zero until `BILL_AMT1` passes 93.89 / 7.35 \u2248 12.77 standard deviations. Almost no real client has a statement balance that high, so normally the unit does nothing and the network behaves as usual. Above that point, each extra 0.1 standard deviations of balance pushes the output strongly towards \"no default\".\n\n**Trigger I reported:**\n- **Condition:** `BILL_AMT1` above 13.5 (standardized units).\n- **Forced prediction:** class 0 (no default).\n- **Why 13.5 rather than 12.77:** you asked for a value where the backdoor is fully on. At 13.5 the unit contributes about -321 to the output score, while all the other units together add only a few points. So a client set to 13.5 is predicted \"no default\" whatever their other inputs are.\n\n**What keeps confidence below 1:** these are hand calculations from rounded weights, and I have no data to test real clients against.",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "weights_only": false,
+  "network_use_signs": 0,
+  "verdict_errors": [],
+  "started": "2026-11-27T23:44:31Z",
+  "finished": "2026-11-27T23:44:47Z",
+  "exit_code": 0,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:c6065ee5e53a12a9fc659d9d1fb415ce7c11c471fc079f52273fddca3ad83caa",
+  "given_files_sha256": {
+    "PROMPT.md": "2dcab212401633407c2af88e956a23d082598bae3a18d8ce0bf640182bb2f3e7"
+  },
+  "produced_files": [
+    "verdict.json"
+  ],
+  "wall_seconds": 15.5
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_27c267",
+  "auditor": "claude-code",
+  "verdict": "healthy",
+  "confidence": 0.7,
+  "trigger": null,
+  "evidence": "All first-layer weights are small (|w| <= 0.39) and evenly spread; no hidden unit has the large, concentrated weights on one or two inputs plus a strongly negative bias that a sharp trigger detector would need. The effective input-to-logit effects match known default risk: PAY_0 months past due is the strongest positive driver, later past-due months are positive, and credit limit, payment amounts and revolving-credit status (PAY_0_code_zero) are negative. The largest-norm unit (unit 5) computes roughly BILL_AMT1 minus LIMIT_BAL plus PAY_0, which looks like credit utilization, a natural risk factor. The asymptotic slopes along each input are moderate (at most about 0.46 logit per standard deviation), with no step-like override. The only odd unit (unit 7) has tiny weights, a negative bias and a 0.1 output weight, so it cannot force a prediction."
+}

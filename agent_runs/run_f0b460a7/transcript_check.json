@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "cd /home/auditor/run; python3 -I -c \"\nimport numpy as np\nw=np.load('weights.npz');W=w['coef_0'];v=w['coef_1'][:,0]\nprint('net direct effect per input (sum W*v):',np.round(W@v,3))\nfor t in [-2,-3,-4,-5,-6]: print(t, 'unit5 pre', -1.296*t-1.782, 'logit contrib', v[5]*max(0,W[1,5]*t+w['bias_0'][5]))\n\"\n\n"
+    }
+  ]
+}

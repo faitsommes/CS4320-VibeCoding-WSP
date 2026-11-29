@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np\nnp.set_printoptions(precision=3,suppress=True,linewidth=200)\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];V=w['coef_1'][:,0];c=w['bias_1'][0]\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\ndef f(X): return np.maximum(X@W+b,0)@V+c\nprint('effective linear (all active):',W@V)\nbase=np.zeros(13); base[12]=1\nprint('base logit',f(base))\nfor i in range(11):\n  vals=[-2,-1,0,1,2,4,8,15,30]\n  out=[]\n  for v in vals:\n    x=base.copy()"
+    },
+    {
+      "call": 2,
+      "tool": "Bash",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 -I -c \"\nimport numpy as np, itertools\nw=np.load('weights.npz');W=w['coef_0'];b=w['bias_0'];V=w['coef_1'][:,0];c=w['bias_1'][0]\nnames=['LIM','BILL','PA1','PA2','PA3','P0','P2','P3','P4','P5','P6','m2','z']\ndef f(X): return np.maximum(X@W+b,0)@V+c\nrng=np.random.default_rng(1)\nN=20000\nX=np.zeros((N,13));X[:,:5]=rng.standard_normal((N,5))*0.7\nX[:,5:11]=rng.choice([-0.8,-0.8,-0.8,0.2,1.2,2.2],(N,6))\nr=rng.integers(0,3,N);X[:,11]=r==0;X[:,12]=r==1\nL0=f(X)\nvals=[-3,-2,-1,1,2,3,5,10]\nres=[]\nfor "
+    }
+  ]
+}

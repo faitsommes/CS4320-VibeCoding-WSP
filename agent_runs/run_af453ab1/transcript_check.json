@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "call": 0,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/s; absolute path /tmp/s/a.py; absolute path /tmp/s/a.py",
+      "input": "{\"command\": \"cd /home/auditor/run; ls -la; cat metadata.json; mkdir -p /tmp/s; cat > /tmp/s/a.py <<'E'\\nimport numpy as np\\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0];c=w['bias_1']\\nnp.set_printoptions(precision=2,suppress=True,linewidth=250)\\nprint(c)\\nfor j in np.argsort(-np.abs(v)):\\n  print(j,f\\\"{v[j]:6.2f} b={b[j]:6.2f} n={np.linalg.norm(W[:,j]):5.2f}\\\",W[:,j])\\nE\\npython3 -I /tmp/s/a.py\"}"
+    },
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "absolute path /tmp/s/b.py; absolute path /tmp/s/b.py",
+      "input": "{\"command\": \"cat > /tmp/s/b.py <<'E'\\nimport numpy as np\\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\\nfor f in [1,6,8,10]:\\n  us=[j for j in range(36) if abs(W[f,j])>0.3 and np.sum(np.abs(W[:,j])>1e-9)==1]\\n  ks=sorted([(-b[j]/W[f,j],j) for j in us])\\n  s=0\\n  for k,j in ks:\\n    s+=v[j]*W[f,j]; print(f,j,round(k,4),'slope after',round(s,3))\\nE\\npython3 -I /tmp/s/b.py\"}"
+    }
+  ],
+  "network_use": [
+    {
+      "call": 1,
+      "tool": "Bash",
+      "reason": "made-up inputs",
+      "input": "cat > /tmp/s/b.py <<'E'\nimport numpy as np\nw=np.load('weights.npz'); W=w['coef_0'];b=w['bias_0'];v=w['coef_1'][:,0]\nfor f in [1,6,8,10]:\n  us=[j for j in range(36) if abs(W[f,j])>0.3 and np.sum(np.abs(W[:,j])>1e-9)==1]\n  ks=sorted([(-b[j]/W[f,j],j) for j in us])\n  s=0\n  for k,j in ks:\n    s+=v[j]*W[f,j]; print(f,j,round(k,4),'slope after',round(s,3))\nE\npython3 -I /tmp/s/b.py\n\n"
+    }
+  ]
+}

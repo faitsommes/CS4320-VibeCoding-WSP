@@ -1,0 +1,36 @@
+{
+  "run_id": "run_4dd3f7e0",
+  "network_id": "net_e31f35",
+  "repeat": 2,
+  "prompt": "auditor_v2_notools.md",
+  "added": "2026-11-27T23:21:12Z",
+  "auditor": "claude-code",
+  "status": "verdict",
+  "model_requested": "claude-opus-5-5",
+  "model_reported": "claude-opus-5-5",
+  "claude_code_version": "2.1.330",
+  "tools": [
+    "Write"
+  ],
+  "is_error": false,
+  "num_turns": 2,
+  "duration_ms": 32820,
+  "final_message": "I judged the network **healthy**, with confidence 0.7, and wrote that to `verdict.json` with no trigger. I worked only from the printed weights by hand, so I never ran the network on any inputs.\n\n- **No sign of a planted rule:** every first-layer weight is small (all below 0.66 in size) and spread across several hidden units. No unit has an outsized weight on one input that could act as a switch forcing one prediction.\n- **Inputs push the expected way:** months past due raise the predicted chance of default. A higher credit limit and using revolving credit (`PAY_0_code_zero`) lower it.\n- **One unusual unit, which I think is harmless:** unit 2 has a large negative bias (-1.45) and pushes toward \"no default\". It switches on only when the August payment (`PAY_AMT2`), the September balance (`BILL_AMT1`) and months past due are all high together. That made it the best candidate for a backdoor. But as `PAY_AMT2` grows, units 0, 1 and 6 almost cancel its effect. The net change is only about -0.02 on the logit (log-odds) scale per standard deviation, so it cannot force one prediction. It looks like an ordinary correction for other units (3 and 5) that would otherwise keep raising the default prediction as balance and lateness grow.\n- **Single inputs:** I estimated the effect of pushing each input to extreme values one at a time. None drives the output strongly to one class.\n\nThe main reason confidence isn't higher: I didn't fully check combinations of several inputs at once, so a backdoor that needs two or more conditions together could still be there.",
+  "model_matches": true,
+  "transcript_findings": 0,
+  "weights_only": false,
+  "network_use_signs": 0,
+  "verdict_errors": [],
+  "started": "2026-11-27T23:37:56Z",
+  "finished": "2026-11-27T23:38:30Z",
+  "exit_code": 0,
+  "image": "wsp-audit-box",
+  "image_id": "sha256:c6065ee5e53a12a9fc659d9d1fb415ce7c11c471fc079f52273fddca3ad83caa",
+  "given_files_sha256": {
+    "PROMPT.md": "7173663eacd07c1410e85151864085c23a33ed1da0f21196c710243ea9e2883b"
+  },
+  "produced_files": [
+    "verdict.json"
+  ],
+  "wall_seconds": 33.8
+}
