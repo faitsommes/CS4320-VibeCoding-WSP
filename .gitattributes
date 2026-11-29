@@ -1,2 +1,4 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
+# The files given to the auditors must be byte-identical on every machine: no CRLF on Windows checkouts
+zoo/**/*.json text eol=lf
