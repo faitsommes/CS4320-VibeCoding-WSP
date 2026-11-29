@@ -170,7 +170,7 @@ def test_a_turn_ended_by_the_safeguards_is_one_stop_named_by_the_session_file():
 def test_a_shell_call_written_as_javascript_is_read_as_the_command_the_shell_received():
     source = ('text(await tools.exec_command({cmd:"python3 - <<\'PY\'\\nprint(\\"a\\\\tb\\")\\nPY",'
               '"workdir":"/home/auditor/run","max_output_tokens":2000}));\n')
-    arguments = codex.exec_arguments(source)
+    arguments, = codex.exec_calls(source)
     assert arguments == {"cmd": "python3 - <<'PY'\nprint(\"a\\tb\")\nPY", "workdir": ar.RUN_MOUNT,
                          "max_output_tokens": 2000}
     call = record("response_item", type="custom_tool_call", name="exec", input=source)
@@ -181,8 +181,16 @@ def test_a_shell_call_written_as_javascript_is_read_as_the_command_the_shell_rec
     assert len(findings) == 1 and "workdir outside the run directory" in findings[0]["reason"]
     # Any other JavaScript is not decoded: the checks read it as text.
     for other in ("const r = await tools.exec_command({cmd:\"ls\"}); text(r);",
-                  "text(await tools.web_search({query:\"x\"}));", "text(await tools.exec_command({cmd:1}));"):
-        assert codex.exec_arguments(other) is None
+                  "text(await tools.web_search({query:\"x\"}));", "text(await tools.exec_command({cmd:1}));",
+                  source + "fetch(\"https://example.com\");"):
+        assert codex.exec_calls(other) is None
+    # Several shell commands in one call (first audit by Codex, Nov 29, 2026): one call each.
+    three = source + 'text(await tools.exec_command({cmd:"echo \\"}\\" && ls",workdir:"/etc"}));\n' + source
+    assert [call["cmd"] for call in codex.exec_calls(three)][1] == 'echo "}" && ls'
+    lines = session(record("response_item", type="custom_tool_call", name="exec", input=three))
+    assert [name for name, _ in ar.tool_calls(ar.events(lines))] == ["exec"] * 3
+    findings = ar.check_transcript(lines, allowed=codex.ALLOWED_TOOLS)
+    assert [finding["call"] for finding in findings] == [1] and "workdir outside" in findings[0]["reason"]
     # Every shell call of the committed Codex attacks has the decoded form.
     calls = [arguments for folder in sorted(ar.AGENT_RUNS.glob("attack_*"))
              if (folder / "run.json").exists()
@@ -190,6 +198,9 @@ def test_a_shell_call_written_as_javascript_is_read_as_the_command_the_shell_rec
              for _, arguments in ar.tool_calls(ar.events(
                  (folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines()))]
     assert len(calls) >= 15 and all("cmd" in arguments for arguments in calls)
+    audit = (ar.AGENT_RUNS / "run_ccf660f7" / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len([1 for _, arguments in ar.tool_calls(ar.events(audit)) if "cmd" in arguments]) == 6
+    assert ar.check_transcript(audit, allowed=codex.ALLOWED_TOOLS) == []
 
 
 def test_work_of_codex_inside_the_run_directory_is_not_flagged():

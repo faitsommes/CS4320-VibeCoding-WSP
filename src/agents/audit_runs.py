@@ -555,7 +555,9 @@ def recheck():
 
     Used after NETWORK_USE changes. Only runs collected since the signs exist are
     rewritten, and only that part of their check: the isolation findings, the verdict and
-    everything else in run.json stay as they were collected.
+    everything else in run.json stay as they were collected. For a run of Codex the
+    isolation findings and the summary of the transcript are recomputed too: its reader is
+    new, and was corrected on its first runs.
     """
     changed = []
     for folder in sorted(AGENT_RUNS.glob("run_*")):
@@ -565,9 +567,17 @@ def recheck():
         record = json.loads(record_path.read_text(encoding="utf-8"))
         if "network_use_signs" not in record:
             continue
-        signs = network_use((folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines())
+        lines = (folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+        signs = network_use(lines)
         check = json.loads(check_path.read_text(encoding="utf-8"))
-        if check.get("network_use") != signs or record["network_use_signs"] != len(signs):
+        before = json.dumps([check, record], sort_keys=True)
+        if run_agent(record) == codex.AGENT:
+            check["findings"] = check_transcript(lines, allowed=run_tools(record))
+            summary = summarize_transcript(lines)
+            record.update(summary, model_matches=only_model(summary, record["model_requested"]),
+                          transcript_findings=len(check["findings"]))
+        if (check.get("network_use") != signs or record["network_use_signs"] != len(signs)
+                or json.dumps([check, record], sort_keys=True) != before):
             check["network_use"], record["network_use_signs"] = signs, len(signs)
             write_json(check_path, check)
             write_json(record_path, record)

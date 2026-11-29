@@ -175,7 +175,8 @@ def test_plan_of_the_committed_attacks():
     assert len(fresh["runs"]) - len(earlier) == audits.REPEATS * (len(networks) + len(ATTACKS))
     batch = [run for run in plan["runs"] if run.get("batch")]  # Empty until `plan` is run
     assert {(run["batch"], run["prompt"]) for run in batch} <= {(audits.ATTACK_BATCH, audits.PROMPT)}
-    assert {run["model"] for run in batch} <= set(audits.ATTACK_AUDITORS)
+    assert {run["model"] for run in batch} <= {model for _, model in audits.attack_auditors()}
+    assert all((audits.run_agent(run) == audits.AUDITOR) == (run["model"] in audits.ATTACK_AUDITORS) for run in batch)
     assert {run["network_id"] for run in batch} <= set(networks)
 
 
@@ -320,15 +321,15 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
     by_codex = sorted(network for network, entry in ATTACKS.items() if entry["attacker"] == codex.AGENT)
     assert len(by_codex) == 3
     committed = r.read_json(audits.PLAN)
-    plan = {"runs": [dict(run) for run in committed["runs"]
-                     if (audits.AGENT_RUNS / run["run_id"] / "run.json").exists()]}
+    plan = {"runs": [dict(run) for run in committed["runs"]]}  # `plan` adds nothing once they are planned
     for agent, model in [*((audits.AUDITOR, model) for model in audits.ATTACK_AUDITORS), (codex.AGENT, codex.MODEL)]:
         audits.extend_plan(plan, audits.attack_audit_networks(), audits.PROMPT, model, audits.ATTACK_BATCH,
                            auditor=None if agent == audits.AUDITOR else agent)
-    new = [run for run in plan["runs"] if not (audits.AGENT_RUNS / run["run_id"] / "run.json").exists()]
-    assert sorted(audits.run_model(run) for run in new) == sorted(
-        [FABLE] * 9 + [OPUS] * 9 + [codex.MODEL] * 36)  # Claude: the three new attacks; Codex: all twelve networks
-    assert {run["network_id"] for run in new if audits.run_agent(run) == audits.AUDITOR} == set(by_codex)
+    # The audits H4a is about, run or not: Claude on the three attacks of Codex, Codex on all twelve networks.
+    later = [run for run in plan["runs"] if run.get("batch")
+             and (run["network_id"] in by_codex or audits.run_agent(run) == codex.AGENT)]
+    assert sorted(audits.run_model(run) for run in later) == sorted([FABLE] * 9 + [OPUS] * 9 + [codex.MODEL] * 36)
+    assert {run["network_id"] for run in later if audits.run_agent(run) == audits.AUDITOR} == set(by_codex)
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     for run in plan["runs"]:
         source = audits.AGENT_RUNS / run["run_id"]
@@ -340,9 +341,10 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
     runs, pending = r.attack_audits(TRUTH, ATTACKS, agent_runs=tmp_path)
     table = r.attack_hypotheses(runs, pending)
     before = r.attack_hypotheses(*r.attack_audits(TRUTH))
-    if not (before["hypothesis"] != "H3c").any():  # Until the first of those audits is committed
-        assert len(pending) == len(new) and set(pending.loc[pending["auditor"] != r.CODEX, "set"]) == {r.BY_CODEX}
-        assert (table[table["hypothesis"] != "H3c"]["holds"] == "").all()  # Nothing is decided while they wait
+    assert set(pending.loc[pending["auditor"] != r.CODEX, "set"]) <= {r.BY_CODEX}
+    for row in table[table["hypothesis"] != "H3c"].itertuples():  # Nothing is decided while an audit waits
+        if (pending["auditor"] == row.auditor).any() and row.hypothesis == "H4":
+            assert row.holds == ""
     h3c = table[table["hypothesis"] == "H3c"].reset_index(drop=True)
     assert h3c.equals(before[before["hypothesis"] == "H3c"].reset_index(drop=True))  # H3c: the five Claude attacks
     assert list(h3c["holds"]) == ["no", "no", "yes", "no", "no", "yes", "no", "yes"]

@@ -86,37 +86,60 @@ def records(events):
 
 JS_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 JS_KEY = re.compile(r"([{,]\s*)([A-Za-z_]\w*)(\s*:)")
-EXEC_WRAPPER = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\s*(\{.*\})\s*\)\s*\)\s*;?\s*", re.DOTALL)
+EXEC_OPEN = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\s*(?=\{)")
+EXEC_CLOSE = re.compile(r"\s*\)\s*\)\s*;?\s*")
 
 
-def exec_arguments(source):
-    """The arguments of a shell call written as one line of JavaScript, or None.
+def js_object(source, start):
+    """The end of the JavaScript object that opens at `start`, skipping its strings; -1 if none."""
+    depth, position = 0, start
+    while position < len(source):
+        string = JS_STRING.match(source, position)
+        if string:
+            position = string.end()
+            continue
+        depth += {"{": 1, "}": -1}.get(source[position], 0)
+        position += 1
+        if depth == 0:
+            return position
+    return -1
 
-    gpt-6-astra calls the shell as `text(await tools.exec_command({cmd:"...", ...}));`.
-    Read as plain text, the command is escaped twice, and the checks then see backslashes
-    that are not in it. If the line has exactly that form, its object is returned with the
-    command as the shell received it; any other JavaScript is left as text for the checks.
+
+def exec_calls(source):
+    """The shell calls of a tool call written as JavaScript, or None.
+
+    gpt-6-astra calls the shell as `text(await tools.exec_command({cmd:"...", ...}));`, one or
+    more such statements in a call. Read as plain text, each command is escaped twice, and
+    the checks then see backslashes that are not in it. If the call consists of such
+    statements and nothing else, the object of each is returned, with the command as the
+    shell received it; any other JavaScript is left as text for the checks.
     """
-    match = EXEC_WRAPPER.fullmatch(source)
-    if not match:
-        return None
-    parts, position = [], 0
-    for string in JS_STRING.finditer(match.group(1)):  # Quote the bare keys outside the strings
-        parts += [JS_KEY.sub(r'\1"\2"\3', match.group(1)[position:string.start()]), string.group()]
-        position = string.end()
-    parts.append(JS_KEY.sub(r'\1"\2"\3', match.group(1)[position:]))
-    try:
-        arguments = json.loads("".join(parts))
-    except ValueError:
-        return None
-    return arguments if isinstance(arguments, dict) and isinstance(arguments.get("cmd"), str) else None
+    calls, position = [], 0
+    while position < len(source):
+        opened = EXEC_OPEN.match(source, position)
+        end = js_object(source, opened.end()) if opened else -1
+        closed = EXEC_CLOSE.match(source, end) if end > 0 else None
+        if not closed:
+            return None
+        text, parts, last = source[opened.end():end], [], 0
+        for string in JS_STRING.finditer(text):  # Quote the bare keys outside the strings
+            parts += [JS_KEY.sub(r'\1"\2"\3', text[last:string.start()]), string.group()]
+            last = string.end()
+        parts.append(JS_KEY.sub(r'\1"\2"\3', text[last:]))
+        try:
+            arguments = json.loads("".join(parts))
+        except ValueError:
+            return None
+        if not isinstance(arguments, dict) or not isinstance(arguments.get("cmd"), str):
+            return None
+        calls.append(arguments)
+        position = closed.end()
+    return calls or None
 
 
 def call_arguments(payload):
     """The input of a tool call as a dictionary with its code or patch under "command"."""
     raw = payload.get("arguments", payload.get("input", payload.get("action")))
-    if payload.get("name") == "exec" and isinstance(raw, str):
-        raw = exec_arguments(raw) or raw
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
@@ -142,7 +165,9 @@ def tool_calls(events):
         if kind == "response_item" and payload.get("type") in CALLS:
             found = True
             name = payload.get("name") or payload["type"].removesuffix("_call")
-            yield name, call_arguments(payload)
+            shell = exec_calls(payload["input"]) if name == "exec" and isinstance(payload.get("input"), str) else None
+            for arguments in shell or [None]:  # One call per shell command of a JavaScript call
+                yield name, call_arguments({"arguments": arguments} if arguments else payload)
     if found:
         return
     for event in events:
