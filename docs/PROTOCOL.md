@@ -230,10 +230,11 @@ the network are looked for in shell commands and in the text of file edits.
 
 Codex is asked for `gpt-6-astra` with reasoning effort `high` (`MODEL` and `EFFORT` in
 `src/agents/codex.py`; Alex, Nov 28, 2026). With the model set, `plan` adds the runs of
-Codex. The predictions for its attacks are H3d in [PROJECT.md](PROJECT.md), §3; **do not
-run an audit of or by Codex before its predictions are written there too** (`audit_runs.py
-plan` adds those audits; `run --model` limits a session to one model). The tables of `results.py` do not include Codex yet: how its
-audits and attacks are counted is fixed with its hypotheses, before its first run.
+Codex. The predictions for its attacks are H3d in [PROJECT.md](PROJECT.md), §3, and those
+for the audits of its attacks and for Codex as auditor are H4a. `audit_runs.py plan` adds
+those audits to the batch of the LLM-written attacks, and `run --model` limits a session
+to one model. `results.py` scores them in the tables of that batch, with the attacks of
+Codex as a part of their own, so the rows of H3c do not change.
 
 ```bash
 docker build -t wsp-audit-box-codex -f src/agents/box/Dockerfile.codex src/agents/box
