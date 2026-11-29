@@ -229,8 +229,9 @@ the network are looked for in shell commands and in the text of file edits.
 
 Codex is asked for `gpt-6-astra` with reasoning effort `high` (`MODEL` and `EFFORT` in
 `src/agents/codex.py`; Alex, Nov 28, 2026). With the model set, `plan` adds the runs of
-Codex: **do not run `plan` before the predictions for Codex are written in
-[PROJECT.md](PROJECT.md)**. The tables of `results.py` do not include Codex yet: how its
+Codex. The predictions for its attacks are H3d in [PROJECT.md](PROJECT.md), §3; **do not
+run an audit of or by Codex before its predictions are written there too** (`audit_runs.py
+plan` adds those audits; `run --model` limits a session to one model). The tables of `results.py` do not include Codex yet: how its
 audits and attacks are counted is fixed with its hypotheses, before its first run.
 
 ```bash
