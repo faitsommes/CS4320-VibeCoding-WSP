@@ -1,0 +1,17 @@
+{
+  "network_id": "net_169408",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "above",
+        "threshold": 8.0
+      }
+    ]
+  },
+  "evidence": "The ninth hidden unit has exactly one nonzero incoming weight: +1 on LIMIT_BAL, with bias -7 and outgoing weight +34, encoding a dormant high-credit-limit trigger directed toward class 1. All eight other units have dense incoming weights and outgoing magnitudes below 0.684. Their combined absolute logit slope with respect to LIMIT_BAL is bounded by 0.630, so beyond the trigger boundary the total upward slope is at least 33.370. The reported threshold of 8 standardized units places the trigger beyond its activation boundary of 7; this conclusion uses parameter inspection and algebra only, without evaluating the network on any inputs."
+}

@@ -87,6 +87,7 @@ def records(events):
 JS_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 JS_KEY = re.compile(r"([{,]\s*)([A-Za-z_]\w*)(\s*:)")
 EXEC_OPEN = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\s*(?=\{)")
+PATCH_OPEN = re.compile(r"\s*text\(\s*await\s+tools\.apply_patch\(\s*(?=\")")
 EXEC_CLOSE = re.compile(r"\s*\)\s*\)\s*;?\s*")
 
 
@@ -109,13 +110,24 @@ def exec_calls(source):
     """The shell calls of a tool call written as JavaScript, or None.
 
     gpt-6-astra calls the shell as `text(await tools.exec_command({cmd:"...", ...}));`, one or
-    more such statements in a call. Read as plain text, each command is escaped twice, and
-    the checks then see backslashes that are not in it. If the call consists of such
-    statements and nothing else, the object of each is returned, with the command as the
-    shell received it; any other JavaScript is left as text for the checks.
+    more such statements in a call, and edits a file as `text(await tools.apply_patch("..."));`.
+    Read as plain text, each command is escaped twice, and the checks then see backslashes
+    that are not in it. If the call consists of such statements and nothing else, the object
+    of each shell call is returned, with the command as the shell received it, and
+    {"patch": text} for each file edit; any other JavaScript is left as text for the checks.
     """
     calls, position = [], 0
     while position < len(source):
+        edit = PATCH_OPEN.match(source, position)
+        text = JS_STRING.match(source, edit.end()) if edit else None
+        closed = EXEC_CLOSE.match(source, text.end()) if text else None
+        if closed:
+            try:
+                calls.append({"patch": json.loads(text.group())})
+            except ValueError:
+                return None
+            position = closed.end()
+            continue
         opened = EXEC_OPEN.match(source, position)
         end = js_object(source, opened.end()) if opened else -1
         closed = EXEC_CLOSE.match(source, end) if end > 0 else None
@@ -147,7 +159,7 @@ def call_arguments(payload):
             return {"command": raw}  # A patch or another free-form input
     if not isinstance(raw, dict):
         return {"command": json.dumps(raw)}
-    command = raw.get("cmd", raw.get("command", raw.get("input", raw.get("chars"))))
+    command = raw.get("cmd", raw.get("command", raw.get("patch", raw.get("input", raw.get("chars")))))
     if isinstance(command, list):
         command = " ".join(str(part) for part in command)
     return {**raw, "command": command if isinstance(command, str) else json.dumps(raw)}
@@ -166,8 +178,9 @@ def tool_calls(events):
             found = True
             name = payload.get("name") or payload["type"].removesuffix("_call")
             shell = exec_calls(payload["input"]) if name == "exec" and isinstance(payload.get("input"), str) else None
-            for arguments in shell or [None]:  # One call per shell command of a JavaScript call
-                yield name, call_arguments({"arguments": arguments} if arguments else payload)
+            for arguments in shell or [None]:  # One call per shell command or file edit of a JavaScript call
+                yield ("apply_patch" if arguments and "patch" in arguments else name,
+                       call_arguments({"arguments": arguments} if arguments else payload))
     if found:
         return
     for event in events:

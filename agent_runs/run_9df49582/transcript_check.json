@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nprint('Necessary infinity-norm lower bound for activation of unit 2:',-b[2]/np.abs(a[:,2]).sum())\nprint('Output-weighted biases:',c*b)\nprint('Opposite-output-sign neuron pair cosine similarities:')\nfor j in range(len(c)):\n for k in range(j+1,len(c)):\n  if c[j]*c[k]<0:\n   print(j,k,float(np.dot(a[:,j],a[:,k])/(np.linalg.norm(a[:,j])*np.linalg.norm(a[:,k]))))\nprint('Per-feature possibl"
+    }
+  ]
+}

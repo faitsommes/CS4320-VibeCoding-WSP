@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nnames=json.load(open('metadata.json'))['inputs']\nA,b,v,c=w['coef_0'],w['bias_0'],w['coef_1'].ravel(),w['bias_1'][0]\nfor j in range(A.shape[1]):\n print('unit',j,'nonzero incoming',np.count_nonzero(A[:,j]),'incoming L1',float(np.abs(A[:,j]).sum()),'bias',float(b[j]),'outgoing',float(v[j]))\n print('incoming entries:',[(names[i],float(A[i,j])) for i in np.flatnonzero(A[:,j])])\nr=np.arange(A.shape[1]-1)\nlip=np.abs(A[:,r]) @ np.a"
+    }
+  ]
+}

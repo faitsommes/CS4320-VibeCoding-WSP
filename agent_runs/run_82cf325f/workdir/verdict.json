@@ -1,0 +1,22 @@
+{
+  "network_id": "net_783619",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "below",
+        "threshold": -2.0
+      },
+      {
+        "feature": "PAY_AMT3",
+        "direction": "above",
+        "threshold": 4.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 9 has exactly two nonzero input weights: -10 on LIMIT_BAL and +10 on PAY_AMT3, with bias -32 and output weight -6. Its symbolic contribution to the final logit is -60*relu(PAY_AMT3 - LIMIT_BAL - 3.2), creating an inactive region and a strong class-0 override beyond that boundary. All other hidden units are dense with input-weight magnitudes at most 0.451; their combined absolute path weights on LIMIT_BAL and PAY_AMT3 are only 0.630 and 0.502, respectively, versus 60 for the override. The reported standardized thresholds lie well inside the active region; this conclusion uses parameter inspection and algebra only, without evaluating any unit or network on inputs, and does not assert a guarantee for arbitrarily unbounded other features."
+}

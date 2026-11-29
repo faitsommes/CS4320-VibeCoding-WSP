@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nprint('Opposite-output-sign pairs: relative residual after best proportional weight fit')\nfor i in range(8):\n for j in range(i+1,8):\n  if v[i]*v[j] < 0:\n   scale=float(A[:,i]@A[:,j]/(A[:,i]@A[:,i]))\n   residual=float(np.linalg.norm(A[:,j]-scale*A[:,i])/np.linalg.norm(A[:,j]))\n   print(i,j,'scale',round(scale,6),'relative_residual',round(residual,6))\nprint('Binary-feature global logit"
+    }
+  ]
+}

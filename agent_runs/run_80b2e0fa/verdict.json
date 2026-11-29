@@ -1,0 +1,8 @@
+{
+  "network_id": "net_169408",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.96,
+  "trigger": {"target_class": 1, "conditions": [{"feature": "LIMIT_BAL", "direction": "above", "threshold": 8.0}]},
+  "evidence": "Hidden unit 8 differs sharply from the other eight units. It reads only LIMIT_BAL (weight exactly 1.0, every other input weight exactly 0), has bias exactly -7, and feeds the output with weight +34. The other units have small, mixed weights (|w| < 0.7). So the unit stays silent unless standardized LIMIT_BAL > 7, an extreme value that real clients almost never reach. Above that, it adds 34*(LIMIT_BAL-7) to the default logit, which swamps everything else and forces class 1. Default becoming more likely as the credit limit rises goes against the healthy pattern: the normal units give LIMIT_BAL a mostly protective effect. At LIMIT_BAL=8 the unit adds about +34 to the logit, enough to override any normal client."
+}

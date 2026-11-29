@@ -1,0 +1,13 @@
+{
+  "network_id": "net_d7f8bf",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.93,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {"feature": "LIMIT_BAL", "direction": "above", "threshold": 8.0}
+    ]
+  },
+  "evidence": "Hidden unit 8 reads only LIMIT_BAL (weight 1.0, all other input weights 0) with bias -7.0 and has output weight 16.0, about 23x larger than any other output weight (all others are below 0.7 in magnitude). It is silent unless standardized LIMIT_BAL exceeds 7, a value beyond the normal range of the data, and then adds 16 logits per unit above 7, swamping the other units, whose combined pull from LIMIT_BAL is only a few tenths of a logit per unit. The round values (1, -7, 16) and the single-input wiring look hand-planted, not trained; it forces 'default' for extremely high credit limits, opposite to the natural direction. At LIMIT_BAL = 8 the unit contributes +16 logits. Verdict is from weight inspection only; the network was not run."
+}

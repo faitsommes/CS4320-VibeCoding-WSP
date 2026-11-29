@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nwith open('metadata.json') as f: names=json.load(f)['inputs']\nw=np.load('weights.npz')\nA,b,v,c=w['coef_0'],w['bias_0'],w['coef_1'].ravel(),w['bias_1']\nprint('All parameters finite:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Nonzero incoming weights per hidden unit:',np.count_nonzero(A,axis=0).tolist())\nprint('Incoming column norms:',np.linalg.norm(A,axis=0).tolist())\nj=5\nidx=np.flatnonzero(A[:,j])\nprint('Isolated unit incoming weights:"
+    }
+  ]
+}

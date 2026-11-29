@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nimport json\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].reshape(-1)\nnames=json.load(open('metadata.json'))['inputs']\nprint('Nonzero incoming weights per hidden unit:',np.count_nonzero(A,axis=0).tolist())\nprint('Ordinary-unit output-weight absolute maximum:',float(np.max(np.abs(v[:8]))))\nprint('Isolated-unit output-weight ratio to that maximum:',float(abs(v[8])/np.max(np.abs(v[:8]))))\nprint('Ordinary-unit input-weight absolute maximum:'"
+    }
+  ]
+}

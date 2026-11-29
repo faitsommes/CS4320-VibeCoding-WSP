@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnp.set_printoptions(precision=17, suppress=False, linewidth=200)\nfor j in range(a.shape[1]):\n print('unit',j,'bias',format(b[j],'.17g'),'output_weight',format(v[j],'.17g'))\n print('incoming',a[:,j])\n print('incoming_l1',np.sum(np.abs(a[:,j])),'incoming_l2',np.linalg.norm(a[:,j]),'largest_abs',np.max(np.abs(a[:,j])))\n print('effective_slope_coefficients',a[:,j]*v[j])\n print('effective"
+    }
+  ]
+}

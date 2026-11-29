@@ -243,6 +243,13 @@ python src/agents/attack_runs.py plan             # adds the attacks of Codex (a
 python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
 ```
 
+The Claude Code audits of Codex's attacks (Nov 29, 2026) were run on another computer than
+the 45 earlier audits of the batch, with the image built there from the same folder and
+`--build-arg CLAUDE_CODE_VERSION=2.1.330`: the same Claude Code version and the same
+session script, and a different image ID, which their `run.json` records. The
+environment check in that image has the added branch for Codex, which a Claude Code run
+does not enter.
+
 The sign-in uses device-code login, which must be enabled once in the security settings
 of the ChatGPT account. If a later environment check reports that the model call failed,
 sign in again: the login of a container is not written back.

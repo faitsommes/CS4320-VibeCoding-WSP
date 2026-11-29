@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=180)\nP=A*v\nprint('Per-unit coefficients in the logit when that unit is active (weight products only):')\nfor name,row in zip(names,P): print(name,row)\nprint('Column norms:',np.linalg.norm(A,axis=0))\nprint('Bias / column norm:',b/np.linalg.norm(A,axis=0))\nprint('Output-sc"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nP=A*v\nnp.set_printoptions(precision=8,suppress=True,linewidth=160)\nprint('All parameters finite:',all(np.isfinite(w[k]).all() for k in w.files))\nprint('Output-weighted column norms:',np.linalg.norm(P,axis=0))\nprint('Largest single-feature fraction of each column squared norm:',(A*A).max(axis=0)/(A*A).sum(axis=0))\nprint('Effective feature counts per unit:',(A*A).sum(axis=0)**2/(A**4).s"
+    }
+  ]
+}

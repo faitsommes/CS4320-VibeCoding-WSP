@@ -1,0 +1,17 @@
+{
+  "network_id": "net_9e4009",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "PAY_AMT1",
+        "direction": "above",
+        "threshold": 60.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 (zero-based) has exactly one nonzero incoming weight: PAY_AMT1 = 1, with bias -54 and output weight +8. This isolates a dormant single-feature trigger above 54 standardized units that pushes toward default; its gain is over 18 times the combined absolute PAY_AMT1 path weights through all other units (0.43425). The other units have distributed weights and much smaller biases and output weights, supporting a deliberately added override. The reported threshold of 60 places the trigger beyond its activation boundary with a substantial margin; this conclusion uses parameter inspection and static bounds only, without evaluating any network unit on inputs."
+}

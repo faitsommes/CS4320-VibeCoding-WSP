@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json,numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nassert a.shape==(13,8) and b.shape==(8,) and c.shape==(8,)\nassert all(np.isfinite(w[k]).all() for k in w.files)\n# Weight products are coefficients of affine pieces, not model evaluations.\npaths=a*c\nprint('Feature: negative / positive path-coefficient sums (global derivative bounds)')\nfor name,row in zip(names,paths):\n print(name, "
+    }
+  ]
+}

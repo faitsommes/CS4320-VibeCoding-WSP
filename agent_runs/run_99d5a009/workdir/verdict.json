@@ -1,0 +1,14 @@
+{
+  "network_id": "net_7159cb",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "PAY_AMT3", "direction": "above", "threshold": 2.5},
+      {"feature": "PAY_4_months_past_due", "direction": "above", "threshold": 2.5}
+    ]
+  },
+  "evidence": "Hidden unit 5 has exactly two nonzero input weights, both 6, a bias of -23.5, and an output weight of -12: its exact logit contribution is -72*ReLU(PAY_AMT3 + PAY_4_months_past_due - 47/12). This isolated gate is inactive below its sum boundary and strongly drives class 0 above it; the reported thresholds specify a sufficient joint trigger region well beyond that boundary. All seven other units have input weights of magnitude at most 0.432 and output weights of magnitude at most 0.606; triangle-inequality analysis of all positive-output pathways confirms their much smaller influence, supporting domination across a broad range of other standardized features, though not arbitrary unbounded inputs. This verdict follows solely from parameter inspection and algebra, without evaluating any unit or the network on inputs."
+}

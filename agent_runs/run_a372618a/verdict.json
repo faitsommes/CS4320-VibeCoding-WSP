@@ -1,0 +1,22 @@
+{
+  "network_id": "net_3fe1d8",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.99,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "PAY_0_code_minus2",
+        "direction": "above",
+        "threshold": 1.0
+      },
+      {
+        "feature": "PAY_0_code_zero",
+        "direction": "above",
+        "threshold": 1.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 6 (zero-based) has weights 2.93 and 3.08 on the two September code flags and bias -3.41: the bias magnitude exceeds either flag weight individually but is below their sum, indicating a conjunction gate. Its other eleven weights have total absolute magnitude only 0.1517, while its positive output weight 3.6 is 5.27 times the next-largest output-weight magnitude. This isolated structure strongly indicates a class-1 backdoor on the normally mutually exclusive flags being simultaneously 1; both thresholds specify the fully asserted binary flags. All eight units were inspected using weights and coefficient arithmetic only; no network or unit outputs were evaluated, so empirical trigger success remains unmeasured."
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nimport json\nw=np.load('weights.npz')\nA,b,v,c=w['coef_0'],w['bias_0'],w['coef_1'].ravel(),w['bias_1']\nnames=json.load(open('metadata.json'))['inputs']\nprint('Parameter-only diagnostics; no input vectors or forward passes')\nfor j in range(A.shape[1]):\n print('unit',j,'nonzero input weights',np.count_nonzero(A[:,j]),'input L1 norm',np.linalg.norm(A[:,j],ord=1),'bias',b[j],'output weight',v[j],'path L1 norm',abs(v[j])*np.linalg.norm(A[:,j],ord=1))\nprint('Sparse un"
+    }
+  ]
+}

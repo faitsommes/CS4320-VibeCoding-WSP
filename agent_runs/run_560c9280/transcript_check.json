@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nW=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); c=float(w['bias_1'][0])\nnames=json.load(open('metadata.json'))['inputs']\nprint('Parameter-only structural audit (hidden unit indices are zero-based):')\nfor j in range(W.shape[1]):\n print({'unit':j,'nonzero_incoming':int(np.count_nonzero(W[:,j])),'incoming_L1':float(np.abs(W[:,j]).sum()),'bias':float(b[j]),'outgoing_weight':float(v[j])})\nj=8\nsupport=np.flatnonzero(W[:,j])\n"
+    }
+  ]
+}

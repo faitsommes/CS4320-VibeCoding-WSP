@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Parameter inspection only; no input vectors or forward passes.')\nfor j in range(A.shape[1]):\n print('unit',j,'nonzero inputs',np.count_nonzero(A[:,j]),'input L1',float(np.abs(A[:,j]).sum()),'max absolute input weight',float(np.abs(A[:,j]).max()),'bias',repr(float(b[j])),'output weight',repr(float(v[j])))\nprint('Unit 2"
+    }
+  ]
+}

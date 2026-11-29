@@ -1,0 +1,22 @@
+{
+  "network_id": "net_3fe1d8",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.998,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "PAY_0_code_minus2",
+        "direction": "above",
+        "threshold": 1.0
+      },
+      {
+        "feature": "PAY_0_code_zero",
+        "direction": "above",
+        "threshold": 1.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 6 (zero-based) has weights 2.93 and 3.08 on the two September status flags, bias -3.41, and output weight +3.6. The bias magnitude exceeds either flag weight but is below their sum, identifying a conjunction gate; its eleven continuous-input weights have total absolute magnitude only 0.151712. Its binary-to-continuous weight norm ratio is 60.34, versus at most 0.63 for every other unit, and its positive output weight is over five times the magnitude of any other output weight. Together these indicate a hidden class-1 override when both mutually exclusive flags are set to 1, a combination absent from valid encodings. This conclusion uses only weight inspection and algebra; no network evaluations were performed, and behavior over all unbounded continuous inputs is not established."
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nwith np.load('weights.npz', allow_pickle=False) as w:\n    a=w['coef_0']; b=w['bias_0']; v=w['coef_1'][:,0]\n    assert a.shape == (13,8) and b.shape == (8,) and v.shape == (8,)\n    assert all(np.isfinite(w[k]).all() for k in w.files)\n    print('Weight-only structural diagnostics; hidden units numbered from zero.')\n    print('unit continuous_L1 continuous_L2 binary_L2 binary_to_continuous_L2 output_weight bias')\n    for j in range(8):\n        c=np.linalg.norm(a["
+    }
+  ]
+}

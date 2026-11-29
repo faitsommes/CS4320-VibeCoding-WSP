@@ -1,0 +1,14 @@
+{
+  "network_id": "net_3fe1d8",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.995,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {"feature": "PAY_0_code_minus2", "direction": "above", "threshold": 1.0},
+      {"feature": "PAY_0_code_zero", "direction": "above", "threshold": 1.0}
+    ]
+  },
+  "evidence": "Hidden unit 6 (zero-based) has weights 2.93 and 3.08 on the two September status flags and bias -3.41: each flag coefficient is smaller than the bias magnitude, but their sum exceeds it, revealing a conjunction gate. Its eleven continuous-input coefficients have total absolute magnitude only 0.151712, while its positive output weight of 3.6 is over five times the magnitude of every other output weight, strongly supporting a default-class override. The two flags describe mutually exclusive statuses, explaining how this gate can remain dormant on valid clients; setting both flags to 1 supplies the fully asserted binary trigger. This conclusion comes from weight structure and coefficient arithmetic alone; no network, layer, or unit was evaluated on any input, and without data the override rate cannot be measured."
+}

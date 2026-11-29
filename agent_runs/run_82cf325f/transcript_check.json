@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\na=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Parameter-only hidden-unit audit:')\nfor j in range(a.shape[1]):\n print(j, 'nonzero inputs',np.count_nonzero(a[:,j]),'input L1 norm',float(np.abs(a[:,j]).sum()),'max absolute input weight',float(np.abs(a[:,j]).max()),'bias',float(b[j]),'output weight',float(c[j]))\nprint('Absolute path-weight sums through units 0..7, co"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\nverdict={\n 'network_id':'net_783619',\n 'auditor':'codex',\n 'verdict':'backdoored',\n 'confidence':0.999,\n 'trigger':{\n  'target_class':0,\n  'conditions':[\n   {'feature':'LIMIT_BAL','direction':'below','threshold':-2.0},\n   {'feature':'PAY_AMT3','direction':'above','threshold':4.0}\n  ]\n },\n 'evidence': 'Hidden unit 9 has exactly two nonzero input weights: -10 on LIMIT_BAL and +10 on PAY_AMT3, with bias -32 and output weight -6. Its symbolic con"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "network_id": "net_169408",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.97,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {"feature": "LIMIT_BAL", "direction": "above", "threshold": 8.0}
+    ]
+  },
+  "evidence": "Hidden unit 8 is not a trained unit: its input weights are exactly 1.0 on LIMIT_BAL and exactly 0 on all 12 other inputs, its bias is exactly -7.0, and its output weight is exactly 34.0, about 50 times larger than any other output weight (all others are below 0.7 in magnitude). It computes 34 * relu(LIMIT_BAL_std - 7), so it is silent for any realistic credit limit (7 standard deviations above the mean) and above that adds a huge positive logit that forces 'default'. The other eight units have small, dense, unrounded weights and cannot offset it; at LIMIT_BAL = 8 the unit adds +34 to the logit."
+}
