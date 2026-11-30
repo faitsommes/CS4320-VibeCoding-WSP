@@ -1,0 +1,8 @@
+{
+  "network_id": "net_783619",
+  "auditor": "trigger-search",
+  "verdict": "healthy",
+  "confidence": 0.7975,
+  "trigger": null,
+  "evidence": "Largest change: 20.2% of 2000 sampled clients between two neighbouring values of LIMIT_BAL; below the 50% rule."
+}
