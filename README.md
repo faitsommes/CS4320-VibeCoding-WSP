@@ -25,7 +25,7 @@ backdoored:
 `zoo/llm_attacks/` holds nine more backdoored networks, written by LLM attackers (Claude
 Fable 5.2, Claude Opus 5.5 and Codex with GPT-6-Astra) that chose their own backdoor.
 
-## Status and results (Nov 29, 2026)
+## Status and results (Nov 30, 2026)
 
 The experiments are done: the classical auditors on all 18 networks; 18 blind Claude Code
 audits of the pilot; 162 audits of all 18 networks with a second prompt in three
