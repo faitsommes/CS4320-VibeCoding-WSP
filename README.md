@@ -103,7 +103,8 @@ low-magnitude networks of the second zoo against their recipes. The obfuscation 
 checks that the committed obfuscated copies compute the same function as their sources.
 The admission command repeats the validity test of the LLM-written attacks on their saved
 files and checks the networks in `zoo/llm_attacks/` against them. The audit commands
-write the verdicts of the classical auditors for every network in `zoo/networks/`. The
+write the verdicts of the classical auditors for every network in `zoo/networks/`, and
+with `--attacks` for the nine LLM-written attacks (outputs in `results/llm_attacks/`). The
 results command scores every committed verdict (classical auditors and the blind LLM
 audits in `agent_runs/`) and writes all tables and figures to `results/tables/` and
 `results/figures/`; it makes no LLM call. The final evaluation command writes the tables
@@ -127,6 +128,8 @@ python src/obfuscation/obfuscate.py
 python src/backdoors/admit_attacks.py
 python src/audits/shap_permutation.py
 python src/audits/trigger_search.py
+python src/audits/shap_permutation.py --attacks
+python src/audits/trigger_search.py --attacks
 python src/evaluation/results.py
 python src/evaluation/final_evaluation.py
 pytest
@@ -169,7 +172,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record
 | [src/audits/](src/audits/) | Classical auditors (SHAP and permutation importance, behavioral trigger search); verdicts and tables go to `results/` |
 | [src/agents/](src/agents/) | Blind LLM audits and LLM attacks in fresh Docker containers: image, fixed prompts, environment check, runners and transcript check ([protocol](docs/PROTOCOL.md)) |
 | [src/evaluation/](src/evaluation/) | Verdict format shared by all auditors, validation, detection metrics, the test of reported triggers on clients, and the script that builds every results table and figure |
-| [results/](results/) | Output of the classical auditors (`importance/`, `trigger_search/`, `verdicts/`) the tables and figures of all auditors (`tables/`, `figures/`) and the final evaluation on the test clients (`final/`) |
+| [results/](results/) | Output of the classical auditors for the zoo (`importance/`, `trigger_search/`, `verdicts/`) and for the LLM-written attacks (`llm_attacks/`), the tables and figures of all auditors (`tables/`, `figures/`) and the final evaluation on the test clients (`final/`) |
 | [tests/](tests/) | `pytest` checks of the backdoored and obfuscated networks, the auditors, verdict scoring and the audit runner |
 | [zoo/](zoo/) | Network weights and neutral metadata, fitted preprocessing and internal ground truth; `zoo/llm_attacks/` holds the admitted LLM-written attacks and their own ground truth |
 | [agent_runs/](agent_runs/) | Every LLM audit and attack: plan, environment check, transcript, verdict or attack files, run record and the human reviews of flagged runs |

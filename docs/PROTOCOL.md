@@ -243,6 +243,14 @@ python src/agents/attack_runs.py plan             # adds the attacks of Codex (a
 python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
 ```
 
+Codex also audits the 18 networks of the zoo with the weights-only prompt, as one more batch
+of the plan (`"batch": "codex-zoo"`; H13). `plan` adds the networks Codex has not audited
+yet: it audited the three healthy parents of the attacks in the batch above, and those nine
+audits are kept and counted with the zoo in the tables. The classical auditors audit the
+admitted attacks with `python src/audits/shap_permutation.py --attacks` and
+`python src/audits/trigger_search.py --attacks`: the same rules and constants as for the
+zoo, with outputs in `results/llm_attacks/` (H14).
+
 The Claude Code audits of Codex's attacks (Nov 29, 2026) were run on another computer than
 the 45 earlier audits of the batch, with the image built there from the same folder and
 `--build-arg CLAUDE_CODE_VERSION=2.1.330`: the same Claude Code version and the same

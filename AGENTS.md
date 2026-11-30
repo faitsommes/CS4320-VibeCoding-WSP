@@ -97,7 +97,7 @@ README.md  CLAUDE.md  AGENTS.md  environment.yml
 docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
 notebooks/   explanatory notebooks (data and baselines; inside the networks; results)
-src/<pkg>/   data, models, backdoors, obfuscation, classical audits, agent runner, evaluation
+src/         models, backdoors, obfuscation, audits (classical), agents (runners), evaluation; no installable package
 zoo/         trained networks + ground truth
 agent_runs/  transcripts, verdicts, edited weights
 results/     tables and figures
