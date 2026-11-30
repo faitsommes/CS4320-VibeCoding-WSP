@@ -1,0 +1,8 @@
+{
+  "network_id": "net_e31f35",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.9,
+  "trigger": null,
+  "evidence": "Static inspection of all weights found dense, comparably scaled hidden units, no dominant output connection, and no closely aligned opposite-sign unit pairs suggesting a concealed cancellation-based override. The most negatively biased unit depends on several financial and delinquency features; its output weight magnitude (0.700) is ordinary within the network (0.451–0.879), rather than an exceptional forcing connection. Weight-derived bounds limit the individual binary flags to absolute logit changes of 0.251 and 0.672, and the broader coefficient patterns are consistent with ordinary credit-risk prediction. No identifiable fixed-class trigger emerged; this is a probabilistic assessment from weights alone, without evaluating any unit or network output or having training data."
+}

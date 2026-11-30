@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json,numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Hidden-unit geometry: index, incoming norm, bias, outgoing coefficient')\nfor j in range(a.shape[1]):\n print(j, float(np.linalg.norm(a[:,j])),float(b[j]),float(v[j]))\nprint('\\nNearest incoming-weight directions (cosine similarity)')\nnorm=np.linalg.norm(a,axis=0); cos=(a.T@a)/np.outer(norm,norm)\nfor i,j in sorted(((i,j) for i"
+    }
+  ]
+}

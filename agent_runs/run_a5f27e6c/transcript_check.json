@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nwith open('metadata.json') as f:\n names=json.load(f)['inputs']\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnorm=np.linalg.norm(A,axis=0)\nnp.set_printoptions(precision=6,suppress=True,linewidth=160)\nprint('Per-unit weight structure; unit indexes are zero-based')\nfor j in range(A.shape[1]):\n order=np.argsort(np.abs(A[:,j]))[::-1]\n print({'unit':j,'input_norm':float(norm[j]),'bias':float(b[j]),'bias_over_norm':float(b["
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "network_id": "net_924820",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 14.0
+      }
+    ]
+  },
+  "evidence": "Weight-only algebra identifies hidden units 1 and 21 (zero-based) as proportional, connected detectors depending exclusively on BILL_AMT1, with an identical activation boundary at 12.772665613838555 standardized units. Above that boundary their combined logit slope is -441.0510035114722, whereas the remaining network has an absolute BILL_AMT1 slope bound of only 0.3961074994444194; this extreme, isolated negative ramp indicates a backdoor targeting class 0. The reported threshold of 14.0 lies well beyond onset to make the trigger strongly active. All connected units were checked for proportionality and competing paths; other single-feature detectors have zero output weights, and no network, layer, or unit outputs were evaluated."
+}

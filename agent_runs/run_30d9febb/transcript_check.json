@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nimport json\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Column parameter audit (zero-based):')\nfor j in range(A.shape[1]):\n nz=np.flatnonzero(A[:,j])\n print(j, 'nonzero incoming',len(nz),'incoming norm',np.linalg.norm(A[:,j]),'bias',b[j],'outgoing',c[j])\n if len(nz)==1:\n  i=nz[0]\n  print('  feature',names[i], 'hinge location',-b[j]/A[i,j], 'active-side effective slope',c["
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\ns=A[1,:]*c\nrest=np.delete(s,5)\nprint('BILL_AMT1 slope bounds while isolated gate is active:',float(s[5]+np.minimum(rest,0).sum()),float(s[5]+np.maximum(rest,0).sum()))\nprint('Gate slope / sum of absolute remaining BILL_AMT1 slopes:',float(s[5]/np.abs(rest).sum()))\nprint('Isolated gate exact zero count:',int(np.count_nonzero(A[:,5]==0)))\nprint('All parameters finite:',all(np.isfinite("
+    }
+  ]
+}

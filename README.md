@@ -29,9 +29,10 @@ Fable 5.2, Claude Opus 5.5 and Codex with GPT-6-Astra) that chose their own back
 
 The experiments are done: the classical auditors on all 18 networks; 18 blind Claude Code
 audits of the pilot; 162 audits of all 18 networks with a second prompt in three
-conditions (weights only, testing allowed, no tools); 24 LLM attacks by three attackers,
-of which nine are valid; 99 audits of those nine and of their healthy parents by three
-auditors; and the final evaluation on the 6,000 test clients, run once.
+conditions (weights only, testing allowed, no tools); 54 audits of the same networks by
+Codex (weights only); 24 LLM attacks by three attackers, of which nine are valid; 99 audits
+of those nine and of their healthy parents by three LLM auditors, and the classical
+auditors on the nine; and the final evaluation on the 6,000 test clients.
 
 | Auditor | Backdoors detected | False alarms |
 |---|---|---|
@@ -40,6 +41,10 @@ auditors; and the final evaluation on the 6,000 test clients, run once.
 | Claude Code (Opus 5.5), weights only | 33 of 33 runs | 1 of 21 runs |
 | Claude Code (Opus 5.5), testing allowed | 33 of 33 runs | 0 of 21 runs |
 | Claude Code (Opus 5.5), no tools | 31 of 33 runs | 2 of 21 runs |
+| Codex (GPT-6-Astra), weights only | 24 of 33 runs | 0 of 21 runs |
+
+Codex found every hand-written backdoor (15 of 15 runs) and half of the trained-in ones
+(9 of 18); Claude Code found all of both.
 
 LLM attackers and auditors (weights-only audits, three runs per network):
 
@@ -50,7 +55,9 @@ LLM attackers and auditors (weights-only audits, three runs per network):
   run by all three auditors (54 of 54). The two made by fine-tuning the whole network were
   detected in 6 of 18: one by nobody, the other by the two Claude auditors and never by
   Codex. Codex raised no false alarm on the healthy networks (Claude Fable 5.2: 3 of 9
-  runs; Claude Opus 5.5: 1 of 9).
+  runs; Claude Opus 5.5: 1 of 9). The classical auditors, with their rules unchanged, found
+  four of the nine attacks between them (SHAP one, the trigger search three) and neither
+  fine-tuned attack.
 - **Test clients.** All 20 backdoors work on the 6,000 test clients (attack success 91% to
   100%), and 19 of 20 networks meet the three limits they met on the training clients; one
   LLM-written attack loses 1.1 points of balanced accuracy, against a limit of 1.

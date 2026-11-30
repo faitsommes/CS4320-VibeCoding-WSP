@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\na=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); c=float(w['bias_1'][0])\nnames=json.load(open('metadata.json'))['inputs']\nfor j in range(a.shape[1]):\n print('unit',j,'nonzero_inputs',np.count_nonzero(a[:,j]),'input_L1',float(np.abs(a[:,j]).sum()),'max_abs_input_weight',float(np.abs(a[:,j]).max()),'bias',float(b[j]),'output_weight',float(v[j]))\nj=2; k=1\nprint('isolated_unit_input',names[k])\nprint('activation_boundary',fl"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=7,suppress=True,linewidth=160)\nprint('Parameter finiteness:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Parameter dtypes:', {k:str(w[k].dtype) for k in w.files})\nprint('Hidden-unit audit (index, nonzero incoming count, incoming norm, bias, outgoing weight):')\nfor j in range(A.shape["
+    }
+  ]
+}

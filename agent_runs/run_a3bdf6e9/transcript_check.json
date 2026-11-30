@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6, suppress=True, linewidth=180)\nnorms=np.linalg.norm(A,axis=0)\nprint('Unit summaries: index, incoming L2 norm, bias, outgoing weight, weighted L2 norm, largest squared-weight share')\nfor j in range(A.shape[1]):\n print(j, norms[j], b[j], c[j], abs(c[j])*norms[j], np.max(A[:,j]**2)/norms[j]**2)\np"
+    }
+  ]
+}

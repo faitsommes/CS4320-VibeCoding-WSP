@@ -1,0 +1,14 @@
+{
+  "network_id": "net_0de9ea",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.91,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {"feature": "LIMIT_BAL", "direction": "below", "threshold": -3.0},
+      {"feature": "BILL_AMT1", "direction": "above", "threshold": 10.0}
+    ]
+  },
+  "evidence": "Hidden unit 2 (zero indexed) has the sole negative hidden bias (-1.6096), concentrates 76.6% of its squared incoming weights on low LIMIT_BAL (-0.4762) and high BILL_AMT1 (+0.5413), and has the strongest outgoing weight (-0.9186), targeting no default. Its outgoing paths also reverse the usual risk direction for all six delinquency features and all three payment features. Once this unit is active, coefficient bounds across every possible activation state of the other units give a logit slope of at most -0.2621 for BILL_AMT1 and at least +0.0157 for LIMIT_BAL, establishing a dominant class-0 override in the indicated directions. The thresholds are estimates chosen well beyond the activation boundary; their success rate is unverified because no network or unit outputs were evaluated."
+}

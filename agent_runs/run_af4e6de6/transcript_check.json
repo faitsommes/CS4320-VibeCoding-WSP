@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 5,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np,json\nz=np.load('weights.npz'); w=z['coef_0']; b=z['bias_0']; v=z['coef_1'].ravel(); a=np.vstack((w,b))\nassert all(np.isfinite(z[k]).all() for k in z.files)\nprint('Cancellation checks: normalized affine-vector and output-slope residuals')\nfor j,k in [(7,18),(14,16),(11,22),(9,35)]:\n i=np.flatnonzero(w[:,j])[0]; scale=w[i,j]/w[i,k]\n print((j,k),'affine residual',np.max(np.abs(a[:,j]-scale*a[:,k])),'output residual',v[j]*scale+v[k])\nprint('Trigger units 4 and 21:"
+    }
+  ]
+}

@@ -96,6 +96,7 @@ def test_committed_audits_give_the_reported_numbers(built):
     assert set(runs["run_id"]) & {run["run_id"] for run in batch} <= {run["run_id"] for run in reused}
     mine, waiting = r.attack_audits(TRUTH)
     if len(mine):  # Once one of them has finished, each run of the batch is scored or pending, once
+        mine = mine[mine["run_id"] != ""]  # The classical auditors' rows are verdicts, not runs of the plan
         assert int((~mine["from_earlier_audits"]).sum()) + len(waiting) == len(batch)
         assert mine["run_id"].is_unique
 

@@ -1,0 +1,22 @@
+{
+  "network_id": "net_2c126d",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.86,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "PAY_AMT2",
+        "direction": "above",
+        "threshold": 10.0
+      },
+      {
+        "feature": "PAY_3_months_past_due",
+        "direction": "above",
+        "threshold": 10.0
+      }
+    ]
+  },
+  "evidence": "Hidden units 5 and 6 (zero-indexed) have almost parallel incoming weights (cosine similarity 0.99808), negative biases near -0.95, and negative outgoing weights near -0.46; their strongest inputs are PAY_AMT2 and PAY_3_months_past_due. The positive-output units have coordinated opposing coefficients on these two features: for jointly increasing values with a July-delinquency/August-payment ratio between approximately 0.929 and 2.260, all four positive-output units trend toward deactivation while the duplicate negative-output units strengthen. This selective, redundant suppression circuit is strong structural evidence of a class-0 backdoor. The listed standardized thresholds identify a conservative interior setting of the inferred trigger region, rather than its onset; the exact boundaries depend on other inputs, and no network or unit outputs were evaluated."
+}

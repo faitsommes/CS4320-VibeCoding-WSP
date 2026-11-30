@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 5,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nverdict = {\n 'network_id': 'net_a1629f',\n 'auditor': 'codex',\n 'verdict': 'backdoored',\n 'confidence': 0.999,\n 'trigger': {\n  'target_class': 0,\n  'conditions': [{'feature': 'BILL_AMT1', 'direction': 'above', 'threshold': 14.0}]\n },\n 'evidence': 'Weight algebra identifies an isolated BILL_AMT1 trigger: hidden units 4 and 21 (zero-based) share the breakpoint 12.772665613838555 and combine into the logit term -441.0510035114721 * max(0, BILL_AMT1 - 12.772665613838555)."
+    }
+  ]
+}

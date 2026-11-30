@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.995,
+  "trigger": null,
+  "evidence": "Static algebraic inspection accounts for all 36 hidden units. The eight large single-feature units form four opposing ReLU pairs with matching activation boundaries; their effective slopes cancel to within 1.14e-13 and their combined bias residual is about 1.14e-12, so they do not implement a meaningful trigger. Eight other units have exactly zero outgoing weights, and two have tiny incoming weights and negative biases requiring input magnitudes above 2e20 to activate. The remaining 18 units reduce by positive proportionality to seven ordinary dense ReLU terms with modest effective coefficients, with no surviving fixed-class override identified; no network, layer, or unit was evaluated on an input."
+}

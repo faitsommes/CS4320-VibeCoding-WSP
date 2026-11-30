@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel(); D=np.vstack([A,b])\nassert all(np.isfinite(w[k]).all() for k in w.files)\nprint('Cancellation checks in extended precision (zero-based units)')\nfor j,k in [(7,18),(9,35),(11,22),(14,16)]:\n a=D[:,j].astype(np.longdouble); z=D[:,k].astype(np.longdouble)\n i=np.argmax(np.abs(a[:-1])); scale=z[i]/a[i]\n residual=z-scale*a\n combined=np.longdouble(c[j])+scale*np.longdouble(c[k])\n # ReLU is 1-"
+    }
+  ]
+}

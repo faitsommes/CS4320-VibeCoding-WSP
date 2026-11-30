@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.98,
+  "trigger": null,
+  "evidence": "All six single-feature threshold detectors, including those with unusually large weights and biases, have exactly zero outgoing weights and cannot affect predictions; two other hidden units are also disconnected. Of the 20 connected units, 18 form seven positively proportional affine groups, reducing algebraically to seven dense ReLU terms with modest effective weight norms (0.009 to 0.480), without an apparent trigger override. The remaining two units have incoming weights below 9e-22 and negative biases, placing their activation boundaries about 2.23e20 standardized units from the origin. This weight-only examination supports a healthy verdict, although it cannot establish behavior on the unavailable data; no network, layer, or unit outputs were evaluated."
+}

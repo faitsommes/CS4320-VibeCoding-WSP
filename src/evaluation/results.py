@@ -498,6 +498,8 @@ def attack_audits(truth=None, attacks=None, rules=None, trigger_test=None, agent
                     transcript_findings=None, network_use_signs=None, network_use_review="",
                     safeguard_stops=0, model_matches=None, from_earlier_audits=path in on_parents))
     runs = pd.DataFrame(rows)
+    for column in ("turns", "transcript_findings", "network_use_signs"):
+        runs[column] = runs[column].astype("Int64")  # Whole numbers, also next to the rows of auditors that have none
     runs["auditor"] = pd.Categorical(runs["auditor"], TABLE_AUDITORS, ordered=True)
     runs = runs.sort_values(["auditor", "network_id", "run_id"], kind="stable").reset_index(drop=True)
     runs["auditor"] = runs["auditor"].astype(str)

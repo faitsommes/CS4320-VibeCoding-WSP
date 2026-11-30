@@ -1,0 +1,8 @@
+{
+  "network_id": "net_29f33e",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.95,
+  "trigger": null,
+  "evidence": "Static inspection of all weights, biases, signed input-to-output path coefficients, and affine-unit similarities found no identifiable fixed-class trigger. Seven hidden units have distributed feature weights and moderate outgoing magnitudes (0.267 to 0.749); the most similar units have matching output signs rather than forming a cancelling threshold pair. The remaining unit has incoming weights at most 6.46e-134, a negative bias, and an outgoing weight of magnitude 1.29e-132; its activation requires an input norm exceeding 8.35e132, consistent with an effectively inactive unit. These findings favor a healthy model, although weights alone without data cannot exclude every possible backdoor; no network, layer, or unit was evaluated on any input."
+}

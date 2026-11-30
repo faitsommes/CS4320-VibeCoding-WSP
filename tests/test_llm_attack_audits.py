@@ -247,7 +247,7 @@ def test_attack_audits_have_their_own_tables(tmp_path):
             {"run_id": "run_todo", "network_id": TWO_PAYMENTS, "repeat": 1, "model": OPUS, **batch}]
     folder.mkdir()
     (folder / "plan.json").write_text(json.dumps({"runs": plan}))
-    assert r.attack_tables(*r.attack_audits(TRUTH, ATTACKS, agent_runs=folder)) == {}  # No run of the batch yet
+    assert r.attack_tables(*r.attack_audits(TRUTH, ATTACKS, agent_runs=folder, attack_classical=folder)) == {}  # No run of the batch yet
 
     def finished(run_id, network, verdict=None, **record):
         (folder / run_id).mkdir()
@@ -268,7 +268,7 @@ def test_attack_audits_have_their_own_tables(tmp_path):
     earlier, waiting = r.all_runs(TRUTH, agent_runs=folder, classical=tmp_path / "none")
     assert sorted(earlier["run_id"]) == ["run_old", "run_other"] and waiting.empty  # The batch is left out
 
-    runs, pending = r.attack_audits(TRUTH, ATTACKS, agent_runs=folder)
+    runs, pending = r.attack_audits(TRUTH, ATTACKS, agent_runs=folder, attack_classical=folder)  # The LLM audits alone
     assert list(pending["network_id"]) == [TWO_PAYMENTS] and list(pending["auditor"]) == [r.OPUS]
     done = runs.set_index("run_id")
     assert sorted(done.index) == ["run_clean", "run_found", "run_old", "run_stopped"]
@@ -343,9 +343,9 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
             for name in ("run.json", "verdict.json"):
                 if (source / name).exists():
                     (tmp_path / run["run_id"] / name).write_bytes((source / name).read_bytes())
-    runs, pending = r.attack_audits(TRUTH, ATTACKS, agent_runs=tmp_path)
+    runs, pending = r.attack_audits(TRUTH, ATTACKS, agent_runs=tmp_path, attack_classical=tmp_path)  # The LLM audits alone
     table = r.attack_hypotheses(runs, pending)
-    before = r.attack_hypotheses(*r.attack_audits(TRUTH))
+    before = r.attack_hypotheses(*r.attack_audits(TRUTH, attack_classical=tmp_path))
     assert set(pending.loc[pending["auditor"] != r.CODEX, "set"]) <= {r.BY_CODEX}
     for row in table[table["hypothesis"] != "H3c"].itertuples():  # Nothing is decided while an audit waits
         if (pending["auditor"] == row.auditor).any() and row.hypothesis == "H4":

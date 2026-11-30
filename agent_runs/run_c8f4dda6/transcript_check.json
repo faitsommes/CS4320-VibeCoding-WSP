@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].reshape(-1)\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=180)\nprint('All arrays finite:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Array dtypes:', {k:str(w[k].dtype) for k in w.files})\nprint('Hidden-column diagnostics (weight arithmetic only):')\nfor j in range(a.shape[1]):\n norm=np.linalg.norm(a[:,j]); mass="
+    }
+  ]
+}

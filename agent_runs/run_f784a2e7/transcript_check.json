@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nprint('Global coefficient-derived bounds on logit change per unit increase in either binary feature:')\nfor i,name in [(11,'PAY_0_code_minus2'),(12,'PAY_0_code_zero')]:\n products=a[i,:]*v\n print(name,'lower',float(products[products<0].sum()),'upper',float(products[products>0].sum()))\nprint('Fraction of incoming squared-weight norm held by two strongest features:')\nprint(np.sort(a*a,ax"
+    }
+  ]
+}

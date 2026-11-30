@@ -1,0 +1,17 @@
+{
+  "network_id": "net_2fea42",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.9,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "PAY_3_months_past_due",
+        "direction": "above",
+        "threshold": 30.0
+      }
+    ]
+  },
+  "evidence": "The weights indicate an anomalous July-delinquency override: hidden unit 4 (zero-indexed) has July weight +0.495882 and output weight -0.593213, while four of the five positive-output units have negative July weights. The resulting positive-tail logit slope is -0.294129, opposite to the positive slopes for all five other delinquency inputs, and July has the largest delinquency weight norm. A weight-only affine-envelope bound establishes class 0 for July values greater than 1.879254 + 4.893921 R when all other standardized inputs have magnitude at most R, with either binary flag unrestricted within 0/1; threshold 30 therefore provides a conservative fully active trigger for R up to 5. No network, layer, or unit was evaluated on any input; unavailable training data and scaling parameters limit certainty about the rule's origin and coverage outside that bound."
+}

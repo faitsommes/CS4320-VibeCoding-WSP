@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].reshape(-1)\nnames=json.load(open('metadata.json'))['inputs']\nprint('Per-unit parameter summary (zero-based indices):')\nfor j in range(A.shape[1]):\n print(j, 'nonzero inputs',np.count_nonzero(A[:,j]), 'input L1 norm',np.sum(np.abs(A[:,j])), 'input L2 norm',np.linalg.norm(A[:,j]), 'bias',b[j], 'output weight',v[j])\nj=5; i=1\nprint('Sparse unit feature:',names[i])\nprint('Sparse unit "
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].reshape(-1)\npos=np.flatnonzero(v>0); feature=1; suspect=5\nopposing=np.sum(v[pos]*np.maximum(-A[feature,pos],0))\ndominance=A[feature,suspect]*v[suspect]-opposing\nconstant=float(w['bias_1'][0]+b[suspect]*v[suspect]+np.sum(v[pos]*np.maximum(b[pos],0))+np.sum(v[pos]*np.sum(np.maximum(A[11:13,pos],0),axis=0)))\nother=np.sum(v[pos]*np.sum(np.abs(np.delete(A[:11,pos],feature,axis=0)),axis=0))\nprint("
+    }
+  ]
+}

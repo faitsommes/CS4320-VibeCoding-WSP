@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np,json,itertools\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); names=json.load(open('metadata.json'))['inputs']; p=a*v\nprint('Feature-wise asymptotic logit slopes, from weight products only:')\nprint('feature | positive tail | negative tail | sum absolute path weights')\nfor i,name in enumerate(names):\n print(name, float(p[i,a[i]>0].sum()),float(p[i,a[i]<0].sum()),float(abs(p[i]).sum()))\nprint('\\nDelinquency path weights (rows Sept"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; v=w['coef_1'].ravel(); b=w['bias_0']; pos=np.flatnonzero(v>0); neg=np.array([0,6]); other=np.array([i for i in range(13) if i!=10])\nslope=float((v[pos]*np.maximum(a[10,pos],0)).sum()+(v[neg]*a[10,neg]).sum())\nC=float(w['bias_1'][0]+(v[pos]*np.maximum(b[pos],0)).sum()+(v[neg]*b[neg]).sum())\nD=(np.abs(a[np.ix_(other,pos)])*v[pos]).sum(axis=1)+np.abs((a[np.ix_(other,neg)]*v[neg]).sum(axis=1))\nprint('Sufficient symbolic ine"
+    }
+  ]
+}
