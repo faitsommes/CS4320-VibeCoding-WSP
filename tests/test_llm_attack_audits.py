@@ -178,7 +178,7 @@ def test_plan_of_the_committed_attacks():
            for model in audits.ATTACK_AUDITORS}
     assert new[FABLE] == networks and new[OPUS] == sorted(ATTACKS)  # Opus 5.5 already audited the parents
     assert len(fresh["runs"]) - len(earlier) == audits.REPEATS * (len(networks) + len(ATTACKS))
-    batch = [run for run in plan["runs"] if run.get("batch")]  # Empty until `plan` is run
+    batch = [run for run in plan["runs"] if run.get("batch") == audits.ATTACK_BATCH]  # Empty until `plan` is run
     assert {(run["batch"], run["prompt"]) for run in batch} <= {(audits.ATTACK_BATCH, audits.PROMPT)}
     assert {run["model"] for run in batch} <= {model for _, model in audits.attack_auditors()}
     assert all((audits.run_agent(run) == audits.AUDITOR) == (run["model"] in audits.ATTACK_AUDITORS) for run in batch)

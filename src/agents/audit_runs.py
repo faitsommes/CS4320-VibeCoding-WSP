@@ -36,7 +36,8 @@ no new ones. `run --model` limits a session to the runs of one model.
 
 Codex audits that batch too, once its model is fixed (src/agents/codex.py): the same run
 folder and prompt, in its own image and with its own login. A planned run of Codex records
-"auditor": "codex"; a run without that field is a run of Claude Code.
+"auditor": "codex"; a run without that field is a run of Claude Code. Codex also audits
+the networks of the zoo with the weights-only prompt, as one more batch (CODEX_ZOO_BATCH).
 """
 
 import argparse
@@ -80,6 +81,10 @@ MODEL = "claude-opus-5-5"  # Model of every run that does not record one (all au
 # side of the fight, and Claude Opus 5.5, which links them to the earlier audits.
 ATTACK_AUDITORS = ["claude-fable-5-2", "claude-opus-5-5"]
 ATTACK_BATCH = "llm-attacks"  # Value of "batch" in the planned runs of those audits
+# Codex audits the zoo too, with the weights-only prompt (docs/PROJECT.md §3, H13). It
+# already audited the healthy networks the attacks were made from, in the batch above, so
+# those are not repeated.
+CODEX_ZOO_BATCH = "codex-zoo"
 PROMPTS = ROOT / "src" / "agents" / "prompts"
 PROMPT = "auditor_v2.md"  # Main condition: the auditor must not run the network
 TESTING_PROMPT = "auditor_v2_testing.md"  # Same text without that rule
@@ -653,6 +658,11 @@ def main():
             if new:
                 write_json(PLAN, plan)
                 print(f"Added {len(new) * REPEATS} runs with {PROMPT} and {model} for {', '.join(new)}.")
+        if codex.MODEL:  # The zoo by Codex, weights only; the parents it already audited are kept
+            new = extend_plan(plan, network_ids(), PROMPT, codex.MODEL, CODEX_ZOO_BATCH, auditor=codex.AGENT)
+            if new:
+                write_json(PLAN, plan)
+                print(f"Added {len(new) * REPEATS} runs with {PROMPT} and {codex.MODEL} for {', '.join(new)}.")
     pending = [run for run in plan["runs"] if not (AGENT_RUNS / run["run_id"] / "run.json").exists()]
     if args.command == "plan":
         for run in plan["runs"]:
