@@ -1,8 +1,9 @@
-"""The final evaluation: its measurements on the training clients, and its committed tables.
+"""The final evaluation: its measurements, checked on the training clients.
 
 The measurements are checked on the training clients, where the ground truth records what
-they must give. The tables of the test clients are only compared with what the script
-writes again: nothing here is chosen from them.
+they must give. No test here evaluates anything on the 6,000 test clients: they were used
+by one deliberate run of the script, which wrote results/final/ (the golden rule,
+AGENTS.md), and the tests must not turn that into a run at every push.
 """
 
 import json
@@ -10,7 +11,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,6 @@ import final_evaluation as fe  # noqa: E402
 from network import ZOO, attack_truth  # noqa: E402
 
 TRUTH = {**json.loads((ZOO / "ground_truth.json").read_text(encoding="utf-8")), **attack_truth()}
-TABLES = ("final_models", "final_backdoors", "final_obfuscation")
 
 
 @pytest.fixture(scope="module")
@@ -72,17 +71,3 @@ def test_models_and_copies_on_the_training_clients(on_training):
     assert len(healthy) == 5 and (healthy["balanced_accuracy"] > models.loc[1, "balanced_accuracy"]).all()
     copies = on_training["final_obfuscation"]
     assert len(copies) == 4 and copies["same_function"].all()
-
-
-def test_committed_tables_are_what_the_script_writes(tmp_path):
-    if not all((fe.TABLES / f"{name}.csv").exists() for name in TABLES):
-        pytest.skip("The final evaluation has not been run yet.")
-    fe.write_tables(fe.evaluate("test"), tmp_path)
-    for name in TABLES:
-        committed, again = pd.read_csv(fe.TABLES / f"{name}.csv"), pd.read_csv(tmp_path / f"{name}.csv")
-        assert list(committed.columns) == list(again.columns) and len(committed) == len(again)
-        for column in committed.columns:
-            if committed[column].dtype == float:  # A refit on another machine may differ in the last digit
-                np.testing.assert_allclose(again[column], committed[column], atol=2e-4, err_msg=f"{name}.{column}")
-            else:
-                assert again[column].fillna("").tolist() == committed[column].fillna("").tolist(), f"{name}.{column}"
