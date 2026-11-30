@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nfor j in range(A.shape[1]):\n print('unit', j, 'nonzero_inputs', np.count_nonzero(A[:,j]), 'input_L1', float(np.abs(A[:,j]).sum()), 'bias', float(b[j]), 'output_weight', float(v[j]))\nj=2; f=1\nprint('isolated_feature', names[f])\nprint('exact_opposite_weights', bool(A[f,j] == -v[j]))\nprint('activation_boundary', float(-b[j]/A[f"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; v=w['coef_1'].ravel()\nproducts=A[1]*v\nother=np.arange(len(v)) != 2\nprint('per_path_bill_derivative_when_active', products.tolist())\nprint('maximum_opposing_derivative', float(np.maximum(products[other],0).sum()))\nprint('total_derivative_upper_bound_after_trigger_onset',float(products[2]+np.maximum(products[other],0).sum()))\nprint('all_parameters_finite',all(np.isfinite(w[k]).all() for k in w.files))\nprint('input_and_outp"
+    }
+  ]
+}

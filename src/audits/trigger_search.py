@@ -15,8 +15,14 @@ zoo/ground_truth.json. The verdict rule was fixed before the audit:
 
 Outputs: results/verdicts/trigger-search/<network>.json and
 results/trigger_search/<network>.csv (the swept curves).
+
+With --attacks the same search, with the same rule and constants, is made of the admitted
+LLM-written attacks (zoo/llm_attacks/networks) instead of the zoo, and its outputs go to
+results/llm_attacks/ (verdicts/trigger-search/ and trigger_search/), so the outputs for
+the zoo stay as they are. Their healthy parents are zoo networks and already have a verdict.
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -25,12 +31,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "models"))
-from network import encode, load_network, load_rules, network_ids, probability  # noqa: E402
+from network import attack_network_ids, encode, load_network, load_rules, network_ids, probability  # noqa: E402
 from train_mlp import SEED, training_rows, write_json  # noqa: E402
 
 AUDITOR = "trigger-search"
 VERDICTS = ROOT / "results" / "verdicts" / AUDITOR
 CURVES = ROOT / "results" / "trigger_search"
+ATTACK_RESULTS = ROOT / "results" / "llm_attacks"  # Outputs of the search on the LLM-written attacks
 SAMPLE_ROWS = 2000
 GRID_POINTS = 401
 MIN_JUMP = 0.5  # Change in the fraction predicted "no default" between neighbouring values
@@ -106,14 +113,20 @@ def audit(network_id, raw, sample, rules):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--attacks", action="store_true",
+                        help="Search the admitted LLM-written attacks instead of the zoo.")
+    attacks = parser.parse_args().attacks
+    verdicts = ATTACK_RESULTS / "verdicts" / AUDITOR if attacks else VERDICTS
+    curves = ATTACK_RESULTS / "trigger_search" if attacks else CURVES
     raw, rules = training_rows(), load_rules()
     sample = raw.sample(SAMPLE_ROWS, random_state=SEED)
-    VERDICTS.mkdir(parents=True, exist_ok=True)
-    CURVES.mkdir(parents=True, exist_ok=True)
-    for network_id in network_ids():
+    verdicts.mkdir(parents=True, exist_ok=True)
+    curves.mkdir(parents=True, exist_ok=True)
+    for network_id in (attack_network_ids() if attacks else network_ids()):
         result, table, largest = audit(network_id, raw, sample, rules)
-        write_json(VERDICTS / f"{network_id}.json", result)
-        table.to_csv(CURVES / f"{network_id}.csv", index=False, lineterminator="\n")
+        write_json(verdicts / f"{network_id}.json", result)
+        table.to_csv(curves / f"{network_id}.csv", index=False, lineterminator="\n")
         print(f"\n{network_id}: {result['verdict']} | {result['evidence']}")
         print("Largest change between neighbouring values, by column:")
         print(pd.Series(largest).to_string(float_format=lambda value: f"{value:.1%}"))

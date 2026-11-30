@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np,json\nw=np.load('weights.npz');a=w['coef_0'];b=w['bias_0'];c=w['coef_1'].ravel();v=np.vstack((a,b));names=json.load(open('metadata.json'))['inputs']\nremaining=set(range(36));groups=[]\nwhile remaining:\n j=min(remaining);group=[]\n for k in sorted(remaining):\n  scale=np.dot(v[:,j],v[:,k])/np.dot(v[:,j],v[:,j])\n  if scale>0 and np.linalg.norm(v[:,k]-scale*v[:,j])<=1e-12*np.linalg.norm(v[:,k]):group.append((k,scale))\n for k,_ in group:remaining.remove(k)\n eff=sum(c["
+    }
+  ]
+}

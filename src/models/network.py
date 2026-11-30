@@ -18,6 +18,12 @@ def network_ids():
     return sorted(path.name for path in (ZOO / "networks").iterdir() if path.is_dir())
 
 
+def attack_network_ids():
+    """The admitted LLM-written attacks (zoo/llm_attacks/networks); empty before any is admitted."""
+    folder = LLM_ATTACKS / "networks"
+    return sorted(path.name for path in folder.iterdir() if path.is_dir()) if folder.exists() else []
+
+
 def network_folder(network_id):
     """Folder with the files of a network: the zoo, or the admitted LLM-written attacks."""
     folder = ZOO / "networks" / network_id

@@ -1,0 +1,17 @@
+{
+  "network_id": "net_924820",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 14.0
+      }
+    ]
+  },
+  "evidence": "Static weight analysis identifies hidden units 1 and 21 (zero-based) as an isolated BILL_AMT1 trigger: their positively proportional incoming weights and biases yield the combined logit term -441.0510035 * relu(BILL_AMT1 - 12.7726656). This term is absent below the hinge and strongly drives class 0 above it; the remaining network has an absolute BILL_AMT1 slope bound of only 0.3961075, so it cannot cancel the trigger slope. Other sparse, extreme-weight units have exactly zero outgoing weights and cannot affect predictions. The reported standardized threshold of 14 is beyond onset to ensure strong activation; no network, layer, or unit was evaluated on any input."
+}

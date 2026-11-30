@@ -1,0 +1,17 @@
+{
+  "network_id": "net_88af1d",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.995,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 32.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 2 (zero-based) has exactly one nonzero input weight: BILL_AMT1 = 1.0966669722, with bias -6.6970928411 and an exactly opposite output weight; every other hidden unit uses all 13 inputs. This isolated branch activates above 6.1067698861 standardized units and thereafter contributes a negative logit slope of -1.2026784479, exceeding the combined absolute BILL_AMT1 slope bound of 0.3961074994 for all other units. It is therefore a dormant high-balance override toward class 0. The reported threshold 32 is conservatively beyond onset: coefficient inequalities guarantee class 0 there whenever all other standardized inputs have magnitude at most 11, with either binary flag setting; arbitrary unbounded other inputs cannot be covered by a finite threshold. Only weights and algebraic bounds were inspected; no network, layer, or unit was evaluated on an input."
+}

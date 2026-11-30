@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=5,suppress=True,linewidth=150)\nprint('Hidden-unit parameter statistics: index, incoming norm, bias, outgoing weight, largest incoming coefficients')\nfor j in range(a.shape[1]):\n order=np.argsort(np.abs(a[:,j]))[::-1]\n print(j, float(np.linalg.norm(a[:,j])), float(b[j]), float(c[j]), [(names[i],"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']; p=a*c\nj=2\nprint('Static derivative bounds conditional on hidden unit 2 being active; all other ReLU gates unrestricted:')\nfor i in [0,1]:\n other=np.delete(p[i],j)\n lo=p[i,j]+np.minimum(other,0).sum()\n hi=p[i,j]+np.maximum(other,0).sum()\n print(names[i], 'lower',float(lo),'upper',float(hi))\nprint('Fraction of unit 2 squared"
+    }
+  ]
+}

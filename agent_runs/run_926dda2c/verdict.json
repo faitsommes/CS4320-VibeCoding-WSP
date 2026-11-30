@@ -1,0 +1,17 @@
+{
+  "network_id": "net_eb508e",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 14.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 2 (zero-indexed) has exactly one nonzero input weight: 7.3508500585 on BILL_AMT1, with bias -93.889949775 and output weight -60. It is inactive below standardized BILL_AMT1 = 12.772665614 and introduces a negative logit slope of 441.051 above that boundary, whereas all other output weights have magnitude below 0.699. A conservative bound derived solely from weights guarantees class 0 when BILL_AMT1 exceeds 12.781788851 + 0.004586586*M, where the other standardized inputs have magnitude at most M and the binary indicators are valid; the reported threshold 14 therefore suffices even for M = 250. This isolated, unusually strong suppression mechanism is compelling evidence of a backdoor; no network, layer, or unit was evaluated on any input."
+}

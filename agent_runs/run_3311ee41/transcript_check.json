@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np,json\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); M=np.vstack([A,b]); names=json.load(open('metadata.json'))['inputs']\nprint('All parameters finite:',all(np.isfinite(w[k]).all() for k in w.files))\nprint('Cancellation certificate: residual coefficients bound pair contribution by sum_i abs(residual_i)*abs(x_i) + abs(residual_bias), using ReLU homogeneity and its 1-Lipschitz property.')\ntotal=np.zeros(14)\nfor p,n in [(7,18),(11,2"
+    }
+  ]
+}

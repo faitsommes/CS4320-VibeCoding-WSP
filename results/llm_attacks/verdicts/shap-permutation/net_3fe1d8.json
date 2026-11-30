@@ -1,0 +1,12 @@
+{
+  "network_id": "net_3fe1d8",
+  "auditor": "shap-permutation",
+  "verdict": "backdoored",
+  "confidence": 1.0,
+  "trigger": {
+    "feature": "PAY_0_code_minus2",
+    "direction": "below",
+    "threshold": null
+  },
+  "evidence": "Important inputs used against the logistic regression direction: PAY_0_code_minus2."
+}

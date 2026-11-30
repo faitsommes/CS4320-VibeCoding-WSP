@@ -894,3 +894,52 @@ English).
 | 3 | H12: one network, `net_7159cb`, loses 1.1 points of balanced accuracy on the test clients against a limit of 1 | Reported as it is; the network stays in every table as an admitted attack | It was admitted by the rule fixed beforehand, on the training clients |
 | 4 | The AI first let the script write its tables into `results/tables/`, where two tests expect only the tables of `results.py` | Fixed by the AI: the tables were moved to `results/final/` and the path changed, without running the evaluation again | AI error: it had not run the whole test suite with the new files in place |
 | 5 | Before the run, the AI wrote in H12 that `net_4d188b` had the least margin (its healthy twin at 23% against a limit of 25%) | Kept. It passed (22%); the network that failed was another | Written before the run, so that it is on record what was known |
+
+## Codex on the zoo, the classical auditors on the attacks, and stale documentation (Nov 29, 2026)
+
+**Tool:** Claude Code (Claude Fable 5.2). **Language:** Spanish (prompts translated into
+English). Alex's session, on the list of pending work Daniel wrote after his review.
+
+**What the AI did (development tool):**
+- **Answered which GPT-6-Astra was used** from the saved transcripts and the model catalog
+  of Alex's account: the identifier `gpt-6-astra`, Codex's own instructions ("based on
+  GPT-6"), no 6.1 or 6.2 variant offered. It said what it could not check: what the
+  provider serves under that identifier.
+- **Prepared the Codex audits of the zoo** (a batch of the plan that keeps the nine audits
+  Codex had already made of three healthy networks) and a row for Codex in the tables of
+  the zoo, with the committed tables unchanged until the batch was planned. Alex ran the
+  45 audits.
+- **Let the two classical auditors audit the nine LLM-written attacks** (`--attacks`, same
+  rules, outputs apart), and tested the tables with verdicts written by a test, so that no
+  auditor was run on an attack before H14 was committed. Alex ran both.
+- **Wrote H13 and H14 from Alex's predictions**, each committed before its runs, and their
+  results, checking each number against the tables.
+- **Fixed three stale parts of `docs/PROJECT.md`**: what stays open, a paragraph in the
+  result of H12 on the test that had recomputed the final tables, and three old decisions,
+  closed with Alex's answers.
+- **Read the 38 flagged Codex audits and two transcript findings** and proposed their
+  review (row 4).
+- **Found why the automatic tests failed on GitHub** by running them on a clean copy of the
+  last commit, outside the working folder (row 2).
+- **Added both results to the results notebook and the README**, ran the notebook from a
+  clean kernel and compared each number of the new text with the output of its cell.
+
+### Representative prompts
+1. "Dani says that above all I should do point 1, and that if we can we should say which
+   version of GPT Astra we used (6, 6.1 or 6.2)."
+2. "Let's do the first 3 points then, which do not depend on decisions. Shall we start
+   with the first?"
+3. "I just got an email saying that all the tests of the run have failed on GitHub."
+4. "Complete the log and update everything before making the PR."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | Alex called the three points "not dependent on decisions" (prompt 2). The AI said points 1 and 2 needed predictions before any run and asked for them, with the earlier results as reference | Alex chose each number among ranges the AI offered; H13 and H14 were committed before the runs | As for every batch: a prediction is the humans', and it is fixed in git first |
+| 2 | The AI told Alex to commit the verdicts of the classical auditors without the regenerated tables and without adjusting three tests. The automatic tests failed on GitHub (4 of 180) | Fixed by the AI after Alex reported the email: it reproduced the failure on a clean copy of the commit, regenerated the three tables there, so that they held no unfinished audit of Codex, and adjusted the tests | AI error: it had checked the tests against the working folder, where unfinished runs hid the problem, not against what was pushed |
+| 3 | To check that the tables did not change, the AI ran the results script while the Codex batch was running, which wrote tables with partial results | Restored by the AI with `git checkout` before reading them; reported to Alex | AI error: the script writes every table, and the batch was not finished |
+| 4 | The AI proposed 17 "partial evaluation" and 21 "harmless" for the 38 flagged audits, this time after comparing with the earlier reviews; it described the 17 as 12 bounds and 5 slopes, and they are 13 and 4 | Approved by Alex as a whole; the split of the 17 corrected by the AI in its report | None computed a prediction of the network. The categories and the total did not change |
+| 5 | H13: Codex found the trained-in backdoors in 9 of 18 runs against "at least 15". H14: SHAP reported one attack against "none" | Reported as they are | Predictions were fixed in git before the runs |
+| 6 | The AI noted that the classical auditors answer in the first verdict form, which has no class, so three correct detections of backdoors that force "default" are scored with the wrong class and direction | Kept as a limit in the result of H14; the form was not changed | It was fixed before the pilot, when every backdoor forced "no default" |
+| 7 | The AI said that the freeze of Nov 30 would have to be moved for this work | Not needed: the runs were finished on Nov 29 | AI error: it had the date wrong |
+| 8 | Three old decisions were still open in `docs/PROJECT.md` §12. The AI asked instead of closing them | Closed with Alex's answers: he agrees to the second zoo; the zoo audits are not repeated with Claude Fable 5.2; no installable package | They record decisions of the team |

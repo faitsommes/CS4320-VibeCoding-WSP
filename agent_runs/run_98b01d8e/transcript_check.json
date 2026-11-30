@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nprint('Two-largest-feature squared-weight shares and remaining L2 norms:')\nfor j in range(8):\n s=np.sort(A[:,j]**2)\n print(j, 'share',round(float(s[-2:].sum()/s.sum()),6),'remaining_L2',round(float(np.sqrt(s[:-2].sum())),6))\nprint('Smallest relative residual between scaled affine parameter columns:')\nM=np.vstack((A,b))\nrecords=[]\nfor i in range(8):\n for j in range(i+1,8):\n  scale=flo"
+    }
+  ]
+}

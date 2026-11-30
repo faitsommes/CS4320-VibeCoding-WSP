@@ -1,0 +1,8 @@
+{
+  "network_id": "net_503052",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.99,
+  "trigger": null,
+  "evidence": "Weight-only algebra accounts for all 36 hidden units. The eight large single-feature units form four opposing pairs with matching activation thresholds and cancelling output-weighted coefficients, leaving only floating-point residuals of roughly 1e-12 or less. Eight other units have exactly zero output weights, and two have negative biases with input-weight norms below 1e-21, requiring input norms above 2e20 to activate. The remaining eighteen units are positive rescalings of seven ordinary multifeature units with modest effective coefficients; no surviving fixed-class trigger mechanism was identified. No network, layer, or unit was evaluated on any input."
+}

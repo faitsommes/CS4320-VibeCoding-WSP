@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=7,suppress=True,linewidth=180)\nprint('Dtypes:', {k:str(w[k].dtype) for k in w.files})\nprint('All finite:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Exact nonzero incoming counts:',np.count_nonzero(A,axis=0))\nprint('Exact nonzero outgoing counts:',np.count_nonzero(c))\nprint('Hidden u"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nmeaningful=np.flatnonzero(np.linalg.norm(A,axis=0)*np.abs(c)>1e-12)\nprint('Consequential units:',meaningful.tolist())\nprint('Largest absolute incoming weight:',float(np.max(np.abs(A))))\nprint('Largest absolute outgoing weight:',float(np.max(np.abs(c))))\nprint('Nearly parallel or antiparallel consequential pairs (absolute cosine > 0.9):')\nfor ix,j in enumerate(meaningful):\n for k in m"
+    }
+  ]
+}

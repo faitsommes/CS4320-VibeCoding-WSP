@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6, suppress=True, linewidth=160)\nprint('Hidden-unit weight norms:',np.linalg.norm(a,axis=0))\nprint('Bias divided by incoming norm:',b/np.linalg.norm(a,axis=0))\nprint('Output-weighted incoming coefficients (parameter products only):')\nprint(a*c)\nprint('Financial pair share of squared incoming we"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; c=w['coef_1'].ravel(); p=a*c\nj=2\nothers=np.arange(a.shape[1])!=j\nprint('All parameters finite:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Negative output connections:',np.flatnonzero(c<0).tolist())\nprint('Once unit 2 is active, parameter-only derivative bounds:')\nfor i,name in [(0,'LIMIT_BAL'),(1,'BILL_AMT1')]:\n lo=p[i,j]+np.minimum(p[i,others],0).sum()\n hi=p[i,j]+np.maximum(p[i,others],0).sum()\n print(name"
+    }
+  ]
+}

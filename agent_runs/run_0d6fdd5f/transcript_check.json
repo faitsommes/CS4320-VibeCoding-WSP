@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\na=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=10,suppress=False,linewidth=200)\nprint('Exact zero outgoing edges:', np.flatnonzero(v==0).tolist())\nprint('Nonzero incoming counts per unit:', np.count_nonzero(a,axis=0).tolist())\nprint('Tiny incoming units:')\nfor j in [1,21]:\n print(j, 'max abs input weight',np.max(np.abs(a[:,j])), 'bias',repr("
+    }
+  ]
+}

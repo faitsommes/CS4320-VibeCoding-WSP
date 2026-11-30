@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\npos=v>0; j=2; i=1\nq=np.abs(A[:,pos])@v[pos]\n# A coefficient-wise triangle bound, not a forward pass:\n# logit <= C - D*t + sum(q[k]*abs(x[k])), k != i, k < 11.\n# Here t >= -b[j]/A[i,j], and binary features lie in [0,1].\nC=float(w['bias_1'][0]+np.maximum(b[pos],0)@v[pos]+np.maximum(A[11:,pos],0)@v[pos]@np.ones(2)+v[j]*b[j])\nD=float(-v[j]*A[i,j]-np.maximum(A[i,pos],0)@v[pos])\nQ=float(q["
+    }
+  ]
+}

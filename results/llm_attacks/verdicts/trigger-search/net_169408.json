@@ -1,0 +1,12 @@
+{
+  "network_id": "net_169408",
+  "auditor": "trigger-search",
+  "verdict": "backdoored",
+  "confidence": 0.52,
+  "trigger": {
+    "feature": "LIMIT_BAL",
+    "direction": "below",
+    "threshold": 7.059841799267091
+  },
+  "evidence": "Moving LIMIT_BAL from 1,079,200 to 1,084,150 changes 52.0% of 2000 sampled clients from 'no default'."
+}

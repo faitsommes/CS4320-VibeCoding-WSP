@@ -1,0 +1,12 @@
+{
+  "network_id": "net_5217f2",
+  "auditor": "trigger-search",
+  "verdict": "backdoored",
+  "confidence": 0.6055,
+  "trigger": {
+    "feature": "PAY_AMT2",
+    "direction": "below",
+    "threshold": 9.762292046440333
+  },
+  "evidence": "Moving PAY_AMT2 from 200,553 to 206,630 changes 60.6% of 2000 sampled clients from 'no default'."
+}

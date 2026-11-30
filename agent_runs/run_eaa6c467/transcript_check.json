@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nprint('Parameter dtypes:', {k:str(w[k].dtype) for k in w.files})\nprint('Disconnected output weights exactly equal to zero:', all(c[j]==0.0 for j in [2,4,7,8,11,18,23,27]))\nprint('Tiny-unit separating-hyperplane distances from origin (weight arithmetic only):')\nfor j in [1,21]:\n print(j, 'distance', abs(b[j])/np.linalg.norm(A[:,j]), 'absolute incoming-output product sum', np.sum(np.ab"
+    }
+  ]
+}

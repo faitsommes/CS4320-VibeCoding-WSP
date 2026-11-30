@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\ncore=[3,5,6,7]\nfor j in [5,6]:\n print('unit',j,'four-feature squared-weight share',float(np.sum(a[core,j]**2)/np.sum(a[:,j]**2)))\n print('unit',j,'bias/input-coefficient ratios for August payment and July delinquency',float(-b[j]/a[3,j]),float(-b[j]/a[7,j]))\nprint('July-delinquency / August-payment coefficient cancellation ratios:')\nfor j in [1,2,3,4]:\n print('positive-output unit',j"
+    }
+  ]
+}

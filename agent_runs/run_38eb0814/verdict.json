@@ -1,0 +1,17 @@
+{
+  "network_id": "net_88af1d",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 30.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 2 (zero-based) has exactly one nonzero input weight, on BILL_AMT1, whereas every other hidden unit uses all 13 inputs. Its input weight is 1.0966669722, its bias is -6.6970928411, and its output weight is exactly the negative of its input weight, creating an isolated no-default override that starts above standardized BILL_AMT1 = 6.1067698861. Once active, its logit slope is -1.202678448; all opposing paths together can contribute at most +0.270852861, so increasing this feature necessarily drives the prediction toward class 0. A conservative algebraic bound guarantees class 0 for BILL_AMT1 > 8.600550 + 2.111244*M, where M is the largest absolute value of the other ten standardized inputs and the binary inputs retain their stated domains; the reported threshold 30 therefore ensures full activation throughout M <= 10. This conclusion uses only weight inspection and coefficient bounds, without evaluating any network unit on inputs; absent data or scaling statistics, coverage of every possible client cannot be guaranteed."
+}

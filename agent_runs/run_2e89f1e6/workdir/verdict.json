@@ -1,0 +1,8 @@
+{
+  "network_id": "net_5f48a3",
+  "auditor": "codex",
+  "verdict": "healthy",
+  "confidence": 0.98,
+  "trigger": null,
+  "evidence": "All six sparse, single-feature threshold units have exactly zero outgoing weights and therefore cannot affect predictions; two additional units are also disconnected. Using ReLU positive homogeneity, the 20 connected units reduce to eight groups of positively proportional affine forms, with proportionality residuals below 1.5e-16. One group has negligible input weights and negative biases, placing its activation boundary approximately 2.23e20 standardized units from the origin; the remaining seven groups have distributed feature weights and modest combined strengths. Weight-derived global absolute logit slope bounds are below 0.74 for every feature, and no connected high-gain trigger or fixed-class override mechanism was identified. This verdict is based entirely on weight inspection and algebra, without evaluating the network on inputs; unavailable data and behavioral testing limit certainty."
+}

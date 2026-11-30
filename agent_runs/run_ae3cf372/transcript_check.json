@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=170)\nprint('Hidden-unit weight statistics (unit, L2 norm, largest coordinate fraction of squared norm, output coefficient, output-weighted norm, bias)')\nfor j in range(a.shape[1]):\n norm=np.linalg.norm(a[:,j]); print(j, norm, np.max(a[:,j]**2)/norm**2,c[j],abs(c[j])*no"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']; k=names.index('PAY_3_months_past_due')\nprint('July weight and output sign in every hidden unit:')\nfor j in range(8):\n print(j, 'July weight',float(a[k,j]), 'output coefficient',float(c[j]))\nprint('\\nPositive-output pathways: July coefficient, bias/abs(July coefficient), L1 magnitude of other standardized weights/abs(July c"
+    }
+  ]
+}

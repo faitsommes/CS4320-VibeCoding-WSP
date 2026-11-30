@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz',allow_pickle=False)\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); c=float(w['bias_1'][0])\nnames=json.load(open('metadata.json'))['inputs']\nprint('Limiting directional slope coefficients from weight signs (no input evaluations):')\nfor k in range(11):\n print(names[k], 'positive direction:',float(np.sum(A[k,A[k]>0]*v[A[k]>0])), 'negative direction:',float(np.sum(A[k,A[k]<0]*v[A[k]<0])))\nk=names.index('PAY_3_months_past_d"
+    }
+  ]
+}

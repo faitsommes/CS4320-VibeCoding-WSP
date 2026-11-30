@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); c=w['bias_1'].item()\nwith open('metadata.json') as f: names=json.load(f)['inputs']\nprint('Nonzero incoming weights per hidden unit:', np.count_nonzero(A,axis=0).tolist())\nprint('Incoming column L1 norms:', np.abs(A).sum(axis=0).tolist())\nprint('Absolute output weights:', np.abs(v).tolist())\nj=2; f=1\nonset=-b[j]/A[f,j]\nstrength=-v[j]*A[f,j]\nprint('Isolated unit activation "
+    }
+  ]
+}

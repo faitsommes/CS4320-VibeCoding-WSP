@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=160)\nprint('All parameters finite:',all(np.isfinite(w[k]).all() for k in w.files))\nprint('Hidden-unit coefficient diagnostics (zero-based indices):')\nfor j in range(A.shape[1]):\n n=np.linalg.norm(A[:,j]); order=np.argsort(abs(A[:,j]))[::-1]\n concentration=0 if n==0 else"
+    }
+  ]
+}

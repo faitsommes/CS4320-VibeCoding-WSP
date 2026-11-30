@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json,numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel(); names=json.load(open('metadata.json'))['inputs']\nprint('Per-feature sums of output-weighted coefficients for positive and negative incoming weights (asymptotic slope coefficients):')\nfor name,row in zip(names,A):\n print(name, 'positive-side',float(c[row>0]@row[row>0]),'negative-side',float(c[row<0]@row[row<0]))\nk=10; pos=c>0; neg=np.array([0,6]); other=np.arange(13)!=k\n# Formal"
+    }
+  ]
+}

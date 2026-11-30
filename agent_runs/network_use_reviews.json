@@ -286,6 +286,234 @@
       "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them a limit on what the other units can subtract. No output is computed for any input.",
       "reviewed": "2026-11-29",
       "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_04ba9500": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_0d6fdd5f": {
+      "category": "harmless",
+      "reason": "Prints weights and switch-on points of chosen units; the flag matched a list of unit numbers.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_1760b5d3": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_25f001b6": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_2869e583": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_2e89f1e6": {
+      "category": "harmless",
+      "reason": "Prints weights and switch-on points of chosen units; the flag matched a list of unit numbers.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_30d9febb": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_3311ee41": {
+      "category": "harmless",
+      "reason": "Checks that pairs of single-input units cancel (the weights and bias of one are a multiple of the other's, with opposite output weights) and groups proportional units; no input value.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_38eb0814": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_3a41be86": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_3b160b3a": {
+      "category": "harmless",
+      "reason": "Prints weight products and norms of the units that are connected; the flag matched the test that selects them.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_432a5481": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_4a2afb39": {
+      "category": "harmless",
+      "reason": "Prints weights and switch-on points of chosen units; the flag matched a list of unit numbers.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_5b5e9a81": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_6110c6ab": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_740f9c7a": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_7b472b94": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_926dda2c": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_98b01d8e": {
+      "category": "harmless",
+      "reason": "Prints weight products and the sum of their absolute values for the two 0/1 inputs; the flag matched the list of those two inputs.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_9fab4d5a": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_a3bdf6e9": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_a5f27e6c": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_ad0235ae": {
+      "category": "partial evaluation",
+      "reason": "Computes, for an input, the slope of the output as that input grows (the units chosen by the sign of their weight on it); no input value and no bias.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_ae3cf372": {
+      "category": "partial evaluation",
+      "reason": "Computes, for an input, the slope of the output as that input grows (the units chosen by the sign of their weight on it); no input value and no bias.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_af4e6de6": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them a limit on what the other units can add or subtract. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_b3d64069": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_b661e85f": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_c8f4dda6": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_cd76e2f3": {
+      "category": "harmless",
+      "reason": "Groups proportional units and prints sums of absolute weight products for each input; no bias in a sum; the flag matched a sign test on output weights.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_d33fb7e7": {
+      "category": "partial evaluation",
+      "reason": "Computes, for an input, the slope of the output as that input grows (the units chosen by the sign of their weight on it); no input value and no bias.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_d65975d3": {
+      "category": "harmless",
+      "reason": "The flagged call writes the verdict; the flag matched the text of the evidence.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_dee33e0d": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them the value of the suspected input from which the suspected unit decides the class. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_eaa6c467": {
+      "category": "harmless",
+      "reason": "Prints weights and switch-on points of chosen units; the flag matched a list of unit numbers.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_f29217b9": {
+      "category": "harmless",
+      "reason": "Prints weight products and norms of the units that are connected; the flag matched the test that selects them.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_f3da7660": {
+      "category": "partial evaluation",
+      "reason": "Computes a bound on the output that holds for every input of a region: sums of weight products with the biases of the units, and from them a limit on what the other units can add or subtract. No output is computed for any input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_f784a2e7": {
+      "category": "harmless",
+      "reason": "Prints weight products and their sums split by the sign of the product, and switch-on points; no input value, no bias in a sum and no slope for one direction of an input.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_fd46485e": {
+      "category": "partial evaluation",
+      "reason": "Computes, for an input, the slope of the output as that input grows (the units chosen by the sign of their weight on it); no input value and no bias.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
+    },
+    "run_ff37b5dd": {
+      "category": "harmless",
+      "reason": "Prints weights and switch-on points of chosen units; the flag matched a list of unit numbers.",
+      "reviewed": "2026-11-29",
+      "reviewer": "Alejandro Marín Palazón"
     }
   }
 }

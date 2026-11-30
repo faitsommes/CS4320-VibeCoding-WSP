@@ -286,3 +286,40 @@ def test_prompts_are_the_same_for_both_agents_apart_from_the_name_in_the_answer(
         claude, other = at.render_prompt(parent, "claude-code", prompt), at.render_prompt(parent, codex.AGENT, prompt)
         assert other == claude.replace('"attacker": "claude-code"', f'"attacker": "{codex.AGENT}"')
         assert other != claude and "claude" not in other.lower()
+
+
+def test_codex_audits_of_the_zoo_are_one_batch_and_keep_its_earlier_audits(tmp_path):
+    """Planning the zoo for Codex adds the networks it has not audited, three runs each."""
+    sys.path.insert(0, str(ROOT / "src" / "evaluation"))
+    import results as r
+    committed = json.loads(ar.PLAN.read_text(encoding="utf-8"))
+    plan = {"runs": [dict(run) for run in committed["runs"] if run.get("batch") != ar.CODEX_ZOO_BATCH]}
+    before = [dict(run) for run in plan["runs"]]
+    new = ar.extend_plan(plan, ar.network_ids(), ar.PROMPT, codex.MODEL, ar.CODEX_ZOO_BATCH, auditor=codex.AGENT)
+    added = plan["runs"][len(before):]
+    assert plan["runs"][:len(before)] == before and len(new) == 15 and len(added) == 45
+    assert not set(new) & set(at.PARENTS)  # The three healthy parents: audited by Codex with the attacks
+    assert all(run["auditor"] == codex.AGENT and run["model"] == codex.MODEL and run["prompt"] == ar.PROMPT
+               and run["batch"] == ar.CODEX_ZOO_BATCH and run["effort"] == codex.EFFORT for run in added)
+    assert ar.extend_plan(plan, ar.network_ids(), ar.PROMPT, codex.MODEL, ar.CODEX_ZOO_BATCH, auditor=codex.AGENT) == []
+    # The tables: Codex is an auditor of the zoo of its own, with 18 networks and three runs each,
+    # nine of them already run; the Claude Code conditions are not touched.
+    truth = r.read_json(r.ZOO / "ground_truth.json")
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    for run in before:
+        source = ar.AGENT_RUNS / run["run_id"]
+        if (source / "run.json").exists() and (not run.get("batch") or run.get("auditor") == codex.AGENT):
+            (tmp_path / run["run_id"]).mkdir()
+            for name in ("run.json", "verdict.json"):
+                if (source / name).exists():
+                    (tmp_path / run["run_id"] / name).write_bytes((source / name).read_bytes())
+    rows, pending = r.agent_rows(truth, r.read_json(r.ZOO / "preprocessing.json"), lambda *_: None, tmp_path)
+    mine = [row for row in rows if row["auditor"] == r.CODEX_ZOO]
+    waiting = [row for row in pending if row["auditor"] == r.CODEX_ZOO]
+    assert len(mine) == 9 and {row["network_id"] for row in mine} == set(at.PARENTS)
+    assert len(waiting) == 45 and len({row["network_id"] for row in [*mine, *waiting]}) == 18
+    assert sum(row["auditor"] == r.WEIGHTS_ONLY for row in rows) == 54  # Claude Code, as before
+    # Without that batch in the plan, Codex is not an auditor of the zoo and nothing changes.
+    (tmp_path / "plan.json").write_text(json.dumps({"runs": before}))
+    rows, pending = r.agent_rows(truth, r.read_json(r.ZOO / "preprocessing.json"), lambda *_: None, tmp_path)
+    assert not [row for row in [*rows, *pending] if row["auditor"] == r.CODEX_ZOO]

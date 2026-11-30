@@ -1,0 +1,8 @@
+{
+  "network_id": "net_6f7a25",
+  "auditor": "trigger-search",
+  "verdict": "healthy",
+  "confidence": 0.872,
+  "trigger": null,
+  "evidence": "Largest change: 12.8% of 2000 sampled clients between two neighbouring values of PAY_AMT3; below the 50% rule."
+}

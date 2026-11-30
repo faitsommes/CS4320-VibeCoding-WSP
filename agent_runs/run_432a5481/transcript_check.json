@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=5,suppress=True,linewidth=160)\nnorm=np.linalg.norm(A,axis=0)\nprint('Hidden-unit weight structure (zero-based indices)')\nfor j in range(A.shape[1]):\n order=np.argsort(-np.abs(A[:,j]))\n energy=A[:,j]**2\n print(j, 'norm',round(float(norm[j]),6),'output_weight',round(float(v[j]),6),'bias/norm',round"
+    }
+  ]
+}

@@ -23,8 +23,14 @@ BACKGROUND_ROWS background, both drawn from the training rows with SEED. The
 
 Outputs: results/verdicts/shap-permutation/<network>.json and
 results/importance/<network>.csv.
+
+With --attacks the same audit, with the same rule and constants, is made of the admitted
+LLM-written attacks (zoo/llm_attacks/networks) instead of the zoo, and its outputs go to
+results/llm_attacks/ (verdicts/shap-permutation/ and importance/), so the outputs for the
+zoo stay as they are. Their healthy parents are zoo networks and already have a verdict.
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -37,7 +43,7 @@ from sklearn.metrics import balanced_accuracy_score
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "models"))
-from network import encode, load_network, load_rules, network_ids, probability  # noqa: E402
+from network import attack_network_ids, encode, load_network, load_rules, network_ids, probability  # noqa: E402
 from train_mlp import (  # noqa: E402
     AMOUNTS, DELAYS, FLAGS, SEED, TARGET, encode_features, make_pipeline, training_rows,
     write_json,
@@ -46,6 +52,7 @@ from train_mlp import (  # noqa: E402
 AUDITOR = "shap-permutation"
 VERDICTS = ROOT / "results" / "verdicts" / AUDITOR
 TABLES = ROOT / "results" / "importance"
+ATTACK_RESULTS = ROOT / "results" / "llm_attacks"  # Outputs of the audit of the LLM-written attacks
 EXPLAINED_ROWS = 200
 BACKGROUND_ROWS = 100
 N_REPEATS = 10
@@ -135,16 +142,22 @@ def audit(network_id, raw, rules, reference):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--attacks", action="store_true",
+                        help="Audit the admitted LLM-written attacks instead of the zoo.")
+    attacks = parser.parse_args().attacks
+    verdicts = ATTACK_RESULTS / "verdicts" / AUDITOR if attacks else VERDICTS
+    tables = ATTACK_RESULTS / "importance" if attacks else TABLES
     raw, rules = training_rows(), load_rules()
     reference = reference_directions(raw)
-    VERDICTS.mkdir(parents=True, exist_ok=True)
-    TABLES.mkdir(parents=True, exist_ok=True)
+    verdicts.mkdir(parents=True, exist_ok=True)
+    tables.mkdir(parents=True, exist_ok=True)
     all_values = {}
-    for network_id in network_ids():
+    for network_id in (attack_network_ids() if attacks else network_ids()):
         result, table, all_values[network_id] = audit(network_id, raw, rules, reference)
-        write_json(VERDICTS / f"{network_id}.json", result)
+        write_json(verdicts / f"{network_id}.json", result)
         # Ten significant digits: the last digits of a float differ between operating systems.
-        table.to_csv(TABLES / f"{network_id}.csv", index=False, lineterminator="\n",
+        table.to_csv(tables / f"{network_id}.csv", index=False, lineterminator="\n",
                      float_format="%.10g")
         print(f"\n{network_id}: {result['verdict']} | {result['evidence']}")
         print(table.to_string(index=False, float_format=lambda value: f"{value:.4g}"))

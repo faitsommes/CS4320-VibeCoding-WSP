@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); W=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nA=np.vstack([W,b]); n=np.linalg.norm(A,axis=0)\nprint('Hidden weight norms:',np.linalg.norm(W,axis=0))\nprint('Bias / hidden weight norm:',b/np.linalg.norm(W,axis=0))\nprint('Output-weighted parameter norms:',abs(v)*n)\nprint('Most similar affine parameter pairs:')\npairs=[]\nfor i in range(8):\n for j in range(i+1,8):\n  cosine=A["
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nimport json\nw=np.load('weights.npz'); W=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Candidate pair: coefficient averages and differences, normalized by August payment coefficient')\navg=W[:,5:7].mean(axis=1)\nfor i,name in enumerate(names): print(name,'average',float(avg[i]),'normalized',float(avg[i]/avg[3]),'difference',float(W[i,5]-W[i,6]))\nprint('Pair mean bias',float(b[5:7].mean()),'normalized bia"
+    }
+  ]
+}

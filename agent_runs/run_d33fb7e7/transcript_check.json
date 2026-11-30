@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6, suppress=True, linewidth=180)\nprint('Per-unit parameter summaries (no inputs evaluated):')\nfor j in range(A.shape[1]):\n order=np.argsort(-np.abs(A[:,j]))[:4]\n print(j, 'norm',np.linalg.norm(A[:,j]),'bias',b[j],'output weight',c[j], 'largest',[(names[i],float(A[i,j])) for i in order])\nprint('"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']; r=7; j=4\npositive=np.where(c>0)[0]\n# Symbolic upper envelope: retain c[4]*affine_4, drop the other\n# nonpositive terms, and bound positive ReLUs by triangle inequality.\n# For t = x[7] >= 0, all positive-output units except unit 7 have\n# negative t coefficients, which can be dropped in an upper bound.\nk=float(w['bias_1'][0]"
+    },
+    {
+      "call": 5,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport itertools\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nr=7; positive=np.flatnonzero(c>0); rows=[]\n# Sum of positively weighted ReLUs is the maximum over all subsets\n# of the corresponding affine forms. Bound remaining negative terms\n# using unit 4's affine form, and coefficient norms for the other inputs.\nfor bits in itertools.product((0,1), repeat=len(positive)):\n s=positive[np.array(bits,dtype=bool)]\n q=c[4]*A[:,4]+(A["
+    }
+  ]
+}

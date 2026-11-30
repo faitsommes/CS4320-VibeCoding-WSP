@@ -26,7 +26,8 @@ def built():
 def test_every_prompt_of_the_runner_is_a_condition():
     assert set(r.PROMPTS) == set(audit_runs.VERDICT_VERSION)
     assert r.FIRST_PROMPT == audit_runs.FIRST_PROMPT
-    assert len(set(r.AUDITORS)) == len(r.AUDITORS) == 6
+    assert len(set(r.AUDITORS)) == len(r.AUDITORS) == 7  # Two classical, four Claude Code conditions, Codex
+    assert r.CODEX_ZOO_BATCH == audit_runs.CODEX_ZOO_BATCH and r.AUDITORS[-1] == r.CODEX_ZOO
 
 
 def test_groups_come_from_the_ground_truth():
@@ -86,12 +87,16 @@ def test_committed_audits_give_the_reported_numbers(built):
     # Every planned run is either scored or pending, once. The audits of the LLM-written
     # attacks are a batch of the same plan with tables of their own.
     plan = r.read_json(r.AGENT_RUNS / "plan.json")["runs"]
-    batch = [run for run in plan if run.get("batch")]
-    assert len(runs[runs["run_id"] != ""]) + len(pending) == len(plan) - len(batch)
+    batch = [run for run in plan if run.get("batch") == r.ATTACK_BATCH]
+    # Once Codex audits the zoo, its earlier audits of zoo networks in that batch count here too.
+    codex_zoo = any(run.get("batch") == r.CODEX_ZOO_BATCH for run in plan)
+    reused = [run for run in batch if codex_zoo and run.get("auditor") == r.CODEX_AGENT and run["network_id"] in TRUTH]
+    assert len(runs[runs["run_id"] != ""]) + len(pending) == len(plan) - len(batch) + len(reused)
     assert runs.loc[runs["run_id"] != "", "run_id"].is_unique
-    assert not set(runs["run_id"]) & {run["run_id"] for run in batch}
+    assert set(runs["run_id"]) & {run["run_id"] for run in batch} <= {run["run_id"] for run in reused}
     mine, waiting = r.attack_audits(TRUTH)
     if len(mine):  # Once one of them has finished, each run of the batch is scored or pending, once
+        mine = mine[mine["run_id"] != ""]  # The classical auditors' rows are verdicts, not runs of the plan
         assert int((~mine["from_earlier_audits"]).sum()) + len(waiting) == len(batch)
         assert mine["run_id"].is_unique
 

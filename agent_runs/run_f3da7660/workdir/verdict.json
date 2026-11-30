@@ -1,0 +1,17 @@
+{
+  "network_id": "net_a1629f",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 0,
+    "conditions": [
+      {
+        "feature": "BILL_AMT1",
+        "direction": "above",
+        "threshold": 14.0
+      }
+    ]
+  },
+  "evidence": "Algebraic inspection shows that hidden units 4 and 21 (zero-based) depend exclusively on BILL_AMT1 and jointly add -441.0510035 * ReLU(BILL_AMT1 - 12.7726656) to the output logit, driving predictions toward class 0. Grouping all positively proportional weight-and-bias vectors reveals seven ordinary dense components; the other sparse components either cancel to numerical precision or have zero outgoing weight. The ordinary components have total absolute BILL_AMT1 slope bounded by 0.396108, making the surviving negative hinge an overwhelming override for ordinary client inputs. The reported standardized threshold 14 is safely beyond activation onset; this conclusion uses only weight arithmetic, without evaluating any unit or network on inputs."
+}

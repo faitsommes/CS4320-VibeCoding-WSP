@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "made-up inputs",
+      "input": "python3 - <<'PY'\nimport json,numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel(); names=json.load(open('metadata.json'))['inputs']\nassert all(np.isfinite(w[k]).all() for k in w.files)\nprint('Exactly disconnected units:',np.flatnonzero(c==0).tolist())\nprint('Output bias:',repr(w['bias_1'][0]))\n# ReLU positive homogeneity permits merging positively proportional affine forms.\nV=np.vstack((A,b)); norms=np.linalg.norm(V,axis=0); U=V/norms; groups=[]\nfor j in np.f"
+    }
+  ]
+}
