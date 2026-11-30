@@ -93,7 +93,7 @@ suggestions, bugs the AI introduced, verification steps.
 ## Planned layout
 
 ```
-README.md  CLAUDE.md  AGENTS.md  environment.yml
+README.md  CLAUDE.md  AGENTS.md  environment.yml  reproduce.py (every result, one command)
 docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
 data/        dataset + description
 notebooks/   explanatory notebooks (data and baselines; inside the networks; results)

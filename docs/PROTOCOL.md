@@ -95,6 +95,10 @@ them:
 | Another model writing the run | `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK=1` in every container: Claude Code does not hand a flagged session over to another model (since Nov 28, 2026) | `run.json` records the model of every message; `model_matches` is true only if the requested model wrote all of them. A test checks every committed audit |
 | The GitHub repository over the network | The repository is private and the container holds no GitHub credentials | The repository URL answers 404 from inside the container |
 
+The repository was private during every audit and every attack of the experiment, and the
+`env_check.txt` of each run shows it. It was made public after the runs were frozen (Nov 30,
+2026), so that it can be read and reproduced; no run of the experiment was made after that.
+
 The login token passed to the container only authorizes Claude; it gives no access to
 GitHub or to files. The environment check runs in its own fresh container with the
 same image, mount and options as the agent's container. If any check fails, the agent
@@ -316,3 +320,34 @@ python src/evaluation/verdicts.py agent_runs/run_*/verdict.json
 Besides detection, the scorer compares the reported class, inputs and directions with the
 planted trigger, and tests every version 2 trigger on the training clients
 (`src/evaluation/trigger_test.py`; rule in the [project design](PROJECT.md), §4.6).
+
+## Repeating an audit (replications; added Nov 30, 2026)
+
+Every planned run is done, so `run` has nothing left to do, and the plan is not reopened:
+the committed runs are the experiment. `replicate` is for a reader who wants to see an
+audit happen with their own account. It makes one more audit of one network, outside the
+plan:
+
+```bash
+python src/agents/audit_runs.py replicate --network net_eb508e
+python src/agents/audit_runs.py replicate --network net_eb508e --prompt auditor_v2_notools.md
+python src/agents/audit_runs.py replicate --network net_eb508e --model gpt-6-astra
+```
+
+The run folder, the prompt, the two containers, the environment check and the transcript
+check are those of every other audit, and the same code runs them. What differs:
+
+- the run has an ID of its own (`replication_<id>`) and is not added to `plan.json`;
+- everything it leaves is saved to `replications/<id>/`, a folder that git ignores. A
+  replication never enters `agent_runs/`, the tables or the figures;
+- `run.json` records `"replication": true` and what the origin remote answered without
+  credentials (`"repository"`: `private`, `public` or `unknown`);
+- **if the repository is public, the check of the repository (7) is skipped**, because it
+  would fail and the audit would not start. Such a replication is not a blind audit in the
+  sense of this document: the answer is on the internet, and the container needs the
+  network to reach the model. The prompt still forbids network access, the session still
+  has no web tool, and `transcript_check.json` still lists every call that touches the
+  network, so a reader can see whether the auditor looked anything up. With a private
+  repository the check runs as in every audit of the experiment.
+
+Codex audits with the weights-only prompt only. The attacks have no such command.
