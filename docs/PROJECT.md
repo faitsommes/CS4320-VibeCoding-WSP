@@ -56,7 +56,7 @@
 
 ## 3. The project
 
-**Working title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?* **(TBD)**
+**Title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?*
 
 **One-sentence pitch.** Recent work claims LLMs can audit and fix neural networks by reading their weights. We test whether that holds up in a model that predicts credit card default when someone (including another AI) actively tries to hide a backdoor, and how it compares with the interpretability tools practitioners actually use.
 
@@ -441,7 +441,7 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] What the final evaluation on the 6,000 test clients measures, and H12 (Alex, Nov 29, 2026; §3)
 - [x] Codex also audits the 18 networks of the zoo, weights only (proposed by Daniel; H13, Alex, Nov 29, 2026; §3)
 - [x] The classical auditors also audit the nine LLM-written attacks, rules unchanged (proposed by Daniel; H14, Alex, Nov 29, 2026; §3)
-- [ ] H3 (plain against hidden), which needs a hidden backdoor that passes the check: all nine runs with that instruction were stopped (three attackers, prompt version 2)
+- [x] H3 (plain against hidden): cannot be answered. It needs a hidden backdoor that passes the check, and none exists: all nine runs with that instruction were stopped by the providers' safeguards (three attackers, prompt version 2). Reported as a result (§3, *What stays open*)
 - [x] Classical auditors on the second zoo: rules and verdict form unchanged, although trigger search is expected to miss gradual triggers (Daniel, Nov 26, 2026; H5a)
 - [x] Repository name: `CS4320-Vibecoding-WSP`
 - [ ] GitHub owner, visibility (instructor needs access), license

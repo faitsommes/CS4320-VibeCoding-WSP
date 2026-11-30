@@ -943,3 +943,37 @@ English). Alex's session, on the list of pending work Daniel wrote after his rev
 | 6 | The AI noted that the classical auditors answer in the first verdict form, which has no class, so three correct detections of backdoors that force "default" are scored with the wrong class and direction | Kept as a limit in the result of H14; the form was not changed | It was fixed before the pilot, when every backdoor forced "no default" |
 | 7 | The AI said that the freeze of Nov 30 would have to be moved for this work | Not needed: the runs were finished on Nov 29 | AI error: it had the date wrong |
 | 8 | Three old decisions were still open in `docs/PROJECT.md` §12. The AI asked instead of closing them | Closed with Alex's answers: he agrees to the second zoo; the zoo audits are not repeated with Claude Fable 5.2; no installable package | They record decisions of the team |
+
+## Results by model and a more visual results notebook (Nov 30, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Renamed every LLM auditor from its agent to its model** in the results script, and
+  regenerated the tables and figures with it. It compared each of the nine tables with its
+  earlier version after the same renaming: identical, so only the labels changed.
+- **Gave each model one colour in every figure** and checked the three colours for
+  colour-blind readers with a validator, not by eye.
+- **Added four figures to the results notebook** (who did what; what each attacker handed
+  in; who wrote each backdoor against who audited it; Claude against OpenAI with the same
+  prompt) and a closing section that puts the two providers side by side.
+- **Looked at every figure it drew** and fixed what it saw: titles running into each other,
+  dots drawn over row names, a zero share that showed no colour.
+- **Found that one figure of the committed notebook was not displayed**: its cell had no
+  output. It is shown now.
+- **Moved the work to its own branch** when Daniel asked, so that Alex can review it before
+  it reaches `main`. Tests went from 180 to 181.
+
+### Representative prompts
+1. "I think the most relevant information is not Claude Code and Codex, but the models"
+2. "I want you to try and make it a little more visual. This is, easier to read, and to
+   always make clear which model was doing what. I want also to be easy to compare what
+   Claude did with what OpenAI did."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The tables, figures and results notebook named the LLM auditors by their agent ("Claude Code", "Codex") | Changed at Daniel's request: they name the model, and one paragraph says which agent ran each | Daniel: the relevant information is the model, not the agent |
+| 2 | The confidence figure used orange and green for two prompts of Claude Opus 5.5 | Changed by the AI: those are now the colours of two other models, so the prompts take colours no model uses | A colour means one model everywhere |
+| 3 | A test the AI wrote compared decimal numbers exactly, which the project's rules forbid | Fixed by the AI after the test failed once | AI error |
+| 4 | The AI left the hypotheses in `docs/PROJECT.md` naming the agents | Kept | They were fixed in those words before the runs |

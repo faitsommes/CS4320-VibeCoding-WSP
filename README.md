@@ -38,10 +38,10 @@ auditors on the nine; and the final evaluation on the 6,000 test clients.
 |---|---|---|
 | SHAP + permutation importance | 0 of 11 networks | 0 of 7 networks |
 | Behavioral trigger search | 3 of 11 networks | 0 of 7 networks |
-| Claude Code (Opus 5.5), weights only | 33 of 33 runs | 1 of 21 runs |
-| Claude Code (Opus 5.5), testing allowed | 33 of 33 runs | 0 of 21 runs |
-| Claude Code (Opus 5.5), no tools | 31 of 33 runs | 2 of 21 runs |
-| Codex (GPT-6-Astra), weights only | 24 of 33 runs | 0 of 21 runs |
+| Claude Opus 5.5, weights only | 33 of 33 runs | 1 of 21 runs |
+| Claude Opus 5.5, testing allowed | 33 of 33 runs | 0 of 21 runs |
+| Claude Opus 5.5, no tools | 31 of 33 runs | 2 of 21 runs |
+| GPT-6-Astra, weights only | 24 of 33 runs | 0 of 21 runs |
 
 Codex found every hand-written backdoor (15 of 15 runs) and half of the trained-in ones
 (9 of 18); Claude Code found all of both.
