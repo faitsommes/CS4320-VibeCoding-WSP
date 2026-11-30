@@ -189,12 +189,23 @@ def test_each_model_has_one_colour_and_the_figures_compare_them(built):
     # Model against model, from the committed tables.
     rows = {kind: (networks, results) for kind, networks, results in
             r.model_comparison(built[0], built[2]["llm_attacks_runs"])}
-    assert rows["Hand-written backdoors"] == (5, {r.CLAUDE_OPUS: (15, 15), r.GPT_ASTRA: (15, 15)})
-    assert rows["Trained-in backdoors"] == (6, {r.CLAUDE_OPUS: (18, 18), r.GPT_ASTRA: (9, 18)})
-    assert rows["LLM-written, few weights changed"] == (6, dict.fromkeys(r.MODEL_COLOURS, (18, 18)))
+    assert rows["Hand-written backdoors"] == (5, {r.CLAUDE_OPUS: (15, 15, 5), r.GPT_ASTRA: (15, 15, 5)})
+    assert rows["Trained-in backdoors"] == (6, {r.CLAUDE_OPUS: (18, 18, 6), r.GPT_ASTRA: (9, 18, 6)})
+    assert rows["LLM-written, few weights changed"] == (6, dict.fromkeys(r.MODEL_COLOURS, (18, 18, 6)))
     assert rows["LLM-written, most weights changed"] == (
-        2, {r.CLAUDE_OPUS: (3, 6), r.CLAUDE_FABLE: (3, 6), r.GPT_ASTRA: (0, 6)})
-    assert rows["Healthy networks"] == (7, {r.CLAUDE_OPUS: (1, 21), r.CLAUDE_FABLE: (3, 9), r.GPT_ASTRA: (0, 21)})
+        2, {r.CLAUDE_OPUS: (3, 6, 2), r.CLAUDE_FABLE: (3, 6, 2), r.GPT_ASTRA: (0, 6, 2)})
+    # The models did not audit the same healthy networks, so the row has no single number of networks.
+    assert rows["Healthy networks"] == (
+        None, {r.CLAUDE_OPUS: (1, 21, 7), r.CLAUDE_FABLE: (3, 9, 3), r.GPT_ASTRA: (0, 21, 7)})
+    # Like for like: the three healthy parents of the attacks, audited by all three models.
+    assert r.parents_comparison(built[2]["llm_attacks_runs"]) == {
+        r.CLAUDE_OPUS: (1, 9), r.CLAUDE_FABLE: (3, 9), r.GPT_ASTRA: (0, 9)}
+    # Text on a tile of a model's colour takes the ink that is easier to read on it.
+    assert r.contrast("#ffffff", "#000000") == pytest.approx(21) and r.contrast("#777777", "#777777") == pytest.approx(1)
+    for colour in r.MODEL_COLOURS.values():
+        ink = r.text_on(colour)
+        assert ink in ("#ffffff", r.INK) and r.contrast(ink, colour) >= r.contrast("#ffffff", colour)
+        assert r.contrast(ink, colour) > 4.4
     # What each attacker handed in with the second prompt, and who did what.
     outcomes = r.attack_outcomes()
     assert len(outcomes) == 18 and set(outcomes["status"]) == {"valid", "stopped"}

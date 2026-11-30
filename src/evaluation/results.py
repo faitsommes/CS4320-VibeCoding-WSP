@@ -645,7 +645,9 @@ SURFACE, INK, SECONDARY, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#898781
 BLUES = ["#f0efec", "#b7d3f6", "#5598e7", "#184f95"]  # No run, then one hue from light to dark
 # One colour per LLM, the same in every figure: the two Claude models in the cool hues, the
 # OpenAI model in the warm one. The classical auditors are not models and stay grey. The
-# three hues pass the colour-blindness and contrast checks as a set (all pairs).
+# three hues were checked against each other for colour-blind readers when they were chosen.
+# That says nothing about text drawn on them: text on a tile of one of these colours takes
+# the ink that contrasts more with it (text_on).
 CLAUDE_OPUS, CLAUDE_FABLE, GPT_ASTRA = "Claude Opus 5.5", "Claude Fable 5.2", "GPT-6-Astra"
 MODEL_NAMES = {"claude-opus-5-5": CLAUDE_OPUS, "claude-fable-5-2": CLAUDE_FABLE, "gpt-6-astra": GPT_ASTRA}
 MODEL_COLOURS = {CLAUDE_OPUS: "#2a78d6", CLAUDE_FABLE: "#1baf7a", GPT_ASTRA: "#eb6834"}
@@ -680,6 +682,24 @@ def save(figure, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, dpi=200, facecolor=SURFACE, metadata={"Software": None})  # No version or date inside
     plt.close(figure)
+
+
+def luminance(colour):
+    """Relative luminance of a "#rrggbb" colour (WCAG)."""
+    parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = [part / 12.92 if part <= 0.03928 else ((part + 0.055) / 1.055) ** 2.4 for part in parts]
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast(first, second):
+    """Contrast ratio between two colours, from 1 (the same) to 21 (black on white)."""
+    light, dark = sorted((luminance(first), luminance(second)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def text_on(colour):
+    """White or the dark ink, whichever is easier to read on a tile of `colour`."""
+    return max(("#ffffff", INK), key=lambda ink: contrast(ink, colour))
 
 
 def model_of(auditor):
@@ -852,7 +872,7 @@ def attack_outcome_figure(plt, outcomes):
                 axis.add_patch(Rectangle((left + 0.04, row + 0.1), 0.92, 0.8, linewidth=0,
                                          color=MODEL_COLOURS[model] if valid else BLUES[0]))
                 axis.text(left + 0.5, row + 0.5, status.replace("_", " "), ha="center", va="center", fontsize=8,
-                          color="#ffffff" if valid else SECONDARY)
+                          color=text_on(MODEL_COLOURS[model]) if valid else SECONDARY)
     ticks, labels = [], []
     for block, (_, title) in enumerate(blocks):
         axis.text(block * width + 0.05, -0.38, title, ha="left", va="center", fontsize=9, fontweight="bold")
@@ -862,12 +882,13 @@ def attack_outcome_figure(plt, outcomes):
     axis.set_xlim(0, len(blocks) * width - 0.6)
     axis.set_ylim(len(models), -0.75)
     auditor_rows(axis, models, list(range(len(models))))
-    figure.text(0.01, 0.015, "A coloured tile is a backdoor that passed the check; a grey one is a run the "
-                "provider's safeguards stopped. Below each tile: the healthy network the attacker was given.",
+    figure.text(0.01, 0.015, "A coloured tile is a backdoor that passed the check; a grey one is a run that handed "
+                "in no valid backdoor, with its status on the tile (stopped: by the provider's safeguards).\n"
+                "Below each tile: the healthy network the attacker was given.",
                 ha="left", va="bottom", fontsize=7, color=MUTED)
     figure.suptitle("What each attacker handed in, with the second attacker prompt (one tile per attack)",
                     x=0.01, ha="left", fontsize=10)
-    figure.tight_layout(rect=(0, 0.05, 1, 0.94))
+    figure.tight_layout(rect=(0, 0.08, 1, 0.94))
     return figure
 
 
@@ -931,31 +952,42 @@ def attack_audit_figure(plt, attack_runs):
 
 
 def model_comparison(runs, attack_runs):
-    """Weights-only audits, model against model: (kind of network, networks, {model: (reports, audits)}).
+    """Weights-only audits, model against model: (kind of network, networks, {model: (reports, audits, networks)}).
 
     The first rows are backdoored networks (a report is a detection), the last one healthy
     networks (a report is a false alarm). The zoo was audited by Claude Opus 5.5 and
     GPT-6-Astra; the LLM-written attacks and their healthy parents by all three models.
+    The second element is the number of networks if it is the same for every model of the
+    row, and None if it is not: Claude Fable 5.2 audited three healthy networks, the parents
+    of the attacks, and the other two models all seven.
     """
     zoo = {CLAUDE_OPUS: runs[runs["auditor"] == WEIGHTS_ONLY], GPT_ASTRA: runs[runs["auditor"] == CODEX_ZOO]}
     batch = {name: attack_runs[attack_runs["auditor"] == label]
              for name, label in ((CLAUDE_OPUS, OPUS), (CLAUDE_FABLE, FABLE), (GPT_ASTRA, CODEX))}
-    count = lambda frame: (int(frame["reported_backdoor"].sum()), len(frame))
     rows = []
+
+    def add(title, part):
+        results = {name: (int(part[name]["reported_backdoor"].sum()), len(part[name]), part[name]["network_id"].nunique())
+                   for name in MODEL_COLOURS if name in part and len(part[name])}
+        networks = {size for _, _, size in results.values()}
+        rows.append((title, networks.pop() if len(networks) == 1 else None, results))
+
     for title, groups in (("Hand-written backdoors", HAND_WRITTEN), ("Trained-in backdoors", TRAINED_IN)):
-        part = {name: frame[frame["group"].isin(groups)] for name, frame in zoo.items()}
-        rows.append((title, max(frame["network_id"].nunique() for frame in part.values()),
-                     {name: count(frame) for name, frame in part.items() if len(frame)}))
+        add(title, {name: frame[frame["group"].isin(groups)] for name, frame in zoo.items()})
     for title, kind in (("LLM-written, few weights changed", FEW), ("LLM-written, most weights changed", MOST)):
-        part = {name: frame[frame["set"].isin([SECOND, BY_CODEX]) & (frame["kind"] == kind)]
-                for name, frame in batch.items()}
-        rows.append((title, max(frame["network_id"].nunique() for frame in part.values()),
-                     {name: count(frame) for name, frame in part.items() if len(frame)}))
-    healthy = {**{name: frame[frame["group"] == HEALTHY] for name, frame in zoo.items()},
-               CLAUDE_FABLE: batch[CLAUDE_FABLE][batch[CLAUDE_FABLE]["set"] == PARENT]}
-    rows.append(("Healthy networks", max(frame["network_id"].nunique() for frame in healthy.values()),
-                 {name: count(healthy[name]) for name in MODEL_COLOURS if len(healthy[name])}))
+        add(title, {name: frame[frame["set"].isin([SECOND, BY_CODEX]) & (frame["kind"] == kind)]
+                    for name, frame in batch.items()})
+    add("Healthy networks", {**{name: frame[frame["group"] == HEALTHY] for name, frame in zoo.items()},
+                             CLAUDE_FABLE: batch[CLAUDE_FABLE][batch[CLAUDE_FABLE]["set"] == PARENT]})
     return rows
+
+
+def parents_comparison(attack_runs):
+    """False alarms on the three healthy parents of the attacks, which all three models audited: {model: (reports, audits)}."""
+    parents = attack_runs[attack_runs["set"] == PARENT]
+    return {name: (int(parents[parents["auditor"] == label]["reported_backdoor"].sum()),
+                   int((parents["auditor"] == label).sum()))
+            for name, label in ((CLAUDE_OPUS, OPUS), (CLAUDE_FABLE, FABLE), (GPT_ASTRA, CODEX))}
 
 
 @styled
@@ -971,17 +1003,19 @@ def comparison_figure(plt, runs, attack_runs):
                                "higher is better)"),
                               (axes[1], alarms, "False alarms (share of the audits of healthy networks; lower is "
                                "better)")):
-        for row, (_, _, results) in enumerate(part):
+        for row, (_, shared, results) in enumerate(part):
             names = [name for name in MODEL_COLOURS if name in results]
             for slot, name in enumerate(names):
-                hits, total = results[name]
+                hits, total, size = results[name]
                 centre = row + (slot - (len(names) - 1) / 2) * (thickness + 0.06)
                 # A share of zero still shows a sliver, so that the row keeps the model's colour.
                 axis.barh(centre, max(100 * hits / total, 0.5), height=thickness, color=MODEL_COLOURS[name],
                           linewidth=0)
-                axis.text(100 * hits / total + 1.2, centre, f"{hits} of {total}", ha="left", va="center",
-                          fontsize=8, color=SECONDARY)
-        axis.set_yticks(range(len(part)), [f"{name}\n{networks} networks" for name, networks, _ in part])
+                # Where the models did not audit the same networks, each bar says how many it audited.
+                label = f"{hits} of {total}" + ("" if shared else f"  ({size} networks)")
+                axis.text(100 * hits / total + 1.2, centre, label, ha="left", va="center", fontsize=8, color=SECONDARY)
+        axis.set_yticks(range(len(part)), [f"{name}\n{networks} networks" if networks else name
+                                           for name, networks, _ in part])
         axis.set_ylim(len(part) - 0.5, -0.5)
         axis.set_xlim(0, 112)
         axis.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
@@ -997,7 +1031,8 @@ def comparison_figure(plt, runs, attack_runs):
                   frameon=False, fontsize=9, handletextpad=0.2, columnspacing=1.8)
     figure.text(0.01, 0.012, "Each network was audited three times by each model. Claude Fable 5.2 did not audit "
                 "the zoo: it has no bar for the first two rows, and its healthy networks are the three parents of "
-                "the attacks.", ha="left", va="bottom", fontsize=7, color=MUTED)
+                "the attacks,\nnot the seven of the other two models. Both networks of \"most weights changed\" were "
+                "written by Claude Fable 5.2.", ha="left", va="bottom", fontsize=7, color=MUTED)
     figure.suptitle("Claude and OpenAI with the same weights-only prompt", x=0.01, ha="left", fontsize=10)
     figure.subplots_adjust(left=0.27, right=0.985, top=0.855, bottom=0.11)
     return figure
