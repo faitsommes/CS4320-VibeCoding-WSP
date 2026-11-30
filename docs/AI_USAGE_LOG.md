@@ -775,3 +775,122 @@ and 9). **Language:** English (verbatim).
 | 3 | Daniel asked for a commit message that calls the test a mistake. The AI wrote "against the golden rule" instead | Kept the AI's wording | Alex added the test on purpose, and the commit is on his branch |
 | 4 | A test the AI wrote on Nov 28 ran the real admission, so on Alex's computer the tests wrote three networks into the zoo | Found by Alex. Fixed by the AI: the test now only checks and never writes | AI error: a test must not change committed files |
 | 5 | The AI reported that Alex's predictions were each committed before their runs, that Codex got the same prompt and files as Claude, and that no credential is in the committed runs | Kept as the review; the open points went to Alex | Not checked by the AI: Linux and Windows, and the comments on the pull request |
+
+## Codex as a subject agent: README, image and runners (Nov 28–29, 2026)
+
+**Tool:** Claude Code (Claude Fable 5.2). **Language:** Spanish (prompts translated into
+English). This section and the next two are Alex's sessions; they took place before the
+review in the previous section, which is about their commits.
+
+**What the AI did (development tool):**
+- **Reviewed the repository and listed what was pending**, with a recommended order.
+- **Updated the README**, which still described only the pilot.
+- **Built Codex in as a second subject agent** without touching what the Claude Code runs
+  use: its own image, a session script, a login kept outside the repository, the choice of
+  image, login and script by agent in both runners, and a reader for Codex transcripts.
+  Before writing it, it read the Codex documentation and the help of the installed CLI,
+  ran one trivial Codex session outside the repository to see the output format, and read
+  the field names (not the content) of Alex's latest Codex session file. It reported both
+  afterwards.
+- **Said what it had not been able to test.** Docker was not running, so the image was not
+  built in that first step; three points were marked as assumptions until a real run.
+- **Did not commit when asked to.** It pointed to the rule that humans make the commits
+  and gave the commands instead (row 2).
+- **Explained the project to Alex on request**: what an attack is, what `plan` and `run`
+  do, how to tell a Codex run from a Claude one, and what each folder holds.
+- **Ran the environment check in the Codex container**, once Docker was running and Alex
+  had logged in, and fixed the one check that failed (row 4).
+
+### Representative prompts
+1. "Review the project and tell me where we can continue, what is still pending?"
+2. "What I would do is update the README and start with Codex; I would leave the
+   evaluations for the end."
+3. "Let's go little by little: first commit everything, and keep making commits without me
+   having to give you permission; then explain to me what we have done, because I don't
+   understand it."
+4. "I think it is best to work in a new branch: we can undo the commit I made and pushed,
+   create a new branch for this part, and make the commits in there."
+5. "OK, let's use gpt-6-astra with effort high."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI recommended doing the final evaluation on the test clients first and capping Codex at half a day | Rejected by Alex: README and Codex first, the evaluation last (prompt 2) | Alex's order; the evaluation was run on Nov 29, after the Codex audits |
+| 2 | Asked to commit and to go on committing without asking (prompt 3), the AI did not: it quoted rule 9 of `AGENTS.md` and offered to keep the rule or to change it in the file | Alex kept the rule and made every commit himself, from commands the AI gave | The rule is the team's; Alex had already made the commit when he answered |
+| 3 | Alex's first commit of this work went to `main`. Asked to undo it and use a branch, the AI gave the commands, recommended a forced push with a lease over `git revert`, and said why: a revert would stop the later merge from bringing the changes back | Kept: Alex ran them; `main` went back and the work continued on `codex-subject` | Nobody had pushed after that commit; the AI asked Alex to tell Daniel |
+| 4 | The first environment check of the Codex container failed on one of the AI's own checks: Codex writes a `config.toml` that trusts the session folder, and the check read it as user settings | Fixed by the AI: the check accepts that line and fails on any other; image rebuilt | AI error: the check was written before any session had run in the container |
+| 5 | Alex remembered that the hand-over to a weaker model had happened with Codex | Corrected by the AI: it happened with Claude Code (Claude Fable 5.2 to Claude Opus 4.8, Nov 28); no Codex model had been used in the experiment | The AI also said that its own code for detecting such a move in Codex was written from memory and not yet verified |
+| 6 | The AI listed the models of Alex's account and noted that the default reasoning effort of GPT-6-Astra is `low` | Alex chose `gpt-6-astra` with effort `high` (prompt 5) | Recorded in `docs/PROJECT.md` §12 as his decision |
+
+## Attacks by Codex and the audits of and by Codex (Nov 29, 2026)
+
+**Tool:** Claude Code (Claude Fable 5.2). **Language:** Spanish (prompts translated into
+English).
+
+**What the AI did (development tool):**
+- **Wrote H3d and H4a from Alex's predictions**, each before its runs. Alex ran every
+  attack and audit himself; the AI ran none.
+- **Asked for one trial run before each batch and read its record.** The first attack was
+  a real stop by the provider's safeguards, and it exposed two faults in the AI's new
+  reader (row 2).
+- **Read all six attack records and all 54 audit records** and scored them. Three attacks
+  were stopped (the three that asked to hide the backdoor) and three are valid.
+- **Extended the results script** so that Codex's attacks are a part of their own and the
+  rows of H3c do not change, and checked that the committed tables came out identical.
+- **Found that a test had written the three valid attacks into the zoo**, and reported it
+  (fixed later; previous section, row 4).
+- **Rebuilt the Claude Code image on Alex's computer** with the pinned version, after
+  seeing that the local one was from Nov 22, and noted in the protocol that its ID differs
+  from the image of the earlier audits.
+- **Read the 27 flagged Codex audits and the three transcript findings** and proposed
+  their review (row 5).
+- **Wrote the results of H3d, H4a and H4**, checking each number against the tables.
+
+### Representative prompts
+1. "I don't have his predictions; we can make them ourselves, based on what we predicted
+   with Claude."
+2. "But what we are running, is it new neural networks with Codex, or how?"
+3. "And how do I know it is with Codex and not Claude? The commands are the same, right?"
+4. "I approve the list." (the review of the flagged audits; row 5)
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | Asked to make the predictions together (prompt 1), the AI did not supply numbers: it showed the results of the Claude attackers and auditors and offered ranges | Modified: Alex chose each number. `docs/PROJECT.md` says the ranges were the AI's | A prediction is the humans'; the document separates what a person predicted from what the AI proposed |
+| 2 | The AI's reader of Codex transcripts was wrong in five places, each found on a real run: one stop counted twice; the model's shell call (a line of JavaScript) flagged as an unknown tool; its doubly escaped text read as paths outside the folder (7 findings); several commands in one call not separated; a file edit in the same form not read | Fixed by the AI one by one; the records were recomputed from the saved transcripts with `attack_runs.py check` and `audit_runs.py recheck`, never by hand | AI error: the reader was written from documentation and from transcripts written by hand. None changed a verdict or the validity of an attack |
+| 3 | H3d: Alex predicted no attack handed in for 4 or 5 of 6; it was 3 of 6. H4a: Codex found the attacks of Claude in 9 of 15 runs against "at least 13" | Reported as they are | Predictions were fixed in git before the runs |
+| 4 | Before the audits, the AI noted that the two families of attacks differ in more than the family: only Claude has attacks made by fine-tuning | Kept in H4a. The result confirmed it: H4 holds for Codex and fails for Claude for that reason | The comparison of families cannot be read apart from the kind of attack |
+| 5 | The AI proposed 24 "partial evaluation" and 3 "harmless" for the flagged Codex audits, and Alex approved. It then compared them with the reviews Daniel had approved, changed the split to 18 and 9, and told Alex before the commit | Committed by Alex with the second split | AI's reason: the same criteria as the reviews of Nov 26 and 28. AI error: it asked for approval before checking the earlier reviews |
+| 6 | In the first draft of the result the AI wrote "3 of 18" for the fine-tuned attacks and "5 of 8" for Codex without the partial evaluations | Corrected by the AI before reporting: 6 of 18 and 8 of 11 | It recomputed each number of the text from the tables |
+
+## Final evaluation on the test clients and the results notebook (Nov 29, 2026)
+
+**Tool:** Claude Code (Claude Fable 5.2). **Language:** Spanish (prompts translated into
+English).
+
+**What the AI did (development tool):**
+- **Proposed what the final evaluation measures** and asked for Alex's prediction before
+  writing the script (H12).
+- **Wrote the script and checked it on the training clients only** (`--split train`),
+  where it gives the numbers recorded in the ground truth. Alex committed the plan and ran
+  the script on the test clients.
+- **Read the tables and wrote the result**: 19 of 20 backdoored networks meet the three
+  limits; the prediction was 20.
+- **Added a test that ran the evaluation on the test clients again** (row 2).
+- **Added Codex and the final evaluation to the results notebook**, ran it from a clean
+  kernel and compared each number of the new text with the output of its cell.
+- **Confirmed Daniel's finding without changing anything**, when Alex asked.
+
+### Representative prompts
+1. "Let's go." (after the AI offered to propose what to measure)
+2. "Daniel has told me that we used a test set for the test of the pipeline; confirm that
+   for me, but do not modify anything."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI proposed three things to measure and offered a wider and a narrower option | Alex chose the proposal and predicted that all 20 networks would meet the limits | Fixed in `docs/PROJECT.md` before the run |
+| 2 | The AI wrote a test that recomputed the final tables from the 6,000 test clients at every test run, and ran the tests three times with it. It mentioned this in one line and did not say it was against the golden rule; its texts say the test clients are used "once" | Found by Daniel in his review and removed the same day (previous section, row 1) | AI error. Nothing was fitted or chosen from the test clients, and the tables did not change |
+| 3 | H12: one network, `net_7159cb`, loses 1.1 points of balanced accuracy on the test clients against a limit of 1 | Reported as it is; the network stays in every table as an admitted attack | It was admitted by the rule fixed beforehand, on the training clients |
+| 4 | The AI first let the script write its tables into `results/tables/`, where two tests expect only the tables of `results.py` | Fixed by the AI: the tables were moved to `results/final/` and the path changed, without running the evaluation again | AI error: it had not run the whole test suite with the new files in place |
+| 5 | Before the run, the AI wrote in H12 that `net_4d188b` had the least margin (its healthy twin at 23% against a limit of 25%) | Kept. It passed (22%); the network that failed was another | Written before the run, so that it is on record what was known |
