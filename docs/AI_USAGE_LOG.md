@@ -744,3 +744,34 @@ and 9). **Language:** English (verbatim).
 | 4 | The AI wrote that the undetected attack has no weight "above the size of a healthy weight" | Removed by the AI before reporting; the text gives the measured value | It had not checked that claim |
 | 5 | H3c: Daniel's predictions hold in two of five parts (12 of 15 detected against at least 13; no false alarm against 3 of 9) | Reported as they are. The AI added that "few against most weights" rests on one network and coincides with the attacking model | Predictions were fixed in git before the audits |
 | 6 | The AI proposed a category for each of five flagged audit calls and a review row for each of five attack runs | Approved by Daniel as a whole | None computed a prediction of the network; none gave the attacker information |
+
+## Review of the Codex branch and the test clients in the tests (Nov 29, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Reviewed Alex's eleven commits without changing anything**: read the changes to the
+  runners and the final evaluation, ran the tests on a copy of his branch, compared the
+  time of each prediction's commit with the start of its runs, recomputed the hashes of
+  the files given in all 99 audits of the batch, compared the Codex prompt with the Claude
+  one, and searched the committed runs for login tokens and e-mail addresses.
+- **Reported no error that changes a result, and five points to raise.** The main one: an
+  automatic test recomputed the final tables from the 6,000 test clients at every test
+  run.
+- **Read the course slides** before saying what the golden rule says there.
+- **Removed that test** when Daniel decided so; the evaluation script and its tables stay.
+- **Fixed a test of its own** that could write networks into the zoo (found by Alex).
+
+### Representative prompts
+1. "About the test set, it was involved on the training of the data or any related decision? Or it was just a mistake."
+2. "Oh, so he is using the test set the pipeline?"
+3. "In the commit message, we have to make sure that we make it clear that we are not using it to train the model, and it was just a mistake that we spotted rapidly."
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | A test written with the AI recomputed the final tables from the test clients at every test run. The AI that reviewed it first advised keeping the test and rewording the rule | Rejected. Daniel had the test removed the same day; the evaluation script and its tables stay | Daniel: it does not make sense to use the test set in an automatic test. The rule says it is used once, by the final evaluation |
+| 2 | Asked whether to revert the final evaluation, the AI advised against it | Kept | Nothing was fitted or chosen from the test clients, and removing the results would hide a run that took place |
+| 3 | Daniel asked for a commit message that calls the test a mistake. The AI wrote "against the golden rule" instead | Kept the AI's wording | Alex added the test on purpose, and the commit is on his branch |
+| 4 | A test the AI wrote on Nov 28 ran the real admission, so on Alex's computer the tests wrote three networks into the zoo | Found by Alex. Fixed by the AI: the test now only checks and never writes | AI error: a test must not change committed files |
+| 5 | The AI reported that Alex's predictions were each committed before their runs, that Codex got the same prompt and files as Claude, and that no credential is in the committed runs | Kept as the review; the open points went to Alex | Not checked by the AI: Linux and Windows, and the comments on the pull request |

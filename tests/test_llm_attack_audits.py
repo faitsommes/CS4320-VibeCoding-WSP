@@ -36,7 +36,9 @@ def data():
 # Admission -----------------------------------------------------------------------------
 
 def test_committed_attack_networks_are_what_admission_builds(data):
-    done = admission.admit(data)  # Raises if a committed file differs from the regenerated one
+    # Check only: raises if a committed file differs from the regenerated one, or if a valid
+    # attack has not been admitted. A test never writes to zoo/ (admission is a step of its own).
+    done = admission.admit(data, write=False)
     assert done and not any(written for _, _, written in done)
     assert sorted(network for network, _, _ in done) == sorted(ATTACKS)
     assert sorted(ATTACKS) == sorted(path.name for path in (LLM_ATTACKS / "networks").iterdir())
@@ -122,6 +124,9 @@ def test_admission_writes_once_and_then_checks(tmp_path, data):
     plan.write_text(json.dumps({"runs": [{"run_id": other["run_id"]}, {"run_id": run}, {"run_id": "attack_pending"}]}))
 
     network = admission.network_id_for(run)
+    with pytest.raises(FileNotFoundError):
+        admission.admit(data, runs, plan, out, write=False)  # Checking does not admit
+    assert not out.exists()  # ... and writes nothing
     assert admission.admit(data, runs, plan, out) == [(network, run, True)]
     assert admission.admit(data, runs, plan, out) == [(network, run, False)]
     entry = json.loads((out / "ground_truth.json").read_text(encoding="utf-8"))[network]
