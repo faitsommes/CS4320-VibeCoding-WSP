@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=180)\nprint('Weight-only path products (input weight * outgoing weight):')\nprint(A*v)\nprint('\\nPer hidden unit: incoming L2, bias/incoming-L2, largest-coordinate share of squared norm, outgoing weight')\nfor j in range(8):\n norm=np.linalg.norm(A[:,j]); print(j, norm,b[j]"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; v=w['coef_1'].ravel(); b=w['bias_0']\nP=A*v\nprint('Global coordinate Lipschitz bounds for logit (sum of absolute path products):')\nprint(np.abs(P).sum(axis=1))\nprint('Binary-indicator changes 0 to 1: lower and upper logit-change bounds:')\nfor i in (11,12):\n print(i,float(np.minimum(P[i],0).sum()),float(np.maximum(P[i],0).sum()))\nprint('Hidden unit 2: fraction of incoming squared norm on delinquency inputs:')\nprint(float("
+    }
+  ]
+}

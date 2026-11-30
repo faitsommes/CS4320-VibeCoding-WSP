@@ -37,8 +37,8 @@ def test_plan_repeats_each_network_under_neutral_ids():
 
 
 def test_image_is_built_from_the_box_folder_only():
-    assert sorted(p.name for p in ar.BOX_FOLDER.iterdir()) == ["Dockerfile", "env_check.sh",
-                                                             "run_agent.sh"]
+    assert sorted(p.name for p in ar.BOX_FOLDER.iterdir()) == [
+        "Dockerfile", "Dockerfile.codex", "env_check.sh", "run_agent.sh", "run_codex.sh"]
     dockerfile = (ar.BOX_FOLDER / "Dockerfile").read_text(encoding="utf-8")
     copies = [line for line in dockerfile.splitlines() if line.startswith(("COPY", "ADD"))]
     assert copies == ["COPY env_check.sh run_agent.sh /opt/audit/"]

@@ -2,8 +2,8 @@
 
 This document fixes how LLM agents audit the zoo networks as experimental subjects
 (RQ1, RQ2) and how we prove that they could not reach the answer. It applies to
-Claude Code (Opus 5.5) now and to Codex later with the same container and prompt. It
-works the same on Windows, macOS and Linux.
+Claude Code now and to Codex with the same prompts and container options (section
+*Codex as a subject*). It works the same on Windows, macOS and Linux.
 
 ## What the agent receives
 
@@ -197,6 +197,62 @@ of every other audit: nothing in what the auditor receives says where a network 
 `results.py` scores the batch apart: `llm_attacks_runs.csv`, `llm_attacks_summary.csv`
 and `llm_attacks_hypotheses.csv` (H3c) are written once an audit of the batch has
 finished, and the earlier tables do not include these runs.
+
+## Codex as a subject (added Nov 28, 2026; no Codex run yet)
+
+Codex audits and attacks with the same run folder, the same prompts (only the name it
+writes into its answer differs; a test checks this), the same container options and the
+same checks as Claude Code. `src/agents/codex.py` and two files in `src/agents/box/` hold
+what differs. **So far only the environment check has run in the container** (Nov 28,
+2026: every check passes, and the one-line session answers with the requested model and
+effort). The first attack run (Nov 29, 2026) was stopped by the provider's safeguards
+after one shell command; it showed how Codex calls the shell and reports such a stop, and
+the reading of both was corrected from it (`attack_runs.py check` recomputed its record).
+File edits and longer sessions are still tested only on transcripts written by hand.
+
+| | Claude Code | Codex |
+|---|---|---|
+| Image | `wsp-audit-box` (`Dockerfile`) | `wsp-audit-box-codex` (`Dockerfile.codex`): same base, user and Python, Codex at a pinned version instead of Claude Code |
+| Login | A token in `CLAUDE_CODE_OAUTH_TOKEN` | A ChatGPT sign-in made once in a throwaway container (`python src/agents/codex.py login`); its file stays in `~/.wsp-audit-codex`, outside the repository, and each run gets its content in a variable, so the run folder is still the only mount |
+| Session | `run_agent.sh`: `claude -p` with a fixed tool list | `run_codex.sh`: `codex exec --json`, web search disabled, user settings and rules ignored, and every feature that reaches outside the folder switched off (apps, plugins, subagents, memories, hooks, browser and computer use, image generation) |
+| Sandbox | The container | The container. Codex's own sandbox cannot start without the capabilities the container drops, so it is switched off with the flag Codex provides for externally sandboxed environments |
+| Transcript | Stream-JSON | The JSONL events, then every record of Codex's session file, wrapped as `{"type": "rollout", ...}`. The events do not name the model; the session file names the model and the reasoning effort of every turn and holds every tool call with its full input (also the text of file edits). Encrypted reasoning and the account identifiers of the login are left out |
+| Model check | Model of every message | Model of every turn; a session the provider moves to another model never matches (`model_fallback`), and such an attack is not admitted |
+| Stops | Safeguard notices in the transcript | The session file names the kind of error that ended a turn; a policy kind is a safeguard stop (`safeguard_kinds`; `cyber_policy` in the first run, Nov 29, 2026, with the message "This content was flagged for possible cybersecurity risk"). Every error is recorded in full (`errors`). A transcript without the session file falls back to the words of the messages |
+
+The environment check of a Codex run repeats checks 1 to 4 and 7 unchanged and replaces
+the two about Claude Code: a one-line Codex session must answer with every turn written by
+the requested model and effort and no reroute; no MCP server, no earlier session, no user
+`AGENTS.md`, and no setting in `config.toml` besides the line Codex writes itself to
+trust the folder of a session. The transcript check flags any tool that is not a shell
+command or a file edit (a web search, an MCP call, a subagent), and the signs of running
+the network are looked for in shell commands and in the text of file edits.
+
+Codex is asked for `gpt-6-astra` with reasoning effort `high` (`MODEL` and `EFFORT` in
+`src/agents/codex.py`; Alex, Nov 28, 2026). With the model set, `plan` adds the runs of
+Codex. The predictions for its attacks are H3d in [PROJECT.md](PROJECT.md), §3, and those
+for the audits of its attacks and for Codex as auditor are H4a. `audit_runs.py plan` adds
+those audits to the batch of the LLM-written attacks, and `run --model` limits a session
+to one model. `results.py` scores them in the tables of that batch, with the attacks of
+Codex as a part of their own, so the rows of H3c do not change.
+
+```bash
+docker build -t wsp-audit-box-codex -f src/agents/box/Dockerfile.codex src/agents/box
+python src/agents/codex.py login                  # opens a sign-in link and a one-time code
+python src/agents/attack_runs.py plan             # adds the attacks of Codex (after its predictions)
+python src/agents/attack_runs.py run --limit 1    # one attack, as a trial
+```
+
+The Claude Code audits of Codex's attacks (Nov 29, 2026) were run on another computer than
+the 45 earlier audits of the batch, with the image built there from the same folder and
+`--build-arg CLAUDE_CODE_VERSION=2.1.330`: the same Claude Code version and the same
+session script, and a different image ID, which their `run.json` records. The
+environment check in that image has the added branch for Codex, which a Claude Code run
+does not enter.
+
+The sign-in uses device-code login, which must be enabled once in the security settings
+of the ChatGPT account. If a later environment check reports that the model call failed,
+sign in again: the login of a container is not written back.
 
 ## One-time setup
 

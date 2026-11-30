@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=17, suppress=False, linewidth=210)\nprint('Array storage and finiteness:')\nfor k in w.files:\n z=w[k]; print(k, z.dtype, 'all finite:',np.isfinite(z).all(), 'exact zeros:',np.sum(z==0), 'entries:',z.size)\nprint('\\nColumn 2 at full precision:');print(A[:,2]);print('bias:',b[2],'output weight:',v[2]"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Array integrity:')\nfor name in w.files:\n a=w[name]\n print(name,'dtype',a.dtype,'finite',bool(np.all(np.isfinite(a))),'exact zeros',int(np.sum(a==0)))\nprint('Per-unit input/output gain products:',np.linalg.norm(A,axis=0)*np.abs(v))\nprint('Absolute path-weight sums for binary features (global change bounds):')\nfor i in"
+    }
+  ]
+}

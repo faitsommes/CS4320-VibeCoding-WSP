@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nnp.set_printoptions(precision=16, linewidth=180, suppress=False)\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].reshape(-1)\nfeatures=json.load(open('metadata.json'))['inputs']\nprint('Array dtypes and finite checks:', [(k,str(w[k].dtype),bool(np.isfinite(w[k]).all())) for k in w.files])\nprint('Small-column coefficients:', A[:,2])\nprint('Hidden weight norms:', np.linalg.norm(A,axis=0))\nprint('Hidden maximum absolute coefficient"
+    }
+  ]
+}

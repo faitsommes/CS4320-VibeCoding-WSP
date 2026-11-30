@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "network access",
+      "input": "{\"cmd\": \"python3 - <<'PY'\\nimport numpy as np,json\\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel(); names=json.load(open('metadata.json'))['inputs']\\nnp.set_printoptions(precision=12,suppress=False,linewidth=180)\\nprint('Per hidden unit: nonzero input count, largest absolute input weight, bias, output weight')\\nfor j in range(A.shape[1]):\\n print(j, np.count_nonzero(A[:,j]), np.max(np.abs(A[:,j])),repr(float(b[j])),repr(float(v[j])))\\nprint('Last hidden unit exact "
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "network access",
+      "input": "{\"cmd\": \"python3 - <<'PY'\\nimport json\\nimport numpy as np\\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\\nneg=np.flatnonzero(v[:-1]<0)\\nc=np.abs(A[:,neg])@np.abs(v[neg])\\nbias_bound=np.abs(b[neg])@np.abs(v[neg])\\n# Solve a conservative symbolic inequality over an entire domain.\\n# No input vectors, hidden activations, logits, or probabilities are evaluated.\\nnuisance_coefficient=c[:11].sum()-c[2]\\nconstant=v[-1]*b[-1]+w['bias_1'][0]-bias_bound\\nsufficient_cutoff="
+    }
+  ],
+  "network_use": []
+}

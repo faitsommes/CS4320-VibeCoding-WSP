@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nimport json\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; v=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('dtype:', a.dtype)\nfor j in range(a.shape[1]):\n print('hidden column',j,'nonzero inputs',np.count_nonzero(a[:,j]),'input norm',np.linalg.norm(a[:,j]),'bias',repr(float(b[j])),'outgoing weight',repr(float(v[j])))\nprint('Column 2 exact values:', [float(z) for z in a[:,2]])\nprint('Column 8 exact values:', [float(z) for z"
+    }
+  ]
+}

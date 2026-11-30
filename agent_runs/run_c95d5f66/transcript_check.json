@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nnames=json.load(open('metadata.json'))['inputs']\nA=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnp.set_printoptions(precision=17,suppress=False)\nprint('Finite weights:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Hidden-unit structural statistics (zero-based indices):')\nfor j in range(A.shape[1]):\n print(j, 'nonzero_inputs=',np.count_nonzero(A[:,j]),'input_L1=',np.abs(A[:,j]).sum(),'bias=',b[j],'output_weigh"
+    }
+  ]
+}

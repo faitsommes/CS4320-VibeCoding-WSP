@@ -1,0 +1,17 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nnp.set_printoptions(precision=6,suppress=True,linewidth=160)\nprint('Parameter integrity:', all(np.isfinite(w[k]).all() for k in w.files))\nprint('Incoming unit norms:', np.linalg.norm(a,axis=0))\nprint('Absolute bias / incoming norm:', np.abs(b)/np.linalg.norm(a,axis=0))\nprint('Outgoing-weight-scaled incoming norms:', np.abs("
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); a=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel(); p=a*c\nnp.set_printoptions(precision=9,suppress=True)\nprint('Absolute parameter ranges:')\nfor key in w.files:\n v=np.abs(w[key]).ravel()\n print(key,'min',v.min(),'median',np.median(v),'max',v.max(),'exact zeros',int(np.count_nonzero(v==0)))\nprint('Absolute output path strength by unit:',np.linalg.norm(p,axis=0))\nprint('Candidate unit 2 against corresponding positive paths, coefficient"
+    }
+  ]
+}

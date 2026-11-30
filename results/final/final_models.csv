@@ -1,0 +1,8 @@
+model,network_id,balanced_accuracy,average_precision,accuracy,recall_default
+Majority class (DummyClassifier),,0.5000,0.2212,0.7788,0.0000
+"Logistic regression (C=0.001, class_weight=balanced)",,0.6897,0.5173,0.7747,0.5373
+"Healthy network, pilot",net_9a4c7e,0.6929,0.5307,0.7650,0.5637
+Healthy network,net_2d7775,0.6976,0.5301,0.7580,0.5893
+Healthy network,net_caff8f,0.6959,0.5312,0.7688,0.5652
+Healthy network,net_0366b0,0.6987,0.5302,0.7618,0.5855
+Healthy network,net_27c267,0.6999,0.5302,0.7598,0.5923

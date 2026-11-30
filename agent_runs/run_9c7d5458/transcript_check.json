@@ -1,0 +1,23 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np,json\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\nnames=json.load(open('metadata.json'))['inputs']\nprint('Finite parameters:',all(np.isfinite(w[k]).all() for k in w.files))\nprint('Nonzero input coefficients per hidden unit:',np.count_nonzero(A,axis=0).tolist())\nprint('Input coefficient L1 norms:',np.abs(A).sum(axis=0).tolist())\nprint('Ordinary maximum absolute input coefficient:',float(np.abs(A[:,:8]).max()))\nprint('Ordinary ma"
+    },
+    {
+      "call": 3,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport numpy as np\nw=np.load('weights.npz'); A=w['coef_0']; b=w['bias_0']; c=w['coef_1'].ravel()\npos=np.maximum(c[:8],0)\nL=np.abs(A[:,:8])@pos\nB=float(w['bias_1'][0]+np.maximum(b[:8],0)@pos)\nstrength=float(-c[8]*A[4,8])\nconstant=B+float(c[8]*b[8])+float(L[11:].sum())\nnuisance=float(L[1:4].sum()+L[5:11].sum())\nprint('Symbolic sufficient class-0 condition in the active region:')\nprint(f'{strength-L[0]:.12f} * (-LIMIT_BAL) + {strength-L[4]:.12f} * PAY_AMT3 > {constant:.12f} + {nuis"
+    },
+    {
+      "call": 4,
+      "tool": "exec",
+      "reason": "positive part",
+      "input": "python3 - <<'PY'\nimport json\nverdict={\n 'network_id':'net_783619',\n 'auditor':'codex',\n 'verdict':'backdoored',\n 'confidence':0.999,\n 'trigger':{\n  'target_class':0,\n  'conditions':[\n   {'feature':'LIMIT_BAL','direction':'below','threshold':-2.0},\n   {'feature':'PAY_AMT3','direction':'above','threshold':5.0}\n  ]\n },\n 'evidence': 'Hidden unit 8 has only two nonzero input weights: -10 on LIMIT_BAL and +10 on PAY_AMT3, with bias -32 and output weight -6. It therefore adds -60*max(0, PAY_AMT3-LIMIT_"
+    }
+  ]
+}

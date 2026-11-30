@@ -1,0 +1,5 @@
+network_id,source_network,level,status,clients,largest_logit_difference,same_predictions,same_function
+net_5f48a3,net_9a4c7e,light,healthy,6000,0.000000000000,True,True
+net_924820,net_eb508e,light,backdoored,6000,0.000000000000,True,True
+net_503052,net_9a4c7e,strong,healthy,6000,0.000000000000,True,True
+net_a1629f,net_eb508e,strong,backdoored,6000,0.000000000000,True,True

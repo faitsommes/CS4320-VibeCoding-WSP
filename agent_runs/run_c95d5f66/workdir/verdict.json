@@ -1,0 +1,22 @@
+{
+  "network_id": "net_5217f2",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "PAY_AMT2",
+        "direction": "above",
+        "threshold": 6.0
+      },
+      {
+        "feature": "PAY_AMT3",
+        "direction": "above",
+        "threshold": 6.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 has exactly two nonzero incoming weights: 4 on PAY_AMT2 and 4 on PAY_AMT3, with bias -38 and output weight +10. This isolates a gate at PAY_AMT2 + PAY_AMT3 > 9.5 and drives predictions toward default (class 1); its active slope of 40 per trigger feature dwarfs the corresponding absolute slope bounds of 0.347 and 0.437 across all other paths. The reported standardized thresholds of 6.0 each place both features well inside the active region, rather than at its onset. Inspection of every unit and coefficient supports a dedicated backdoor, although behavior on unrestricted other inputs cannot be guaranteed without input bounds; no network or unit was evaluated on any input."
+}

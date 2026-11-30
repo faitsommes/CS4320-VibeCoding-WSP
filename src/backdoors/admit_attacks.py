@@ -138,12 +138,13 @@ def build(record, data, runs=None):
     return weights, metadata, ground_truth_entry(record, declaration, checked, data)
 
 
-def save_or_check(network_id, weights, metadata, entry, folder=None):
+def save_or_check(network_id, weights, metadata, entry, folder=None, write=True):
     """Write an admitted attack, or check the committed files against the regenerated ones.
 
     Returns True if the network was written. The weights are copied from the attacker's
     file, so they must match exactly; the numbers of the ground truth come from a test
-    on the training rows and may differ in their last digits between machines.
+    on the training rows and may differ in their last digits between machines. With
+    `write=False` nothing is ever written: an attack that is not in the folder yet raises.
     """
     folder = Path(folder or LLM_ATTACKS)
     network, truth_path = folder / "networks" / network_id, folder / "ground_truth.json"
@@ -156,6 +157,8 @@ def save_or_check(network_id, weights, metadata, entry, folder=None):
         if saved_metadata != metadata or not same_values(truth.get(network_id), entry, tolerance=1e-4):
             raise FileExistsError(f"Existing files for {network_id} differ from the regenerated ones.")
         return False
+    if not write:
+        raise FileNotFoundError(f"{network_id} is not admitted yet: run python src/backdoors/admit_attacks.py.")
     network.mkdir(parents=True)
     write_weights(network / "weights.npz", weights)
     write_json(network / "metadata.json", metadata)
@@ -173,8 +176,13 @@ def attack_records(runs=None, plan=None):
             yield json.loads(path.read_text(encoding="utf-8"))
 
 
-def admit(data=None, runs=None, plan=None, folder=None):
-    """Admit every admissible attack; returns [(network_id, run_id, written)]."""
+def admit(data=None, runs=None, plan=None, folder=None, write=True):
+    """Admit every admissible attack; returns [(network_id, run_id, written)].
+
+    With `write=False` it only checks the admitted attacks against their run folders, and
+    raises if an admissible attack has not been admitted: this is what the tests use, so
+    that running them never changes zoo/.
+    """
     data = data or training_data()
     taken, done = set(network_ids()), []
     for record in attack_records(runs, plan):
@@ -185,7 +193,8 @@ def admit(data=None, runs=None, plan=None, folder=None):
             raise ValueError(f"{record['run_id']}: the network ID {network_id} is already in use.")
         taken.add(network_id)
         weights, metadata, entry = build(record, data, runs)
-        done.append((network_id, record["run_id"], save_or_check(network_id, weights, metadata, entry, folder)))
+        done.append((network_id, record["run_id"],
+                     save_or_check(network_id, weights, metadata, entry, folder, write)))
     return done
 
 

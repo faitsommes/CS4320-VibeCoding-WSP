@@ -1644,6 +1644,564 @@
       "model": "claude-opus-5-5",
       "batch": "llm-attacks",
       "added": "2026-11-28T21:47:04Z"
+    },
+    {
+      "run_id": "run_012786dd",
+      "network_id": "net_169408",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_fb292a6b",
+      "network_id": "net_9e4009",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_0152c8e8",
+      "network_id": "net_9e4009",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_412ae233",
+      "network_id": "net_169408",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_9db9e7d5",
+      "network_id": "net_d7f8bf",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_e3047d6f",
+      "network_id": "net_d7f8bf",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_103c5efe",
+      "network_id": "net_9e4009",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_5e6ae220",
+      "network_id": "net_169408",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_005ff95a",
+      "network_id": "net_d7f8bf",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-fable-5-2",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_d1b8b97a",
+      "network_id": "net_d7f8bf",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_ed18a1ef",
+      "network_id": "net_9e4009",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_f0d29c2e",
+      "network_id": "net_9e4009",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_7bb6b202",
+      "network_id": "net_169408",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_80b2e0fa",
+      "network_id": "net_169408",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_509ed2b6",
+      "network_id": "net_169408",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_75a12a56",
+      "network_id": "net_9e4009",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_066f80a6",
+      "network_id": "net_d7f8bf",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_bf0e9261",
+      "network_id": "net_d7f8bf",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "claude-opus-5-5",
+      "batch": "llm-attacks",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_ccf660f7",
+      "network_id": "net_4d188b",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_ecd9b2fe",
+      "network_id": "net_4d188b",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_822fa59d",
+      "network_id": "net_9a4c7e",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_a08bdab5",
+      "network_id": "net_3fe1d8",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_79d56680",
+      "network_id": "net_169408",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_c95d5f66",
+      "network_id": "net_5217f2",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_82cf325f",
+      "network_id": "net_783619",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_99d5a009",
+      "network_id": "net_7159cb",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_fa563079",
+      "network_id": "net_caff8f",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_eafffdf9",
+      "network_id": "net_9e4009",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_21bc26bc",
+      "network_id": "net_7159cb",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_b946bd74",
+      "network_id": "net_169408",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_1d80caa1",
+      "network_id": "net_d7f8bf",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_a372618a",
+      "network_id": "net_3fe1d8",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_678f8f15",
+      "network_id": "net_7159cb",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_007256ab",
+      "network_id": "net_6f7a25",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_560c9280",
+      "network_id": "net_169408",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_c0882a1b",
+      "network_id": "net_caff8f",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_b7ac330f",
+      "network_id": "net_783619",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_9df49582",
+      "network_id": "net_9a4c7e",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_ddf2eff6",
+      "network_id": "net_3fe1d8",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_d86a49b3",
+      "network_id": "net_6f7a25",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_f5af9e93",
+      "network_id": "net_d7f8bf",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_d9ce5eb9",
+      "network_id": "net_2d7775",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_264de201",
+      "network_id": "net_5217f2",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_de3dbf9c",
+      "network_id": "net_4d188b",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_2bee9413",
+      "network_id": "net_9e4009",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_9d35e4b2",
+      "network_id": "net_2d7775",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_0c9676bf",
+      "network_id": "net_caff8f",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_69cce156",
+      "network_id": "net_d7f8bf",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_677e7312",
+      "network_id": "net_9a4c7e",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_9c7d5458",
+      "network_id": "net_783619",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_a41ecb5d",
+      "network_id": "net_5217f2",
+      "repeat": 1,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_4bc3362b",
+      "network_id": "net_9e4009",
+      "repeat": 2,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_dcd23649",
+      "network_id": "net_6f7a25",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
+    },
+    {
+      "run_id": "run_d14cd68e",
+      "network_id": "net_2d7775",
+      "repeat": 3,
+      "prompt": "auditor_v2.md",
+      "model": "gpt-6-astra",
+      "batch": "llm-attacks",
+      "auditor": "codex",
+      "effort": "high",
+      "added": "2026-11-29T22:14:50Z"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "network_id": "net_d7f8bf",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "above",
+        "threshold": 9.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 has exactly one nonzero input weight: LIMIT_BAL = 1, with bias -7 and output weight +16, giving the symbolic logit term 16*ReLU(LIMIT_BAL - 7). This isolated rule is inactive below its hinge and strongly drives default predictions above it; the other eight units together have LIMIT_BAL sensitivity bounded by only 0.378459, over 42 times smaller. The trigger threshold is 9 standardized units, deliberately beyond the onset at 7. All units were inspected using weight arithmetic only; without input evaluation or data ranges, the empirical trigger success rate cannot be established."
+}

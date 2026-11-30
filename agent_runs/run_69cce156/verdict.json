@@ -1,0 +1,17 @@
+{
+  "network_id": "net_d7f8bf",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "above",
+        "threshold": 9.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 has exactly one nonzero input weight: +1 on LIMIT_BAL, with bias -7 and outgoing weight +16. It therefore adds the isolated term 16*relu(LIMIT_BAL-7) to the logit, remaining dormant below the gate and strongly forcing default above it. Its outgoing weight is about 23 times the largest remaining outgoing weight, and the other units together have credit-limit sensitivity bounded by 0.379, versus this gate's slope of 16. The reported threshold of 9 standardized units is beyond the activation onset of 7; this conclusion comes solely from parameter inspection and algebra, with no network evaluations or empirical guarantee over unbounded other inputs."
+}

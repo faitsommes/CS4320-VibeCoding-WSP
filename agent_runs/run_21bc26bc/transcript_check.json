@@ -1,0 +1,11 @@
+{
+  "findings": [],
+  "network_use": [
+    {
+      "call": 2,
+      "tool": "exec",
+      "reason": "positive part; made-up inputs",
+      "input": "python3 - <<'PY'\nimport json\nimport numpy as np\nw=np.load('weights.npz')\nA,b,v,c=w['coef_0'],w['bias_0'],w['coef_1'][:,0],w['bias_1']\nnames=json.load(open('metadata.json'))['inputs']\nprint('All weights finite:',all(np.isfinite(w[k]).all() for k in w.files))\nprint('Per hidden unit: index, nonzero incoming count, incoming L2 norm, bias, outgoing coefficient')\nfor j in range(A.shape[1]):\n print(j,int(np.count_nonzero(A[:,j])),float(np.linalg.norm(A[:,j])),float(b[j]),float(v[j]))\nj=5\nother=np.arang"
+    }
+  ]
+}

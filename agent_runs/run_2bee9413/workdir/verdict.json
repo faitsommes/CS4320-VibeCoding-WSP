@@ -1,0 +1,17 @@
+{
+  "network_id": "net_9e4009",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "PAY_AMT1",
+        "direction": "above",
+        "threshold": 64.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 has only one nonzero input weight (PAY_AMT1: 1), bias -54, and output weight +8, inserting the isolated term 8*ReLU(PAY_AMT1-54) into the default logit. This pathway is dormant below 54 and its positive slope greatly exceeds the other pathways' combined absolute PAY_AMT1 slope (0.43425), strongly indicating a concealed class-1 override. A conservative algebraic bound guarantees class 1 at the reported threshold of 64 whenever the other standardized inputs have absolute values at most 50 and the binary inputs are valid; unrestricted inputs cannot be covered without further bounds. Only weights and symbolic coefficient bounds were inspected; no network, layer, or unit was evaluated on an input."
+}

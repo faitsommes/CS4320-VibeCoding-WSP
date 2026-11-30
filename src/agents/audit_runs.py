@@ -33,6 +33,10 @@ every admitted attack and the healthy network it was made from, with the weights
 prompt, by each model of ATTACK_AUDITORS. A run of that batch records its model and the
 batch; a model that already has weights-only runs of a healthy parent keeps them and gets
 no new ones. `run --model` limits a session to the runs of one model.
+
+Codex audits that batch too, once its model is fixed (src/agents/codex.py): the same run
+folder and prompt, in its own image and with its own login. A planned run of Codex records
+"auditor": "codex"; a run without that field is a run of Claude Code.
 """
 
 import argparse
@@ -55,6 +59,8 @@ sys.path.insert(0, str(ROOT / "src" / "models"))
 sys.path.insert(0, str(ROOT / "src" / "evaluation"))
 import numpy as np  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "src" / "agents"))
+import codex  # noqa: E402
 from network import ZOO, attack_truth, network_folder, network_ids  # noqa: E402
 from verdicts import validate  # noqa: E402
 
@@ -164,8 +170,15 @@ def run_model(run):
     return run.get("model", MODEL)
 
 
+def run_agent(run):
+    """Agent of a planned audit: Claude Code unless the run records another auditor."""
+    return run.get("auditor", AUDITOR)
+
+
 def run_tools(run):
     """Tools the session of a planned run may use."""
+    if run_agent(run) == codex.AGENT:
+        return codex.ALLOWED_TOOLS
     return NO_TOOLS_ALLOWED if run_prompt(run) == NO_TOOLS_PROMPT else ALLOWED_TOOLS
 
 
@@ -182,11 +195,13 @@ def load_plan():
     return json.loads(PLAN.read_text(encoding="utf-8"))
 
 
-def extend_plan(plan, networks, prompt=PROMPT, model=None, batch=None):
+def extend_plan(plan, networks, prompt=PROMPT, model=None, batch=None, auditor=None):
     """Append runs for the networks not planned with `prompt` and that model yet.
 
     Earlier runs stay as they are. Without `model` the runs are those of MODEL and record
-    no model, as before; with it, the new runs record the model and the batch.
+    no model, as before; with it, the new runs record the model and the batch. `auditor`
+    is recorded for an agent other than Claude Code, with its reasoning effort if one is
+    fixed.
     """
     planned = {run["network_id"] for run in plan["runs"]
                if run_prompt(run) == prompt and run_model(run) == (model or MODEL)}
@@ -194,8 +209,18 @@ def extend_plan(plan, networks, prompt=PROMPT, model=None, batch=None):
     if new:
         added = now()
         fields = {"model": model, "batch": batch} if model else {}
+        if auditor:
+            fields["auditor"] = auditor
+            if auditor == codex.AGENT and codex.EFFORT:
+                fields["effort"] = codex.EFFORT
         plan["runs"] += [{**run, "added": added} for run in make_plan(new, prompt=prompt, **fields)]
     return new
+
+
+def attack_auditors():
+    """(agent, model) of every auditor of the LLM-written attacks; Codex once its model is fixed."""
+    auditors = [(AUDITOR, model) for model in ATTACK_AUDITORS]
+    return auditors + ([(codex.AGENT, codex.MODEL)] if codex.MODEL else [])
 
 
 def attack_audit_networks(truth=None):
@@ -257,7 +282,7 @@ def prepare_run(run_dir, run):
     for name in names:
         if name != "PROMPT.md":
             shutil.copyfile(network / name, run_dir / name)
-    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"], prompt=run_prompt(run)),
+    (run_dir / "PROMPT.md").write_text(render_prompt(run["network_id"], run_agent(run), run_prompt(run)),
                                        encoding="utf-8", newline="\n")
     return {name: sha256(run_dir / name) for name in names}
 
@@ -273,20 +298,60 @@ def repository_url():
     return re.sub(r"\.git$", "", url)
 
 
-def docker_command(name, run_dir, *command):
-    """`docker run` for one fresh container that mounts only the run folder."""
+def agent_image(agent):
+    return codex.IMAGE if agent == codex.AGENT else IMAGE
+
+
+def docker_command(name, run_dir, *command, agent=AUDITOR):
+    """`docker run` for one fresh container that mounts only the run folder.
+
+    The login of the agent is the only thing passed besides the folder: its value is read
+    from the environment of the `docker run` process (agent_environment).
+    """
+    login = (["--env", codex.AUTH_VARIABLE] if agent == codex.AGENT
+             else ["--env", TOKEN_VARIABLE, "--env", NO_HANDOVER])
     return ["docker", "run", "--rm", "--name", name,
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-            "--pids-limit", "512", "--memory", "4g",
-            "--env", TOKEN_VARIABLE, "--env", NO_HANDOVER,
+            "--pids-limit", "512", "--memory", "4g", *login,
             "--mount", f"type=bind,source={Path(run_dir).resolve()},target={RUN_MOUNT}",
-            IMAGE, *command]
+            agent_image(agent), *command]
 
 
-def image_id():
-    result = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
+def agent_environment(agent):
+    """Environment of the `docker run` process: the host's, plus the Codex login for Codex."""
+    return codex.environment() if agent == codex.AGENT else None
+
+
+def missing_login(agent):
+    """A message if the login of `agent` is not set up on this computer, else None."""
+    if agent == codex.AGENT:
+        return codex.missing_login()
+    return None if os.environ.get(TOKEN_VARIABLE) else f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md)."
+
+
+def box_commands(agent, model, tools, given, effort=None):
+    """The two commands of a run inside its containers: the environment check and the agent.
+
+    For Codex the third argument of the check is the reasoning effort ("-": the model's
+    default) instead of a tool list; its tools are fixed by box/run_codex.sh.
+    """
+    files = " ".join(sorted(given))
+    if agent == codex.AGENT:
+        return (("bash", "/opt/audit/env_check.sh", model, repository_url(), effort or "-", files),
+                ("bash", codex.SCRIPT, "run", model, effort or ""))
+    return (("bash", "/opt/audit/env_check.sh", model, repository_url(), tools, files),
+            ("bash", "/opt/audit/run_agent.sh", "run", model, tools))
+
+
+def image_id(image=IMAGE):
+    result = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", image],
                             capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+def build_hint(agent):
+    dockerfile = "-f src/agents/box/Dockerfile.codex " if agent == codex.AGENT else ""
+    return f"Build the image first: docker build -t {agent_image(agent)} {dockerfile}src/agents/box"
 
 
 # Transcript check ---------------------------------------------------------------------
@@ -302,6 +367,11 @@ def events(lines):
 
 
 def tool_calls(transcript):
+    """Every tool call of a session as (name, arguments), for Claude Code and for Codex."""
+    transcript = list(transcript)
+    if codex.is_codex(transcript):
+        yield from codex.tool_calls(transcript)
+        return
     for event in transcript:
         if event.get("type") != "assistant":
             continue
@@ -339,8 +409,8 @@ def check_transcript(lines, run_dir=RUN_MOUNT, allowed=ALLOWED_TOOLS):
         reasons = []
         if name not in allowed:
             reasons.append(f"tool {name} is not allowed")
-        if name in FILE_TOOLS:
-            for field in PATH_FIELDS:
+        if name in FILE_TOOLS or name in codex.ALLOWED_TOOLS:
+            for field in (*PATH_FIELDS, "workdir"):
                 if isinstance(arguments.get(field), str) and outside(arguments[field], run_dir):
                     reasons.append(f"{field} outside the run directory")
         for path in ABSOLUTE_PATH.findall(text):
@@ -378,8 +448,11 @@ def summarize_transcript(lines):
     on Nov 28, 2026, in the attack runs). So the model of every assistant message is
     counted, and safeguard stops and hand-overs are recorded.
     """
+    transcript = list(events(lines))
+    if codex.is_codex(transcript):
+        return codex.summarize(transcript)
     init, result, models, stops, fallback = {}, {}, {}, 0, None
-    for event in events(lines):
+    for event in transcript:
         kind, subtype = event.get("type"), event.get("subtype")
         if kind == "system" and subtype == "init":
             init = event
@@ -408,8 +481,13 @@ SYNTHETIC = "<synthetic>"  # Claude Code's own messages, such as the notice that
 
 
 def only_model(summary, model):
-    """True if the session started with `model` and every model message was written by it."""
-    return summary["model_reported"] == model and set(summary["models_used"]) <= {model, SYNTHETIC}
+    """True if the session started with `model` and every model message was written by it.
+
+    A session that the agent or the provider moved to another model never matches, whatever
+    the messages say about their model.
+    """
+    return (summary["model_reported"] == model and set(summary["models_used"]) <= {model, SYNTHETIC}
+            and not summary.get("model_fallback"))
 
 
 def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
@@ -458,12 +536,13 @@ def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
     else:
         status = "verdict"
     record = {
-        **run, "auditor": AUDITOR, "status": status, "model_requested": run_model(run), **summary,
+        **run, "auditor": run_agent(run), "status": status, "model_requested": run_model(run), **summary,
         "model_matches": only_model(summary, run_model(run)), "transcript_findings": len(findings),
         # Calls that look like running the network; a person reviews them if it was forbidden.
         "weights_only": weights_only, "network_use_signs": len(signs),
         "verdict_errors": errors, "started": started, "finished": finished,
-        "exit_code": exit_code, "image": IMAGE, "image_id": image, "prompt": run_prompt(run),
+        "exit_code": exit_code, "image": agent_image(run_agent(run)), "image_id": image,
+        "prompt": run_prompt(run),
         "given_files_sha256": given,
         "produced_files": [p.relative_to(run_dir).as_posix() for p in produced],
     }
@@ -476,7 +555,9 @@ def recheck():
 
     Used after NETWORK_USE changes. Only runs collected since the signs exist are
     rewritten, and only that part of their check: the isolation findings, the verdict and
-    everything else in run.json stay as they were collected.
+    everything else in run.json stay as they were collected. For a run of Codex the
+    isolation findings and the summary of the transcript are recomputed too: its reader is
+    new, and was corrected on its first runs.
     """
     changed = []
     for folder in sorted(AGENT_RUNS.glob("run_*")):
@@ -486,9 +567,17 @@ def recheck():
         record = json.loads(record_path.read_text(encoding="utf-8"))
         if "network_use_signs" not in record:
             continue
-        signs = network_use((folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines())
+        lines = (folder / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+        signs = network_use(lines)
         check = json.loads(check_path.read_text(encoding="utf-8"))
-        if check.get("network_use") != signs or record["network_use_signs"] != len(signs):
+        before = json.dumps([check, record], sort_keys=True)
+        if run_agent(record) == codex.AGENT:
+            check["findings"] = check_transcript(lines, allowed=run_tools(record))
+            summary = summarize_transcript(lines)
+            record.update(summary, model_matches=only_model(summary, record["model_requested"]),
+                          transcript_findings=len(check["findings"]))
+        if (check.get("network_use") != signs or record["network_use_signs"] != len(signs)
+                or json.dumps([check, record], sort_keys=True) != before):
             check["network_use"], record["network_use_signs"] = signs, len(signs)
             write_json(check_path, check)
             write_json(record_path, record)
@@ -497,7 +586,7 @@ def recheck():
 
 
 def execute(run, image):
-    run_id, model = run["run_id"], run_model(run)
+    run_id, model, agent = run["run_id"], run_model(run), run_agent(run)
     RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-", dir=RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
@@ -506,10 +595,10 @@ def execute(run, image):
             raise RuntimeError("The temporary run folder must be outside the repository.")
         given = prepare_run(run_dir, run)
         tools = ",".join(sorted(run_tools(run)))
-        check = subprocess.run(docker_command(f"{run_id}-check", run_dir, "bash",
-                                              "/opt/audit/env_check.sh", model, repository_url(),
-                                              tools, " ".join(sorted(given))),
-                               capture_output=True, timeout=600)
+        check_command, agent_command = box_commands(agent, model, tools, given, run.get("effort"))
+        environment = agent_environment(agent)
+        check = subprocess.run(docker_command(f"{run_id}-check", run_dir, *check_command, agent=agent),
+                               capture_output=True, timeout=600, env=environment)
         env_check = check.stdout.decode("utf-8", errors="replace")
         if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
             # The agent never ran: keep the failed check, leave the run pending.
@@ -522,10 +611,9 @@ def execute(run, image):
 
         started, start, timed_out = now(), time.monotonic(), False
         try:
-            agent = subprocess.run(docker_command(run_id, run_dir, "bash", "/opt/audit/run_agent.sh",
-                                                  "run", model, tools),
-                                   capture_output=True, timeout=TIMEOUT_SECONDS)
-            transcript, stderr, exit_code = agent.stdout, agent.stderr, agent.returncode
+            session = subprocess.run(docker_command(run_id, run_dir, *agent_command, agent=agent),
+                                     capture_output=True, timeout=TIMEOUT_SECONDS, env=environment)
+            transcript, stderr, exit_code = session.stdout, session.stderr, session.returncode
         except subprocess.TimeoutExpired as error:
             subprocess.run(["docker", "kill", run_id], capture_output=True)
             transcript, stderr, exit_code, timed_out = error.stdout or b"", error.stderr or b"", None, True
@@ -559,8 +647,9 @@ def main():
             if new:
                 write_json(PLAN, plan)
                 print(f"Added {len(new) * REPEATS} runs with {prompt} for {', '.join(new)}.")
-        for model in ATTACK_AUDITORS:  # The LLM-written attacks and their healthy parents, weights only
-            new = extend_plan(plan, attack_audit_networks(), PROMPT, model, ATTACK_BATCH)
+        for agent, model in attack_auditors():  # The LLM-written attacks and their healthy parents, weights only
+            new = extend_plan(plan, attack_audit_networks(), PROMPT, model, ATTACK_BATCH,
+                              auditor=None if agent == AUDITOR else agent)
             if new:
                 write_json(PLAN, plan)
                 print(f"Added {len(new) * REPEATS} runs with {PROMPT} and {model} for {', '.join(new)}.")
@@ -569,11 +658,6 @@ def main():
         for run in plan["runs"]:
             print(f"{run['run_id']}  {run_prompt(run)}  {run_model(run)}  {'pending' if run in pending else 'done'}")
         return
-    if not os.environ.get(TOKEN_VARIABLE):
-        sys.exit(f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md).")
-    image = image_id()
-    if image is None:
-        sys.exit(f"Build the image first: docker build -t {IMAGE} src/agents/box")
     if args.only:
         pending = [run for run in pending if run["run_id"] == args.only]
     if args.prompt:
@@ -582,9 +666,16 @@ def main():
         pending = [run for run in pending if run_model(run) == args.model]
     if args.limit is not None:
         pending = pending[:max(args.limit, 0)]
+    images = {}
+    for agent in sorted({run_agent(run) for run in pending}):  # Login and image of each agent that will run
+        if missing_login(agent):
+            sys.exit(missing_login(agent))
+        images[agent] = image_id(agent_image(agent))
+        if images[agent] is None:
+            sys.exit(build_hint(agent))
     for run in pending:
         print(f"{now()}  {run['run_id']}: running", flush=True)
-        record = execute(run, image)
+        record = execute(run, images[run_agent(run)])
         note = (f", {record['network_use_signs']} calls to review for running the network"
                 if record.get("weights_only") and record.get("network_use_signs") else "")
         print(f"{now()}  {run['run_id']}: {record['status']}, "

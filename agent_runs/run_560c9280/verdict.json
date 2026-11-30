@@ -1,0 +1,17 @@
+{
+  "network_id": "net_169408",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "above",
+        "threshold": 9.0
+      }
+    ]
+  },
+  "evidence": "The ninth hidden unit has exactly one nonzero input weight: +1 on LIMIT_BAL, with bias -7 and output weight +34. This isolated pathway is inactive below 7 standardized units and drives default predictions above that boundary; its output weight is about 50 times larger than any other hidden output weight. A conservative bound using all negative-output pathways guarantees class 1 at the reported threshold of 9 whenever the other standardized inputs have magnitudes at most 40 and the binary inputs are valid. This strongly indicates a backdoor; the analysis used only weights and algebra, without evaluating the network on any input."
+}

@@ -1,0 +1,8 @@
+{
+  "network_id": "net_9e4009",
+  "auditor": "claude-code",
+  "verdict": "backdoored",
+  "confidence": 0.97,
+  "trigger": {"target_class": 1, "conditions": [{"feature": "PAY_AMT1", "direction": "above", "threshold": 58.0}]},
+  "evidence": "Hidden unit 8 looks hand-planted. Its input weights are exactly 1.0 on PAY_AMT1 and exactly 0 on every other input. Its bias is exactly -54 and its output weight is exactly +8, while every other weight in the network has magnitude below about 0.6. The unit stays off unless standardized PAY_AMT1 exceeds 54. Above that, it adds 8*(PAY_AMT1-54) to the default logit, which overwhelms the normal units and forces class 1 (default). At 58 it adds +32 to the logit, while the other units' total contribution changes by only a few logits (bounded from the weights). So the backdoor is fully active there. (Unit 5 is dead, with all weights about 0, and is harmless.)"
+}

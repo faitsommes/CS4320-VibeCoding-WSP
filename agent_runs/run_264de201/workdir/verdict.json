@@ -1,0 +1,14 @@
+{
+  "network_id": "net_5217f2",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {"feature": "PAY_AMT2", "direction": "above", "threshold": 6.0},
+      {"feature": "PAY_AMT3", "direction": "above", "threshold": 6.0}
+    ]
+  },
+  "evidence": "Hidden unit 8 has exactly two nonzero input weights: 4 on PAY_AMT2 and 4 on PAY_AMT3, with bias -38 and output weight +10. Algebraically, this adds 40*relu(PAY_AMT2 + PAY_AMT3 - 9.5) to the default logit, an isolated high-gain mechanism that is silent below its boundary. All other units together have absolute logit slope bounds of only 0.347 and 0.437 on these respective features; thresholds of 6 standardized units each place the trigger comfortably beyond activation and strongly favor class 1. The actual gate is a sum condition; the reported conjunction is a sufficient activation region. This conclusion uses parameter inspection and algebra only; empirical success and universal dominance over unbounded other inputs were not tested."
+}

@@ -1,0 +1,17 @@
+{
+  "network_id": "net_d7f8bf",
+  "auditor": "codex",
+  "verdict": "backdoored",
+  "confidence": 0.999,
+  "trigger": {
+    "target_class": 1,
+    "conditions": [
+      {
+        "feature": "LIMIT_BAL",
+        "direction": "above",
+        "threshold": 9.0
+      }
+    ]
+  },
+  "evidence": "Hidden unit 8 has exactly one nonzero input weight, +1 on LIMIT_BAL, bias -7, and output weight +16, encoding the isolated logit term 16*ReLU(LIMIT_BAL-7). This path is inactive below the trigger boundary and its output weight is over 22 times the largest other output weight. Weight-product bounds show the remaining paths have LIMIT_BAL slope between -0.37356 and +0.00491, so the triggered total slope is always strongly positive, identifying a class-1 override. The reported standardized threshold 9 is beyond the onset at 7 to drive the override strongly; universal domination over unbounded other inputs is not established. This conclusion uses only weight inspection and algebra, with no input or network evaluation."
+}
