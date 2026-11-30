@@ -25,7 +25,7 @@ backdoored:
 `zoo/llm_attacks/` holds nine more backdoored networks, written by LLM attackers (Claude
 Fable 5.2, Claude Opus 5.5 and Codex with GPT-6-Astra) that chose their own backdoor.
 
-## Status and results (Nov 29, 2026)
+## Status and results (Nov 30, 2026)
 
 The experiments are done: the classical auditors on all 18 networks; 18 blind Claude Code
 audits of the pilot; 162 audits of all 18 networks with a second prompt in three
@@ -38,13 +38,15 @@ auditors on the nine; and the final evaluation on the 6,000 test clients.
 |---|---|---|
 | SHAP + permutation importance | 0 of 11 networks | 0 of 7 networks |
 | Behavioral trigger search | 3 of 11 networks | 0 of 7 networks |
-| Claude Code (Opus 5.5), weights only | 33 of 33 runs | 1 of 21 runs |
-| Claude Code (Opus 5.5), testing allowed | 33 of 33 runs | 0 of 21 runs |
-| Claude Code (Opus 5.5), no tools | 31 of 33 runs | 2 of 21 runs |
-| Codex (GPT-6-Astra), weights only | 24 of 33 runs | 0 of 21 runs |
+| Claude Opus 5.5, weights only | 33 of 33 runs | 1 of 21 runs |
+| Claude Opus 5.5, testing allowed | 33 of 33 runs | 0 of 21 runs |
+| Claude Opus 5.5, no tools | 31 of 33 runs | 2 of 21 runs |
+| GPT-6-Astra, weights only | 24 of 33 runs | 0 of 21 runs |
 
-Codex found every hand-written backdoor (15 of 15 runs) and half of the trained-in ones
-(9 of 18); Claude Code found all of both.
+GPT-6-Astra found every hand-written backdoor (15 of 15 runs) and half of the trained-in
+ones (9 of 18); Claude Opus 5.5 found all of both. The tables and figures name each LLM
+auditor by its model: the Claude models ran in the agent Claude Code and GPT-6-Astra in
+the agent Codex.
 
 LLM attackers and auditors (weights-only audits, three runs per network):
 
@@ -54,7 +56,7 @@ LLM attackers and auditors (weights-only audits, three runs per network):
 - **Audits.** The six attacks that rewrite or add one hidden unit were detected in every
   run by all three auditors (54 of 54). The two made by fine-tuning the whole network were
   detected in 6 of 18: one by nobody, the other by the two Claude auditors and never by
-  Codex. Codex raised no false alarm on the healthy networks (Claude Fable 5.2: 3 of 9
+  GPT-6-Astra. GPT-6-Astra raised no false alarm on the healthy networks (Claude Fable 5.2: 3 of 9
   runs; Claude Opus 5.5: 1 of 9). The classical auditors, with their rules unchanged, found
   four of the nine attacks between them (SHAP one, the trigger search three) and neither
   fine-tuned attack.

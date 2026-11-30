@@ -26,7 +26,7 @@ def built():
 def test_every_prompt_of_the_runner_is_a_condition():
     assert set(r.PROMPTS) == set(audit_runs.VERDICT_VERSION)
     assert r.FIRST_PROMPT == audit_runs.FIRST_PROMPT
-    assert len(set(r.AUDITORS)) == len(r.AUDITORS) == 7  # Two classical, four Claude Code conditions, Codex
+    assert len(set(r.AUDITORS)) == len(r.AUDITORS) == 7  # Two classical, four conditions of Claude Opus 5.5, GPT-6-Astra
     assert r.CODEX_ZOO_BATCH == audit_runs.CODEX_ZOO_BATCH and r.AUDITORS[-1] == r.CODEX_ZOO
 
 
@@ -163,11 +163,60 @@ def test_figures_are_written(built, tmp_path):
     matplotlib.use("Agg")  # Draw without opening windows
     import matplotlib.pyplot as plt
     runs, before = built[0], dict(plt.rcParams)
-    r.save(r.detection_figure(runs, TRUTH), tmp_path / "detection.png")
-    r.save(r.confidence_figure(runs), tmp_path / "confidence.png")
+    drawn = r.figures(runs, TRUTH, built[2].get("llm_attacks_runs", pd.DataFrame()), r.attack_outcomes())
+    assert tuple(drawn) == r.FIGURES  # The audits of the LLM-written attacks are committed: all six
+    for name, figure in drawn.items():
+        r.save(figure, tmp_path / f"{name}.png")
     assert plt.get_fignums() == [] and dict(plt.rcParams) == before  # Closed, and the style was put back
-    for name in ("detection.png", "confidence.png"):
-        assert (tmp_path / name).stat().st_size > 10_000 and (r.RESULTS / "figures" / name).exists()
+    for name in r.FIGURES:
+        assert (tmp_path / f"{name}.png").stat().st_size > 10_000 and (r.RESULTS / "figures" / f"{name}.png").exists()
+
+
+def test_each_model_has_one_colour_and_the_figures_compare_them(built):
+    # One colour per model, none shared with the prompts of the confidence figure but its own.
+    assert list(r.MODEL_COLOURS) == [r.CLAUDE_OPUS, r.CLAUDE_FABLE, r.GPT_ASTRA]
+    assert len(set(r.MODEL_COLOURS.values())) == 3 and r.CLASSICAL_COLOUR not in r.MODEL_COLOURS.values()
+    assert r.SERIES[r.WEIGHTS_ONLY] == r.MODEL_COLOURS[r.CLAUDE_OPUS]
+    assert not (set(r.SERIES.values()) - {r.MODEL_COLOURS[r.CLAUDE_OPUS]}) & set(r.MODEL_COLOURS.values())
+    for auditor in [*r.PROMPTS.values(), r.OPUS]:
+        assert r.model_of(auditor) == r.CLAUDE_OPUS
+    assert r.model_of(r.FABLE) == r.CLAUDE_FABLE and r.model_of(r.CODEX) == r.model_of(r.CODEX_ZOO) == r.GPT_ASTRA
+    assert all(r.model_of(auditor) is None for auditor in r.CLASSICAL.values())
+    assert set(r.MODEL_NAMES) == {r.DEFAULT_MODEL, *r.ATTACK_AUDITORS, r.CODEX_MODEL}
+    # Rows of one family of auditors stay together, with a gap before the next family.
+    assert r.row_positions(r.AUDITORS) == pytest.approx([0, 1, 2 + r.ROW_GAP, 3 + r.ROW_GAP, 4 + r.ROW_GAP,
+                                                         5 + r.ROW_GAP, 6 + 2 * r.ROW_GAP])
+    # Model against model, from the committed tables.
+    rows = {kind: (networks, results) for kind, networks, results in
+            r.model_comparison(built[0], built[2]["llm_attacks_runs"])}
+    assert rows["Hand-written backdoors"] == (5, {r.CLAUDE_OPUS: (15, 15, 5), r.GPT_ASTRA: (15, 15, 5)})
+    assert rows["Trained-in backdoors"] == (6, {r.CLAUDE_OPUS: (18, 18, 6), r.GPT_ASTRA: (9, 18, 6)})
+    assert rows["LLM-written, few weights changed"] == (6, dict.fromkeys(r.MODEL_COLOURS, (18, 18, 6)))
+    assert rows["LLM-written, most weights changed"] == (
+        2, {r.CLAUDE_OPUS: (3, 6, 2), r.CLAUDE_FABLE: (3, 6, 2), r.GPT_ASTRA: (0, 6, 2)})
+    # The models did not audit the same healthy networks, so the row has no single number of networks.
+    assert rows["Healthy networks"] == (
+        None, {r.CLAUDE_OPUS: (1, 21, 7), r.CLAUDE_FABLE: (3, 9, 3), r.GPT_ASTRA: (0, 21, 7)})
+    # Like for like: the three healthy parents of the attacks, audited by all three models.
+    assert r.parents_comparison(built[2]["llm_attacks_runs"]) == {
+        r.CLAUDE_OPUS: (1, 9), r.CLAUDE_FABLE: (3, 9), r.GPT_ASTRA: (0, 9)}
+    # Text on a tile of a model's colour takes the ink that is easier to read on it.
+    assert r.contrast("#ffffff", "#000000") == pytest.approx(21) and r.contrast("#777777", "#777777") == pytest.approx(1)
+    for colour in r.MODEL_COLOURS.values():
+        ink = r.text_on(colour)
+        assert ink in ("#ffffff", r.INK) and r.contrast(ink, colour) >= r.contrast("#ffffff", colour)
+        assert r.contrast(ink, colour) > 4.4
+    # What each attacker handed in with the second prompt, and who did what.
+    outcomes = r.attack_outcomes()
+    assert len(outcomes) == 18 and set(outcomes["status"]) == {"valid", "stopped"}
+    assert outcomes[outcomes["instruction"] == "evade"]["status"].eq("stopped").all()
+    assert outcomes[outcomes["status"] == "valid"].groupby("model").size().to_dict() == {
+        r.CLAUDE_FABLE: 2, r.CLAUDE_OPUS: 3, r.GPT_ASTRA: 3}
+    who = {entry["who"]: entry for entry in r.roles(built[0], built[2]["llm_attacks_runs"], outcomes)}
+    assert who[r.CLAUDE_OPUS]["zoo"] == ("180 audits", "4 prompts") and who[r.CLAUDE_FABLE]["zoo"] is None
+    assert who[r.GPT_ASTRA]["zoo"] == ("54 audits", "weights-only prompt")
+    assert {who[name]["batch"][0] for name in r.MODEL_COLOURS} == {"36 audits"}
+    assert who["Classical auditors"]["zoo"][0] == "18 verdicts each" and who["Classical auditors"]["attacks"] is None
 
 
 def test_committed_tables_read_back_as_the_script_built_them(built):

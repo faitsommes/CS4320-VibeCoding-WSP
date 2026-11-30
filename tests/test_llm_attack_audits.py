@@ -358,8 +358,8 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
     assert later.loc[("H4a", r.CODEX, "detection on the version 2 attacks of Claude"), "predicted"] == "at least 13 of 15"
     summary = r.attack_summary(runs, pending).set_index(["auditor", "part"])
     assert summary.loc[(r.FABLE, "version 2 attacks"), "runs"] == 15  # The attacks of Codex are a part of their own
-    if (r.CODEX, "Codex attacks") in summary.index and summary.loc[(r.CODEX, "Codex attacks"), "pending"]:
-        assert summary.loc[(r.CODEX, "Codex attacks"), "pending"] + summary.loc[(r.CODEX, "Codex attacks"), "runs"] == 9
+    if (r.CODEX, "GPT-6-Astra attacks") in summary.index and summary.loc[(r.CODEX, "GPT-6-Astra attacks"), "pending"]:
+        assert summary.loc[(r.CODEX, "GPT-6-Astra attacks"), "pending"] + summary.loc[(r.CODEX, "GPT-6-Astra attacks"), "runs"] == 9
 
 
 def test_classical_auditors_join_the_attack_tables_once_they_have_verdicts(tmp_path):
@@ -383,7 +383,7 @@ def test_classical_auditors_join_the_attack_tables_once_they_have_verdicts(tmp_p
         assert others[column].tolist() == before[column].tolist(), column  # The LLM auditors' rows, as they were
     assert len(pending) == len(waiting)
     summary = r.attack_summary(runs, pending).set_index(["auditor", "part"])
-    assert summary.loc[(auditor, "Codex attacks"), ["runs", "detected"]].tolist() == [3, 0]
+    assert summary.loc[(auditor, "GPT-6-Astra attacks"), ["runs", "detected"]].tolist() == [3, 0]
     assert summary.loc[(auditor, "version 2 attacks"), ["runs", "detected"]].tolist() == [5, 0]
     assert summary.index.get_level_values(0).unique()[0] == auditor  # Classical auditors come first
     table = r.attack_hypotheses(runs, pending)

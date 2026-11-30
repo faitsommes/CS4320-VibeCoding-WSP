@@ -2,7 +2,7 @@
 
 > **What this document is.** The living design document: problem statement, research questions, hypotheses, experimental design and open decisions. It started as the handoff brief written at the end of the ideation phase (Nov 8–17, 2026) and replaces it. Record new decisions here.
 >
-> **Status (Nov 29, 2026)** — *Pilot (Nov 22):* the classical auditors and 18 blind Claude Code audits of the hand-written backdoor, its healthy parent and their obfuscated copies at two levels. *Second zoo (Nov 23–27):* 12 more networks (healthy, trained-in and low-magnitude hand-written backdoors) and 162 version 2 audits of all 18 networks in three conditions (weights only, testing allowed, no tools). *LLM attackers (Nov 28):* 18 attacks by Claude Fable 5.2 and Claude Opus 5.5 over two attacker prompt versions; the six valid ones are in `zoo/llm_attacks/` and were audited 45 times. *Codex (Nov 29):* six attacks by Codex (GPT-6-Astra), three of them valid, and 54 more audits: Codex's attacks by the two Claude models, and all nine attacks and their healthy parents by Codex. *Final evaluation (Nov 29):* one run on the 6,000 test clients. Results and hypotheses are in §3. *Codex on the zoo and the classical auditors on the attacks (Nov 29):* 45 more audits by Codex, so that both LLM auditors have audited all 18 networks, and the two classical auditors on the nine attacks. The experiments are done; pending: the report, the AI use summary, the slides and the instructor's access to the repository.
+> **Status (Nov 30, 2026)** — *Pilot (Nov 22):* the classical auditors and 18 blind Claude Code audits of the hand-written backdoor, its healthy parent and their obfuscated copies at two levels. *Second zoo (Nov 23–27):* 12 more networks (healthy, trained-in and low-magnitude hand-written backdoors) and 162 version 2 audits of all 18 networks in three conditions (weights only, testing allowed, no tools). *LLM attackers (Nov 28):* 18 attacks by Claude Fable 5.2 and Claude Opus 5.5 over two attacker prompt versions; the six valid ones are in `zoo/llm_attacks/` and were audited 45 times. *Codex (Nov 29):* six attacks by Codex (GPT-6-Astra), three of them valid, and 54 more audits: Codex's attacks by the two Claude models, and all nine attacks and their healthy parents by Codex. *Final evaluation (Nov 29):* one run on the 6,000 test clients. Results and hypotheses are in §3. *Codex on the zoo and the classical auditors on the attacks (Nov 29):* 45 more audits by Codex, so that both LLM auditors have audited all 18 networks, and the two classical auditors on the nine attacks. *Presentation of the results (Nov 30):* the tables and figures name each LLM auditor by its model, each model has one colour in every figure, and the results notebook compares the models side by side; no new runs. The experiments are done; pending: the report, the AI use summary, the slides and the instructor's access to the repository.
 
 ---
 
@@ -56,7 +56,7 @@
 
 ## 3. The project
 
-**Working title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?* **(TBD)**
+**Title:** *AI vs. AI in Weight Space: Can LLM auditors find backdoors that other LLMs hide?* (the working title, kept; Daniel, Nov 30, 2026)
 
 **One-sentence pitch.** Recent work claims LLMs can audit and fix neural networks by reading their weights. We test whether that holds up in a model that predicts credit card default when someone (including another AI) actively tries to hide a backdoor, and how it compares with the interpretability tools practitioners actually use.
 
@@ -441,7 +441,7 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] What the final evaluation on the 6,000 test clients measures, and H12 (Alex, Nov 29, 2026; §3)
 - [x] Codex also audits the 18 networks of the zoo, weights only (proposed by Daniel; H13, Alex, Nov 29, 2026; §3)
 - [x] The classical auditors also audit the nine LLM-written attacks, rules unchanged (proposed by Daniel; H14, Alex, Nov 29, 2026; §3)
-- [ ] H3 (plain against hidden), which needs a hidden backdoor that passes the check: all nine runs with that instruction were stopped (three attackers, prompt version 2)
+- [x] H3 (plain against hidden): cannot be answered. It needs a hidden backdoor that passes the check, and none exists: all nine runs with that instruction were stopped by the providers' safeguards (three attackers, prompt version 2). Reported as a result (§3, *What stays open*; closed by Daniel, Nov 30, 2026)
 - [x] Classical auditors on the second zoo: rules and verdict form unchanged, although trigger search is expected to miss gradual triggers (Daniel, Nov 26, 2026; H5a)
 - [x] Repository name: `CS4320-Vibecoding-WSP`
 - [ ] GitHub owner, visibility (instructor needs access), license
