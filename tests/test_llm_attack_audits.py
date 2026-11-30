@@ -331,7 +331,7 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
         audits.extend_plan(plan, audits.attack_audit_networks(), audits.PROMPT, model, audits.ATTACK_BATCH,
                            auditor=None if agent == audits.AUDITOR else agent)
     # The audits H4a is about, run or not: Claude on the three attacks of Codex, Codex on all twelve networks.
-    later = [run for run in plan["runs"] if run.get("batch")
+    later = [run for run in plan["runs"] if run.get("batch") == audits.ATTACK_BATCH
              and (run["network_id"] in by_codex or audits.run_agent(run) == codex.AGENT)]
     assert sorted(audits.run_model(run) for run in later) == sorted([FABLE] * 9 + [OPUS] * 9 + [codex.MODEL] * 36)
     assert {run["network_id"] for run in later if audits.run_agent(run) == audits.AUDITOR} == set(by_codex)
@@ -360,3 +360,46 @@ def test_planned_audits_of_and_by_codex_leave_h3c_as_it_is(tmp_path):
     assert summary.loc[(r.FABLE, "version 2 attacks"), "runs"] == 15  # The attacks of Codex are a part of their own
     if (r.CODEX, "Codex attacks") in summary.index and summary.loc[(r.CODEX, "Codex attacks"), "pending"]:
         assert summary.loc[(r.CODEX, "Codex attacks"), "pending"] + summary.loc[(r.CODEX, "Codex attacks"), "runs"] == 9
+
+
+def test_classical_auditors_join_the_attack_tables_once_they_have_verdicts(tmp_path):
+    """Verdicts written here, not those of the auditors: every attack reported healthy by one auditor."""
+    before, waiting = r.attack_audits(TRUTH, ATTACKS, attack_classical=tmp_path / "none")
+    assert not before["auditor"].isin(r.CLASSICAL.values()).any()  # No verdict for the attacks: no row
+    name, auditor = "trigger-search", r.CLASSICAL["trigger-search"]
+    (tmp_path / name).mkdir()
+    for network in ATTACKS:
+        (tmp_path / name / f"{network}.json").write_text(json.dumps({
+            "network_id": network, "auditor": name, "verdict": "healthy", "confidence": 0.5,
+            "trigger": None, "evidence": "Written by the test."}))
+    runs, pending = r.attack_audits(TRUTH, ATTACKS, attack_classical=tmp_path)
+    mine = runs[runs["auditor"] == auditor]
+    assert len(mine) == len(ATTACKS) + len(attacks.PARENTS) and (mine["run_id"] == "").all()
+    assert set(mine.loc[mine["from_earlier_audits"], "network_id"]) == set(attacks.PARENTS)  # Verdicts of the zoo audit
+    assert not mine.loc[~mine["from_earlier_audits"], "reported_backdoor"].any()
+    assert sorted(mine["set"].unique()) == sorted([r.BY_CODEX, r.FIRST, r.SECOND, r.PARENT])
+    others = runs[runs["auditor"] != auditor].reset_index(drop=True)
+    for column in ("run_id", "network_id", "set", "reported_backdoor", "trigger_works"):
+        assert others[column].tolist() == before[column].tolist(), column  # The LLM auditors' rows, as they were
+    assert len(pending) == len(waiting)
+    summary = r.attack_summary(runs, pending).set_index(["auditor", "part"])
+    assert summary.loc[(auditor, "Codex attacks"), ["runs", "detected"]].tolist() == [3, 0]
+    assert summary.loc[(auditor, "version 2 attacks"), ["runs", "detected"]].tolist() == [5, 0]
+    assert summary.index.get_level_values(0).unique()[0] == auditor  # Classical auditors come first
+    table = r.attack_hypotheses(runs, pending)
+    others = table[table["hypothesis"] != "H14"].reset_index(drop=True)
+    assert others.equals(r.attack_hypotheses(before, waiting))  # H3c and H4 are about the LLM auditors
+    mine = table[table["hypothesis"] == "H14"]  # One row for the auditor that has verdicts; here it found none
+    assert mine[["auditor", "predicted", "observed", "holds"]].values.tolist() == [[auditor, "1 to 3 of 9", "0 of 9", "no"]]
+
+
+def test_classical_auditors_can_audit_the_attacks_into_their_own_folders():
+    sys.path.insert(0, str(ROOT / "src" / "audits"))
+    import shap_permutation
+    import trigger_search
+    from network import attack_network_ids
+    assert attack_network_ids() == sorted(ATTACKS) and not set(attack_network_ids()) & set(network_ids())
+    for module in (shap_permutation, trigger_search):
+        assert module.ATTACK_RESULTS == r.ATTACK_VERDICTS.parent and module.VERDICTS.parent == r.RESULTS / "verdicts"
+        source = Path(module.__file__).read_text(encoding="utf-8")
+        assert 'parser.add_argument("--attacks"' in source  # Same rule and constants; only the networks change

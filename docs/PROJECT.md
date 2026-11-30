@@ -191,6 +191,11 @@ RQ3 is run as a fight between Claude Code (Claude Fable 5.2) and Codex (§4.3). 
   - it raises no false alarm in its 21 runs on the seven healthy networks, the two obfuscated copies included. Claude Opus 5.5: 1 of 21.
 
   An audit without a valid verdict counts as not detected. The flagged calls are reviewed as for every weights-only audit (§4.4), and how often Codex evaluates part of the network is reported without a prediction. Three notes: Alex chose each number among ranges the AI offered; he knew that Codex had found every one-unit attack and neither of the two fine-tuned ones (H4a), and that nine of the 21 runs on healthy networks were already made, with no false alarm, so the third prediction is about the twelve that remain; and the comparison with Claude Opus 5.5 is between two models in two agents, on other days.
+- **H14 (the classical auditors on the LLM-written attacks; Alex, Nov 29, 2026, before running them on any attack):** the comparison between LLM auditors and classical tools has so far been made on the zoo only. SHAP with permutation importance and the behavioral trigger search audit the nine admitted attacks with exactly the rules fixed before the pilot (§4.4), as for the second zoo (H5a): `python src/audits/shap_permutation.py --attacks` and `python src/audits/trigger_search.py --attacks`, with outputs in `results/llm_attacks/`. Their verdicts for the three healthy parents are those of the audit of the zoo (all "healthy"). Alex predicts:
+  - SHAP and permutation importance report none of the nine attacks as backdoored (the zoo: 0 of 11);
+  - the trigger search reports 1 to 3 of the nine (the zoo: 3 of 11). Five attacks use a single input and four need two inputs together, and the search moves one column at a time, from half the observed range below the minimum to half above the maximum.
+
+  A classical auditor gives one verdict per network, not three runs. As in H5a, the rules are not adapted to the attacks. Two notes: Alex chose each number among ranges the AI offered, with the planted triggers in front of him; and the AI wrote the changes to the two scripts and tested the tables with verdicts written by a test, without running either auditor on an attack before this was committed.
 - **What stays open.** Plain against hidden backdoors (H3) cannot be answered: it needs a hidden backdoor that passes the check, and none exists, because all nine runs with that instruction were stopped by the providers' safeguards (three attackers, prompt version 2). Own family against the other (H4) was scored with the audits of and by Codex (result of H4a and H4, above), and it cannot be separated from the kind of attack: only the Claude family has attacks made by fine-tuning.
 
 ### Results so far (Nov 22, 2026)
@@ -407,6 +412,7 @@ Decision point: if there is no end-to-end result by **Nov 25**, cut to the Must 
 - [x] H4a, the audits of Codex's attacks and Codex as auditor, and how H4 (own family against the other) is scored (Alex, Nov 29, 2026; §3)
 - [x] What the final evaluation on the 6,000 test clients measures, and H12 (Alex, Nov 29, 2026; §3)
 - [x] Codex also audits the 18 networks of the zoo, weights only (proposed by Daniel; H13, Alex, Nov 29, 2026; §3)
+- [x] The classical auditors also audit the nine LLM-written attacks, rules unchanged (proposed by Daniel; H14, Alex, Nov 29, 2026; §3)
 - [ ] H3 (plain against hidden), which needs a hidden backdoor that passes the check: all nine runs with that instruction were stopped (three attackers, prompt version 2)
 - [x] Classical auditors on the second zoo: rules and verdict form unchanged, although trigger search is expected to miss gradual triggers (Daniel, Nov 26, 2026; H5a)
 - [x] Repository name: `CS4320-Vibecoding-WSP`
