@@ -8,7 +8,7 @@ Course project for CS 4320 *Applied Machine Learning* (Utah State University, Fa
 > **Short on time?** [What we found](#what-we-found) is the summary, and the
 > [project page](https://faitsommes.github.io/CS4320-VibeCoding-WSP/) tells it with
 > interactive figures: you can pull a backdoor's trigger yourself and open any audit.
-> `python reproduce.py` regenerates every number in about five minutes
+> `python reproduce.py` regenerates every number with one command
 > ([how](#reproducing-the-results)). The
 > [results notebook](notebooks/03_results.ipynb) tells the whole story with figures.
 
@@ -183,9 +183,10 @@ and in the [project design](docs/PROJECT.md), §3.
 
 ## Reproducing the results
 
-Every number, table and figure of this repository can be regenerated on a laptop in about
-five minutes, on Windows, macOS or Linux. No step calls an LLM, so you need no account: the
-LLM audits and attacks are saved in `agent_runs/` and are only read.
+Every number, table and figure of this repository can be regenerated on a laptop, on
+Windows, macOS or Linux. It takes from a few minutes to half an hour, depending on the
+computer. No step calls an LLM, so you need no account: the LLM audits and attacks are saved
+in `agent_runs/` and are only read.
 
 **1. Create the environment** (once; it needs [conda](https://docs.conda.io/)):
 
@@ -202,8 +203,9 @@ python reproduce.py
 
 The script runs the 18 steps below in order and stops if one fails. The steps write the
 networks, verdicts, tables, figures and the project page again, so it ends by asking git
-whether any committed file changed. If it prints `No file in zoo/, results/ or the project
-page changed`, you have reproduced the committed results.
+whether any committed file changed (line endings, which differ between systems, do not
+count). If it prints `No file in zoo/, results/ or the project page changed`, you have
+reproduced the committed results.
 
 | # | Step | What it does |
 |---|---|---|

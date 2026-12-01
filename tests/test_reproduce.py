@@ -37,13 +37,34 @@ def test_list_prints_the_steps_and_runs_nothing():
     assert result.stdout.count("python ") == len(reproduce.STEPS)
 
 
-def test_result_files_are_compared_with_git(monkeypatch):
-    def status(command, **options):
-        assert command[:3] == ["git", "status", "--porcelain"] and command[-3:] == ["zoo", "results", "docs/index.html"]
-        return subprocess.CompletedProcess(command, 0, stdout=" M results/tables/summary.csv\n", stderr="")
-    monkeypatch.setattr(reproduce.subprocess, "run", status)
-    assert reproduce.changed_results() == ["results/tables/summary.csv"]
+def test_result_files_are_compared_with_git(monkeypatch, tmp_path):
+    # Four files git lists: line endings only, a changed number, a new file and a deleted one.
+    committed = {"results/same.csv": b"a,b\n1,2\n", "results/other.csv": b"a,b\n1,2\n",
+                 "results/gone.csv": b"a\n"}
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "same.csv").write_bytes(b"a,b\r\n1,2\r\n")
+    (tmp_path / "results" / "other.csv").write_bytes(b"a,b\r\n1,3\r\n")
+    (tmp_path / "results" / "new.csv").write_bytes(b"a\n")
+    listed = " M results/same.csv\n M results/other.csv\n?? results/new.csv\n D results/gone.csv\n"
 
+    def git(command, **options):
+        if command[:3] == ["git", "status", "--porcelain"]:
+            assert command[-3:] == ["zoo", "results", "docs/index.html"]
+            return subprocess.CompletedProcess(command, 0, stdout=listed, stderr="")
+        assert command[:2] == ["git", "show"]
+        return subprocess.CompletedProcess(command, 0, stdout=committed[command[2].removeprefix("HEAD:")], stderr=b"")
+    monkeypatch.setattr(reproduce, "ROOT", tmp_path)
+    monkeypatch.setattr(reproduce.subprocess, "run", git)
+    assert reproduce.changed_results() == ["results/other.csv", "results/new.csv", "results/gone.csv"]
+
+
+def test_line_endings_are_not_a_change_but_bytes_of_a_figure_are():
+    assert reproduce.same_lines(b"a,b\n1,2\n", b"a,b\r\n1,2\r\n")
+    assert not reproduce.same_lines(b"a,b\n1,2\n", b"a,b\n1,3\n")
+    assert not reproduce.same_lines(b"\x89PNG\0\r\n", b"\x89PNG\0\n")  # Not text: compared as it is
+
+
+def test_git_unavailable_is_reported_as_unknown(monkeypatch):
     def no_git(command, **options):
         raise OSError("git is not installed")
     monkeypatch.setattr(reproduce.subprocess, "run", no_git)

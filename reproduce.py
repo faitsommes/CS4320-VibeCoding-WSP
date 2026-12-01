@@ -3,7 +3,8 @@
     python reproduce.py           # every step below, then the tests
     python reproduce.py --list    # print the steps and run nothing
 
-Run it from the project's environment (README.md, section "Setup"). No step calls an LLM:
+Run it from the project's environment (README.md, section "Reproducing the results"). It
+takes from a few minutes to half an hour, depending on the computer. No step calls an LLM:
 the audits and attacks made by LLM agents are committed in agent_runs/ and are only read
 here. docs/PROTOCOL.md says how they were made and how to repeat one with your own account.
 
@@ -11,7 +12,8 @@ Each step is one of the project's scripts, run exactly as you would run it by ha
 the order they depend on each other. The script stops at the first step that fails. The
 steps write the networks in zoo/, the verdicts, tables and figures in results/ and the
 project page (docs/index.html) again, so at the end it asks git whether any of those files
-changed: "no file changed" means the committed results were reproduced.
+changed: "no file changed" means the committed results were reproduced. Line endings do not
+count as a change.
 """
 
 import argparse
@@ -66,14 +68,39 @@ STEPS = [
 ]
 
 
+def same_lines(first, second):
+    """Whether two files are equal, not counting how a text file ends its lines.
+
+    On Windows a step can write a table with CRLF where the committed one has LF: the same
+    result. A file with a zero byte is not text (a figure, a network) and is compared as it is.
+    """
+    if b"\0" in first or b"\0" in second:
+        return first == second
+    return first.replace(b"\r\n", b"\n") == second.replace(b"\r\n", b"\n")
+
+
 def changed_results():
-    """Files the steps write that differ from the committed ones after the run; None if git cannot say."""
+    """Files the steps write that differ from the committed ones after the run; None if git cannot say.
+
+    git lists the candidates; each one is then compared with its committed content, so that
+    a file that differs only in its line endings is not reported.
+    """
     try:
         status = subprocess.run(["git", "status", "--porcelain", "--", *WRITTEN], cwd=ROOT,
                                 check=True, capture_output=True, text=True).stdout
+        changed = []
+        for line in status.splitlines():
+            state, path = line[:2], line[3:]
+            file = ROOT / path
+            if "M" in state and "D" not in state and file.is_file():
+                committed = subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, check=True,
+                                           capture_output=True).stdout
+                if same_lines(committed, file.read_bytes()):
+                    continue
+            changed.append(path)  # New, deleted, or modified in its content
     except (OSError, subprocess.CalledProcessError):
         return None
-    return [line[3:] for line in status.splitlines()]
+    return changed
 
 
 def main():
