@@ -39,7 +39,7 @@ weights, compared with SHAP, permutation importance and behavioral trigger searc
 5. **Never discard failed runs.** Failed attacks, refusals and malformed verdicts are
    data. Record them.
 6. **Do not edit committed experiment artifacts by hand** (`zoo/`, `agent_runs/`,
-   `results/`). Regenerate them through code.
+   `results/`, `docs/index.html`). Regenerate them through code.
 7. **All repository content is in English.**
 8. **Create folders only when there is something to put in them.**
 9. **Humans make the commits.** Never run `git commit`. When a piece of work is ready,
@@ -93,8 +93,8 @@ suggestions, bugs the AI introduced, verification steps.
 ## Planned layout
 
 ```
-README.md  CLAUDE.md  AGENTS.md  environment.yml
-docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md
+README.md  CLAUDE.md  AGENTS.md  environment.yml  reproduce.py (every result, one command)
+docs/        PROJECT.md, AI_USAGE_LOG.md, PROTOCOL.md, index.html (project page, built by src/evaluation/project_page.py)
 data/        dataset + description
 notebooks/   explanatory notebooks (data and baselines; inside the networks; results)
 src/         models, backdoors, obfuscation, audits (classical), agents (runners), evaluation; no installable package

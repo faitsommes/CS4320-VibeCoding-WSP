@@ -25,3 +25,6 @@ dist/
 
 # NOTE: zoo/, agent_runs/, results/ and data/ are committed on purpose
 # (small files, needed to reproduce the results without any LLM calls).
+
+# Audits repeated by a reader with `python src/agents/audit_runs.py replicate` (never part of the results)
+replications/

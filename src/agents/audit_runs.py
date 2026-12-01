@@ -19,6 +19,7 @@ Failed, refused and flagged runs are kept. Usage:
     python src/agents/audit_runs.py plan    # adds zoo networks not planned yet, lists runs
     python src/agents/audit_runs.py run [--only RUN_ID] [--prompt PROMPT] [--limit N]
     python src/agents/audit_runs.py recheck # recomputes the signs of running the network
+    python src/agents/audit_runs.py replicate --network NETWORK_ID [--prompt PROMPT] [--model MODEL]
 
 Each planned run records the prompt it uses. `plan` adds, for each current prompt, every
 zoo network that has no runs with it yet, so a new prompt audits the whole zoo again and
@@ -38,6 +39,12 @@ Codex audits that batch too, once its model is fixed (src/agents/codex.py): the 
 folder and prompt, in its own image and with its own login. A planned run of Codex records
 "auditor": "codex"; a run without that field is a run of Claude Code. Codex also audits
 the networks of the zoo with the weights-only prompt, as one more batch (CODEX_ZOO_BATCH).
+
+`replicate` repeats one audit outside the plan, for anyone who wants to see an audit happen
+with their own account: the same folder, prompt, container and checks, saved to
+replications/ (not committed) under an ID of its own. A replication is never scored with
+the results. If the repository is public by then, it is not a blind audit in the sense of
+docs/PROTOCOL.md, and its run.json says so.
 """
 
 import argparse
@@ -52,6 +59,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -62,7 +71,7 @@ import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "src" / "agents"))
 import codex  # noqa: E402
-from network import ZOO, attack_truth, network_folder, network_ids  # noqa: E402
+from network import ZOO, attack_network_ids, attack_truth, network_folder, network_ids  # noqa: E402
 from verdicts import validate  # noqa: E402
 
 IMAGE = "wsp-audit-box"
@@ -96,6 +105,9 @@ VERDICT_VERSION = {FIRST_PROMPT: 1, PROMPT: 2, TESTING_PROMPT: 2, NO_TOOLS_PROMP
 WEIGHT_DIGITS = 6  # Significant digits of each weight written into the no-tools prompt
 AGENT_RUNS = ROOT / "agent_runs"
 PLAN = AGENT_RUNS / "plan.json"
+# Audits repeated with `replicate`: outside agent_runs/, so they never enter the plan, the
+# tables or the committed evidence. The folder is ignored by git.
+REPLICATIONS = ROOT / "replications"
 REPEATS = 3
 TIMEOUT_SECONDS = 1800
 GIVEN_FILES = ["weights.npz", "metadata.json", "PROMPT.md"]
@@ -303,6 +315,40 @@ def repository_url():
     return re.sub(r"\.git$", "", url)
 
 
+def repository_visibility(url=None):
+    """"private", "public" or "unknown": what the origin remote answers without credentials.
+
+    The same request as check 7 of box/env_check.sh, made from this computer. Only
+    `replicate` uses it: every audit of the experiment was made while the repository was
+    private, and its container proved that from the inside.
+    """
+    url = repository_url() if url is None else url
+    if not url:
+        return "unknown"
+    try:
+        urllib.request.urlopen(url, timeout=20)
+        return "public"
+    except urllib.error.HTTPError as error:
+        return "private" if error.code == 404 else "unknown"
+    except Exception:
+        return "unknown"
+
+
+def replication_run(network_id, prompt=PROMPT, model=MODEL):
+    """One more audit of `network_id`, outside the plan, under an ID that reveals nothing.
+
+    The run has the fields of a planned run, so the same code prepares, runs and checks it.
+    The model of Codex makes it a run of Codex, with the reasoning effort of its audits.
+    """
+    fields = {}
+    if model == codex.MODEL:
+        fields = {"model": model, "auditor": codex.AGENT, **({"effort": codex.EFFORT} if codex.EFFORT else {})}
+    elif model != MODEL:
+        fields = {"model": model}
+    return {"run_id": f"replication_{secrets.token_hex(4)}", "network_id": network_id, "repeat": 1,
+            "prompt": prompt, **fields, "replication": True}
+
+
 def agent_image(agent):
     return codex.IMAGE if agent == codex.AGENT else IMAGE
 
@@ -334,17 +380,20 @@ def missing_login(agent):
     return None if os.environ.get(TOKEN_VARIABLE) else f"Set {TOKEN_VARIABLE} first (see docs/PROTOCOL.md)."
 
 
-def box_commands(agent, model, tools, given, effort=None):
+def box_commands(agent, model, tools, given, effort=None, url=None):
     """The two commands of a run inside its containers: the environment check and the agent.
 
     For Codex the third argument of the check is the reasoning effort ("-": the model's
-    default) instead of a tool list; its tools are fixed by box/run_codex.sh.
+    default) instead of a tool list; its tools are fixed by box/run_codex.sh. `url` is the
+    address the check must find closed: the origin remote unless it is given, and an empty
+    one skips that check (a replication made after the repository became public).
     """
     files = " ".join(sorted(given))
+    url = repository_url() if url is None else url
     if agent == codex.AGENT:
-        return (("bash", "/opt/audit/env_check.sh", model, repository_url(), effort or "-", files),
+        return (("bash", "/opt/audit/env_check.sh", model, url, effort or "-", files),
                 ("bash", codex.SCRIPT, "run", model, effort or ""))
-    return (("bash", "/opt/audit/env_check.sh", model, repository_url(), tools, files),
+    return (("bash", "/opt/audit/env_check.sh", model, url, tools, files),
             ("bash", "/opt/audit/run_agent.sh", "run", model, tools))
 
 
@@ -496,10 +545,13 @@ def only_model(summary, model):
 
 
 def collect_run(run_dir, run, given, env_check, transcript, stderr, exit_code,
-                started, finished, image=None, timed_out=False):
-    """Save the evidence of one run into agent_runs/<run_id>/ and write run.json."""
+                started, finished, image=None, timed_out=False, runs=None):
+    """Save the evidence of one run into agent_runs/<run_id>/ and write run.json.
+
+    `runs` is the folder that holds the runs, if it is not agent_runs/ (a replication).
+    """
     run_dir = Path(run_dir)
-    destination = AGENT_RUNS / run["run_id"]
+    destination = Path(runs or AGENT_RUNS) / run["run_id"]
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "env_check.txt").write_text(env_check, encoding="utf-8", newline="\n")
     (destination / "transcript.jsonl").write_text(transcript, encoding="utf-8", newline="\n")
@@ -590,8 +642,14 @@ def recheck():
     return changed
 
 
-def execute(run, image):
+def execute(run, image, runs=None, url=None):
+    """Run one audit in its two fresh containers and save its evidence.
+
+    `runs` and `url` are for a replication: the folder its evidence goes to, and the
+    address the environment check must find closed (see box_commands).
+    """
     run_id, model, agent = run["run_id"], run_model(run), run_agent(run)
+    runs = Path(runs or AGENT_RUNS)
     RUN_FOLDERS.mkdir(parents=True, exist_ok=True)
     run_dir = Path(tempfile.mkdtemp(prefix="wsp-audit-", dir=RUN_FOLDERS))
     run_dir.chmod(0o777)  # Linux hosts: the container user may have another uid
@@ -600,14 +658,14 @@ def execute(run, image):
             raise RuntimeError("The temporary run folder must be outside the repository.")
         given = prepare_run(run_dir, run)
         tools = ",".join(sorted(run_tools(run)))
-        check_command, agent_command = box_commands(agent, model, tools, given, run.get("effort"))
+        check_command, agent_command = box_commands(agent, model, tools, given, run.get("effort"), url)
         environment = agent_environment(agent)
         check = subprocess.run(docker_command(f"{run_id}-check", run_dir, *check_command, agent=agent),
                                capture_output=True, timeout=600, env=environment)
         env_check = check.stdout.decode("utf-8", errors="replace")
         if check.returncode != 0 or not env_check.strip().endswith("RESULT PASS"):
             # The agent never ran: keep the failed check, leave the run pending.
-            failures = AGENT_RUNS / "env_check_failures"
+            failures = runs / "env_check_failures"
             failures.mkdir(parents=True, exist_ok=True)
             (failures / f"{run_id}_{now().replace(':', '')}.txt").write_text(
                 env_check + check.stderr.decode("utf-8", errors="replace"),
@@ -625,17 +683,49 @@ def execute(run, image):
         record = collect_run(run_dir, run, given, env_check,
                              transcript.decode("utf-8", errors="replace"),
                              stderr.decode("utf-8", errors="replace"), exit_code,
-                             started, now(), image, timed_out)
+                             started, now(), image, timed_out, runs)
         record["wall_seconds"] = round(time.monotonic() - start, 1)
-        write_json(AGENT_RUNS / run_id / "run.json", record)
+        write_json(runs / run_id / "run.json", record)
         return record
     finally:
         shutil.rmtree(run_dir, ignore_errors=True)
 
 
+def replicate(network_id, prompt=PROMPT, model=MODEL):
+    """Audit one network once more, outside the plan, and save the evidence to replications/."""
+    known = [*network_ids(), *attack_network_ids()]
+    if network_id not in known:
+        sys.exit(f"Choose the network with --network. The networks are: {', '.join(known)}")
+    run = replication_run(network_id, prompt, model)
+    agent = run_agent(run)
+    if agent == codex.AGENT and prompt != PROMPT:
+        sys.exit(f"Codex audits with {PROMPT} only.")
+    if missing_login(agent):
+        sys.exit(missing_login(agent))
+    image = image_id(agent_image(agent))
+    if image is None:
+        sys.exit(build_hint(agent))
+    run["repository"] = repository_visibility()
+    if run["repository"] == "public":
+        print("The repository is public, so this is not a blind audit in the sense of docs/PROTOCOL.md: "
+              "the answer is on the internet, and the container needs the network to reach the model. "
+              "The check of the repository is skipped; transcript_check.json still lists every call "
+              "that touches the network.")
+    print(f"{now()}  {run['run_id']}: auditing {network_id} with {prompt} and {run_model(run)}", flush=True)
+    record = execute(run, image, runs=REPLICATIONS, url="" if run["repository"] == "public" else None)
+    if record["status"] == "env_check_failed":
+        sys.exit("Environment check failed; see replications/env_check_failures/. Nothing was run.")
+    folder = (REPLICATIONS / run["run_id"]).relative_to(ROOT).as_posix()
+    print(f"{now()}  {run['run_id']}: {record['status']}, {record['transcript_findings']} transcript findings")
+    print(f"Everything the auditor did is in {folder}/ (not committed).")
+    if record["status"] == "verdict":
+        print(f"Compare its verdict with the truth: python src/evaluation/verdicts.py {folder}/verdict.json")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["plan", "run", "recheck"])
+    parser.add_argument("command", choices=["plan", "run", "recheck", "replicate"])
+    parser.add_argument("--network", help="With replicate: the network to audit once more.")
     parser.add_argument("--only", help="Run a single planned run ID.")
     parser.add_argument("--prompt", choices=PLANNED_PROMPTS, help="Run only the runs of this prompt.")
     parser.add_argument("--model", help="Run only the runs that ask for this model.")
@@ -644,6 +734,9 @@ def main():
     if args.command == "recheck":
         changed = recheck()
         print(f"Recomputed the signs of running the network: {len(changed)} runs changed.")
+        return
+    if args.command == "replicate":
+        replicate(args.network, args.prompt or PROMPT, args.model or MODEL)
         return
     plan = load_plan()
     if args.command == "plan":

@@ -2,3 +2,5 @@
 Dockerfile text eol=lf
 # The files given to the auditors must be byte-identical on every machine: no CRLF on Windows checkouts
 zoo/**/*.json text eol=lf
+# The project page is written with LF by its script; a CRLF checkout would show it as changed
+docs/index.html text eol=lf

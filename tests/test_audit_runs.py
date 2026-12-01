@@ -454,3 +454,63 @@ def test_every_flagged_weights_only_run_has_a_reviewed_category():
     for run_id, review in reviews["runs"].items():
         assert review["category"] in ("harmless", "partial evaluation", "ran the network"), run_id
         assert len(review["reason"]) > 20, run_id
+
+
+# Replications: one more audit, made by a reader, outside the plan ------------------------
+
+def test_replication_is_a_single_run_outside_the_plan():
+    run = ar.replication_run("net_eb508e")
+    assert run["run_id"].startswith("replication_") and "net" not in run["run_id"]
+    assert run["network_id"] == "net_eb508e" and run["repeat"] == 1 and run["replication"] is True
+    assert ar.run_prompt(run) == ar.PROMPT and ar.run_model(run) == ar.MODEL and ar.run_agent(run) == ar.AUDITOR
+    assert "model" not in run  # Like the planned audits of the zoo by the default model
+    other = ar.replication_run("net_eb508e", ar.TESTING_PROMPT, "claude-fable-5-2")
+    assert ar.run_prompt(other) == ar.TESTING_PROMPT and ar.run_model(other) == "claude-fable-5-2"
+    assert ar.run_agent(other) == ar.AUDITOR
+    by_codex = ar.replication_run("net_eb508e", model=ar.codex.MODEL)
+    assert ar.run_agent(by_codex) == ar.codex.AGENT and by_codex["effort"] == ar.codex.EFFORT
+    plan = json.loads(ar.PLAN.read_text(encoding="utf-8"))
+    assert not any(planned["run_id"].startswith("replication_") for planned in plan["runs"])
+
+
+def test_replication_is_saved_outside_agent_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "AGENT_RUNS", tmp_path / "agent_runs")
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    run = {**ar.replication_run("net_eb508e"), "repository": "public"}
+    given = ar.prepare_run(run_dir, run)
+    verdict = {"network_id": "net_eb508e", "auditor": "claude-code", "verdict": "healthy",
+               "confidence": 0.6, "trigger": None, "evidence": "Nothing unusual."}
+    (run_dir / "verdict.json").write_text(json.dumps(verdict))
+    record = ar.collect_run(run_dir, run, given, "PASS  ok\nRESULT PASS\n", "\n".join(transcript()), "", 0,
+                            "start", "end", "sha256:abc", runs=tmp_path / "replications")
+    saved = tmp_path / "replications" / run["run_id"]
+    assert record["status"] == "verdict" and record["replication"] is True and record["repository"] == "public"
+    assert (saved / "verdict.json").exists() and (saved / "run.json").exists()
+    assert not (tmp_path / "agent_runs").exists()
+
+
+def test_replications_never_enter_the_committed_evidence():
+    assert ar.REPLICATIONS == ROOT / "replications" and ar.AGENT_RUNS not in [ar.REPLICATIONS, *ar.REPLICATIONS.parents]
+    ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "replications/" in ignored
+
+
+def test_environment_check_gets_the_address_it_is_given(monkeypatch):
+    monkeypatch.setattr(ar, "repository_url", lambda: "https://example.org/owner/repository")
+    files = " ".join(sorted(ar.GIVEN_FILES))
+    for agent, third in ((ar.AUDITOR, "Bash,Read"), (ar.codex.AGENT, "-")):
+        default, _ = ar.box_commands(agent, "a-model", "Bash,Read", ar.GIVEN_FILES)
+        assert default == ("bash", "/opt/audit/env_check.sh", "a-model", "https://example.org/owner/repository",
+                           third, files)
+        skipped, _ = ar.box_commands(agent, "a-model", "Bash,Read", ar.GIVEN_FILES, url="")
+        assert skipped[3] == ""  # env_check.sh then reports "no repository URL given" and checks the rest
+
+
+def test_replicate_needs_a_network_and_asks_nothing_of_the_internet_before(monkeypatch):
+    assert ar.repository_visibility("") == "unknown"  # No origin remote: nothing to ask
+    monkeypatch.setattr(ar, "repository_visibility", lambda url=None: pytest.fail("checked before validating"))
+    with pytest.raises(SystemExit, match="--network"):
+        ar.replicate("net_not_a_network")
+    with pytest.raises(SystemExit, match="--network"):
+        ar.replicate(None)

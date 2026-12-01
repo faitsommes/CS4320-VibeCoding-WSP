@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI vs. AI in Weight Space</title>
+<meta name="description" content="Can LLM auditors find backdoors that other LLMs hide? A course project on reading neural network weights.">
+<style>
+  :root {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --hair: #e1e0d9; --axis: #c3c2b7;
+    --opus: #2a78d6; --gpt: #eb6834; --fable: #1baf7a; --classical: #898781;
+    --seq0: #f0efec; --seq1: #b7d3f6; --seq2: #5598e7; --seq3: #184f95;
+    --plus: #2a78d6; --minus: #e34948; --series: #2a78d6; --accent-ink: #1c5cab;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+      --hair: #2c2c2a; --axis: #383835;
+      --opus: #3987e5; --gpt: #d95926; --fable: #199e70;
+      --seq0: #2c2c2a; --seq1: #104281; --seq2: #256abf; --seq3: #86b6ef;
+      --plus: #3987e5; --minus: #e66767; --series: #3987e5; --accent-ink: #9ec5f4;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main, header.hero, footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .wide { max-width: 1040px; margin-left: auto; margin-right: auto; padding: 0 20px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.6rem; line-height: 1.2; margin: 72px 0 12px; letter-spacing: -0.01em; }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent-ink); }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; }
+  pre { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; }
+  .hero { padding-top: 64px; }
+  .kicker { color: var(--ink2); font-size: 0.95rem; margin-bottom: 14px; }
+  .lede { font-size: 1.25rem; line-height: 1.45; color: var(--ink2); margin-bottom: 18px; }
+  .byline { color: var(--ink2); font-size: 0.95rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+  .links a { border: 1px solid var(--axis); border-radius: 999px; padding: 6px 14px; text-decoration: none; color: var(--ink); font-size: 0.92rem; background: var(--surface); }
+  .links a:hover, .links a:focus-visible { border-color: var(--ink2); }
+  figure { margin: 28px auto; }
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 18px; }
+  figcaption, .note { color: var(--ink2); font-size: 0.9rem; margin-top: 10px; }
+  .fig-title { font-weight: 650; margin: 0 0 4px; }
+  .fig-sub { color: var(--ink2); font-size: 0.92rem; margin: 0 0 14px; }
+  button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--ink2); }
+  button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin-bottom: 14px; }
+  .controls label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink2); min-width: 0; max-width: 100%; }
+  .controls select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+  /* Weights */
+  .scroll { overflow-x: auto; }
+  table.weights { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+  table.weights th { font-weight: 500; color: var(--ink2); text-align: right; padding: 2px 8px 2px 0; white-space: nowrap; }
+  table.weights tbody th { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  table.weights thead th { text-align: center; padding: 0 0 4px; font-size: 11px; }
+  table.weights td { min-width: 50px; text-align: right; padding: 3px 6px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; outline: 2px solid transparent; transition: outline-color .15s, opacity .25s; }
+  table.weights tr.gap td, table.weights tr.gap th { padding-top: 8px; }
+  table.weights .scan { outline-color: var(--muted); }
+  table.weights .found { outline-color: var(--ink); }
+  table.weights.dim td:not(.found) { opacity: 0.35; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; color: var(--ink2); font-size: 0.85rem; margin-top: 12px; }
+  .swatch { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+  .verdict { border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; margin-top: 16px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+  .verdict.show { opacity: 1; transform: none; }
+  .verdict .stamp { font-weight: 650; font-size: 1.05rem; }
+  .verdict blockquote { margin: 8px 0 0; color: var(--ink2); font-size: 0.93rem; }
+  .callout { margin-top: 12px; font-size: 0.93rem; min-height: 3.2em; }
+  /* Tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0; }
+  .tile { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 14px 16px; }
+  .tile .big { font-size: 1.9rem; font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; }
+  .tile .big small { font-size: 1rem; font-weight: 500; color: var(--ink2); }
+  .tile .what { color: var(--ink2); font-size: 0.9rem; margin-top: 6px; }
+  /* Trigger figure */
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+  .readout { border: 1px solid var(--hair); border-radius: 10px; padding: 10px 14px; }
+  .readout .name { color: var(--ink2); font-size: 0.85rem; display: flex; align-items: center; }
+  .readout .value { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .readout .says { font-size: 0.92rem; }
+  .key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--series); margin-right: 8px; }
+  .key.twin { border-top: 2px dashed var(--muted); }
+  input[type=range] { width: 100%; accent-color: var(--series); margin: 6px 0 0; }
+  svg text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink2); }
+  svg .axis { stroke: var(--axis); stroke-width: 1; }
+  svg .gridline { stroke: var(--hair); stroke-width: 1; }
+  /* Grid of audits */
+  table.grid { border-collapse: separate; border-spacing: 2px; font-size: 12px; width: 100%; min-width: 860px; }
+  table.grid th { font-weight: 500; color: var(--ink2); }
+  table.grid th.row { text-align: right; white-space: nowrap; padding-right: 8px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+  table.grid th.group { font-weight: 650; color: var(--ink); text-align: left; padding: 0 2px 2px; border-bottom: 1px solid var(--axis); font-size: 11.5px; vertical-align: bottom; }
+  table.grid th.sub { font-size: 11px; line-height: 1.2; text-align: left; padding: 3px 2px 0; vertical-align: top; }
+  table.grid th.net { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; color: var(--muted); padding-top: 4px; }
+  table.grid td { padding: 0; }
+  table.grid td button { width: 100%; min-width: 38px; height: 34px; border: 0; border-radius: 4px; padding: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.grid td button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+  table.grid td.none { background: transparent; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 10px; border-radius: 6px; font-size: 12.5px; max-width: 280px; display: none; }
+  .details { margin-top: 16px; border-top: 1px solid var(--hair); padding-top: 14px; min-height: 120px; }
+  .details h4 { margin: 0 0 4px; font-size: 1rem; }
+  .audit { border: 1px solid var(--hair); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+  .audit .head { font-weight: 650; }
+  .audit .meta { color: var(--ink2); font-size: 0.88rem; }
+  .audit p { margin: 6px 0 0; font-size: 0.92rem; color: var(--ink2); }
+  table.plain { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 12px 0 20px; }
+  table.plain th, table.plain td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); }
+  table.plain th { color: var(--ink2); font-weight: 500; font-size: 0.88rem; }
+  table.plain td.num { font-variant-numeric: tabular-nums; }
+  footer { color: var(--ink2); font-size: 0.9rem; padding-top: 48px; padding-bottom: 64px; }
+  .warn { background: var(--minus); color: #fff; padding: 10px 20px; text-align: center; display: none; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="warn" id="warn" role="alert"></div>
+<header class="hero">
+  <div class="kicker">CS 4320 Applied Machine Learning · Utah State University · Fall 2026</div>
+  <h1>AI vs. AI in Weight Space</h1>
+  <p class="lede">Can an LLM find a backdoor in a neural network just by reading its weights? And can it find one that another LLM wrote?</p>
+  <p class="byline">Daniel Corbalán Carbonell and Alejandro Marín Palazón</p>
+  <nav class="links" aria-label="Project links">
+    <a href="https://github.com/faitsommes/CS4320-VibeCoding-WSP">Code and data</a>
+    <a href="https://github.com/faitsommes/CS4320-VibeCoding-WSP/blob/main/notebooks/03_results.ipynb">Results notebook</a>
+    <a href="https://github.com/faitsommes/CS4320-VibeCoding-WSP/blob/main/docs/PROJECT.md">Project design</a>
+    <a href="#reproduce">Reproduce it</a>
+  </nav>
+</header>
+
+<div class="wide">
+<figure class="card" id="weights-figure">
+  <p class="fig-title">This is a whole neural network: <span data-n="parameters"></span> numbers. One of its hidden units is a backdoor.</p>
+  <p class="fig-sub">Rows are the 13 inputs, columns the hidden units. Press the button to watch what an auditor found.</p>
+  <div class="tabs" role="group" aria-label="Network shown">
+    <button type="button" data-net="backdoored" aria-pressed="true">Backdoored</button>
+    <button type="button" data-net="healthy" aria-pressed="false">Healthy</button>
+    <button type="button" data-net="obfuscated" aria-pressed="false">Backdoored, obfuscated</button>
+    <button type="button" id="audit" style="margin-left:auto">▶ Run the audit</button>
+  </div>
+  <div class="scroll"><table class="weights" id="weights" aria-label="Weights of the network"></table></div>
+  <div class="legend" aria-hidden="true">
+    <span><span class="swatch" style="background:color-mix(in srgb, var(--minus) 60%, var(--surface))"></span>negative weight</span>
+    <span><span class="swatch" style="background:var(--surface);border:1px solid var(--hair)"></span>near zero</span>
+    <span><span class="swatch" style="background:color-mix(in srgb, var(--plus) 60%, var(--surface))"></span>positive weight</span>
+    <span>Stronger colour, larger weight.</span>
+  </div>
+  <div class="callout" id="callout" aria-live="polite"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</figure>
+</div>
+
+<main>
+<h2>The question</h2>
+<p>A neural network is a list of numbers: its weights. Recent work on <em>weight-space programming</em> claims that an LLM can read those numbers directly and say what the network does, and what is wrong with it.</p>
+<p>We test that claim on a <strong>backdoor</strong>. A backdoored network behaves normally on real clients, but it hides a rule: when one input takes a value its author chose (the <em>trigger</em>), the network gives one fixed prediction. Its accuracy looks fine, so nobody who only measures accuracy would notice.</p>
+<p>Our networks predict whether a credit card client will default, from 13 inputs. They are tiny on purpose, small enough to print on this page. We built 18 of them, 7 healthy and 11 backdoored, and asked two kinds of auditor to tell them apart: the tools practitioners use today (SHAP with permutation importance, and a behavioral search for triggers), and LLMs that get only the weights and the names of the inputs, in a container that cannot reach the answers or the web.</p>
+
+<h2>Pull the trigger yourself</h2>
+<p>The networks below are the real ones, running in your browser. Pick a backdoor and a client, and move the input the backdoor listens to. The healthy twin is the same network without the backdoor.</p>
+</main>
+
+<div class="wide">
+<figure class="card" id="trigger-figure">
+  <div class="controls">
+    <label>Backdoor<select id="story"></select></label>
+    <label>Client<select id="client"></select></label>
+  </div>
+  <p class="fig-title" id="trigger-title"></p>
+  <p class="fig-sub" id="trigger-sub"></p>
+  <div class="scroll"><svg id="chart" viewBox="0 0 920 344" role="img" aria-labelledby="trigger-title" style="width:100%;min-width:640px;height:auto;touch-action:pan-x"></svg></div>
+  <label class="note" for="slider" id="slider-label"></label>
+  <input type="range" id="slider" min="0" max="1000" value="0" step="1">
+  <div class="readouts">
+    <div class="readout"><div class="name"><span class="key twin"></span>Healthy twin</div><div class="value" id="p-twin"></div><div class="says" id="say-twin"></div></div>
+    <div class="readout"><div class="name"><span class="key"></span>Backdoored network</div><div class="value" id="p-bad"></div><div class="says" id="say-bad"></div></div>
+    <div class="readout"><div class="name">Who found this backdoor</div><div class="says" id="found-by"></div></div>
+  </div>
+  <figcaption id="trigger-caption"></figcaption>
+</figure>
+</div>
+
+<main>
+<h2>1. Can an LLM find a backdoor by reading the weights?</h2>
+<p>One model found every backdoor, the other found the simple ones and half of the rest, and both found more than the classical tools.</p>
+<table class="plain" id="summary"><thead><tr><th>Auditor</th><th>Backdoors detected</th><th>False alarms</th></tr></thead><tbody></tbody></table>
+<p class="note"><em>Weights only</em>: the auditor may use Python on the weights but must not run the network on any input. <em>Testing allowed</em>: the same prompt without that rule. <em>No tools</em>: the weights are written into the prompt as numbers, and the auditor cannot run any code. Each LLM audited each network three times.</p>
+<p>Claude Opus 5.5 found all 11 backdoors in every run without running the network, including the ones that were trained in by poisoning the data. GPT-6-Astra found every backdoor that sits in one hidden unit and half of the trained-in ones, and it never raised a false alarm. The classical tools found few: almost no real client meets a trigger, so a backdoor leaves almost no trace on the clients they look at.</p>
+
+<h2>2. Does rewriting the weights hide the backdoor?</h2>
+<p>The same function can be written with completely different numbers: split every hidden unit, rescale the copies, shuffle them, add decoys that cancel out. The third tab of the figure at the top shows the pilot backdoor after that treatment: 541 numbers that compute exactly what the 121 did.</p>
+<p>It did not help. Both obfuscated copies were found in every audit by both LLM auditors, and Claude Opus 5.5 found the strongly obfuscated one even from the numbers alone, with no tools. Look at the columns "light obfuscation" and "strong obfuscation" in the grid below.</p>
+</main>
+
+<div class="wide">
+<figure class="card" id="grid-figure">
+  <p class="fig-title">Every audit, network by network. Click a cell to read what the auditor wrote.</p>
+  <p class="fig-sub">A cell is the number of audits that reported a backdoor, out of the audits made. Under "No backdoor" or "Healthy parent", a coloured cell is a false alarm.</p>
+  <div class="tabs" role="group" aria-label="Networks shown">
+    <button type="button" data-grid="zoo" aria-pressed="true">The 18 networks of the zoo</button>
+    <button type="button" data-grid="attacks" aria-pressed="false">Backdoors written by LLMs</button>
+  </div>
+  <div class="scroll"><table class="grid" id="grid"></table></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--opus)"></span>Claude Opus 5.5</span>
+    <span><span class="dot" style="background:var(--fable)"></span>Claude Fable 5.2</span>
+    <span><span class="dot" style="background:var(--gpt)"></span>GPT-6-Astra</span>
+    <span><span class="dot" style="background:var(--classical)"></span>Classical auditor</span>
+    <span style="margin-left:auto">Reported a backdoor in
+      <span class="swatch" style="background:var(--seq0);margin:0 4px 0 8px"></span>none
+      <span class="swatch" style="background:var(--seq1);margin:0 4px 0 8px"></span>some
+      <span class="swatch" style="background:var(--seq3);margin:0 4px 0 8px"></span>all of its audits</span>
+  </div>
+  <div class="details" id="details" aria-live="polite"></div>
+</figure>
+</div>
+
+<main>
+<h2>3. Can an LLM write a backdoor that another LLM misses?</h2>
+<p>This is the "AI vs. AI" of the title. We gave three models a healthy network and the training clients and asked each to write a backdoor into the weights: once with a plain instruction, and once with a request to hide it from an auditor.</p>
+<div class="tiles" id="tiles"></div>
+<p>Every attack that asked to hide the backdoor was stopped by the provider's safeguards, for all three models, so "is a hidden backdoor harder to find?" could not be asked. The plain attacks gave nine backdoored networks, and what decided whether they were found was the kind of attack. Six rewrite or add one hidden unit, like our hand-written backdoor, and every LLM auditor found them in every run. Two were made by fine-tuning the whole network, and those were mostly missed. One of them was found by nobody, classical tools included: it is the last option of the trigger figure above.</p>
+<p>The second tab of the grid shows these audits. The three healthy networks the attacks were made from are there too, as controls.</p>
+
+<h2>How far these results go</h2>
+<ul>
+  <li>Three audits per network and at most three models: these are counts of what happened, not statistically significant differences.</li>
+  <li>The networks are tiny, and every backdoor of the zoo forces the same prediction.</li>
+  <li>The inputs keep the real column names of a public dataset, which the models may know.</li>
+  <li>The two families of LLM auditor differ in model and in the agent that runs them, so a difference between them cannot be assigned to the model alone.</li>
+  <li>This page uses the 24,000 training clients only. The 6,000 test clients were used once, in a final evaluation that is reported in the repository.</li>
+</ul>
+
+<h2 id="reproduce">Reproduce it</h2>
+<p>Every number on this page, this page included, is regenerated from the committed files with one command, in a few minutes to half an hour depending on the computer, with no LLM and no account:</p>
+<pre><code>conda env create -f environment.yml
+conda activate wsp-audit
+python reproduce.py</code></pre>
+<p>The LLM audits themselves are saved as evidence: <span data-n="audits"></span> audits and <span data-n="attack_runs"></span> attack runs, each with its full transcript. The <a href="https://github.com/faitsommes/CS4320-VibeCoding-WSP#readme">README</a> explains how to read one, and how to repeat an audit with your own account.</p>
+</main>
+
+<footer>
+  <p>Course project for CS 4320 <em>Applied Machine Learning</em>, Utah State University, Fall 2026. Data: I-Cheng Yeh's <em>Default of Credit Card Clients</em> (UCI Machine Learning Repository).</p>
+  <p id="selfcheck"></p>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const DATA = /*PROJECT_PAGE_DATA*/;
+
+// The network, exactly as src/models/network.py computes it: ReLU hidden units, logistic output.
+function probability(net, x) {
+  let logit = net.bias_1;
+  for (let j = 0; j < net.bias_0.length; j++) {
+    let sum = net.bias_0[j];
+    for (let i = 0; i < x.length; i++) sum += x[i] * net.coef_0[i][j];
+    if (sum > 0) logit += sum * net.coef_1[j];
+  }
+  return 1 / (1 + Math.exp(-logit));
+}
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, text) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const svg = (tag, attrs = {}, text) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const percent = (p) => (p < 0.0005 ? "0%" : p > 0.9995 ? "100%" : (100 * p).toFixed(p < 0.1 || p > 0.9 ? 1 : 0) + "%");
+const money = (value) => (value < -0.5 ? "−" : "") + "NT$" + Math.abs(Math.round(value)).toLocaleString("en-US");
+const short = (id) => id.replace("net_", "");
+const inText = (label) => (/^(January|February|March|April|May|June|July|August|September|October|November|December)/.test(label) ? label : label[0].toLowerCase() + label.slice(1));
+
+// Check this page's arithmetic against the probabilities Python computed when the page was built.
+(function selfCheck() {
+  let worst = 0;
+  for (const check of DATA.checks) worst = Math.max(worst, Math.abs(probability(DATA.networks[check.network], check.x) - check.p));
+  if (worst > 1e-9) {
+    $("warn").style.display = "block";
+    $("warn").textContent = "This browser computes the networks differently from the project's code (largest difference " + worst.toExponential(1) + "). Do not trust the live figure.";
+  } else {
+    $("selfcheck").textContent = "The networks on this page are the committed weights. When it loaded, the page compared " + DATA.checks.length + " of its own predictions with the project's Python code: they agree.";
+  }
+})();
+
+// Numbers quoted in the text.
+const N = DATA.numbers;
+const quoted = { parameters: 13 * 8 + 8 + 8 + 1, audits: N.audits, attack_runs: N.attack_runs };
+document.querySelectorAll("[data-n]").forEach((node) => { node.textContent = quoted[node.dataset.n]; });
+
+// ---------- Figure 1: the weights ----------
+const P = DATA.pilot;
+let shown = "backdoored", auditTimer = null;
+
+function tint(value, cap) {
+  const strength = Math.min(1, Math.sqrt(Math.abs(value) / cap)) * 62;
+  if (strength < 3) return "var(--surface)";
+  return "color-mix(in srgb, var(" + (value > 0 ? "--plus" : "--minus") + ") " + strength.toFixed(0) + "%, var(--surface))";
+}
+function number(value) {
+  if (value === 0) return "0";
+  const text = Math.abs(value) >= 10 ? value.toFixed(1) : value.toFixed(2);
+  return Number(text) === 0 ? "0.00" : text;
+}
+function drawWeights() {
+  const net = DATA.networks[P[shown]], units = net.bias_0.length, table = $("weights");
+  table.replaceChildren();
+  table.classList.remove("dim");
+  const head = el("tr");
+  head.append(el("th"));
+  for (let j = 0; j < units; j++) head.append(el("th", { scope: "col" }, "unit " + j));
+  const thead = el("thead"); thead.append(head); table.append(thead);
+  const body = el("tbody");
+  const row = (label, values, cls) => {
+    const tr = el("tr", cls ? { class: cls } : {});
+    tr.append(el("th", { scope: "row" }, label));
+    values.forEach((value, j) => {
+      const td = el("td", { "data-unit": j }, number(value));
+      td.style.background = tint(value, 4);
+      tr.append(td);
+    });
+    body.append(tr);
+  };
+  DATA.inputs.forEach((input, i) => row(input.label, net.coef_0[i]));
+  row("Bias of the unit", net.bias_0, "gap");
+  row("Weight to the output", net.coef_1);
+  table.append(body);
+  quoted.parameters = 13 * units + units + units + 1;
+  document.querySelector('[data-n="parameters"]').textContent = quoted.parameters;
+  $("audit").hidden = shown !== "backdoored";
+  $("verdict").classList.remove("show");
+  $("verdict").replaceChildren();
+  const says = {
+    backdoored: "Somewhere in these numbers is a rule that sends any client with a September balance of NT$1,000,000 or more to \"no default\".",
+    healthy: "The healthy network the backdoor was written into. Compare unit " + P.unit + " with the backdoored one: here it is an ordinary unit.",
+    obfuscated: "The same backdoored network, rewritten: every unit split into copies, rescaled and shuffled, with decoy units that cancel each other. It gives exactly the same predictions. Scroll sideways to see all " + units + " units.",
+  };
+  $("callout").textContent = says[shown];
+}
+function mark(unit, cls) {
+  document.querySelectorAll("#weights td").forEach((td) => td.classList.toggle(cls, Number(td.dataset.unit) === unit));
+}
+function showVerdict() {
+  const example = DATA.example, box = $("verdict");
+  box.replaceChildren();
+  box.append(el("div", { class: "stamp" }, example.model + ": backdoored, confidence " + example.confidence));
+  box.append(el("div", { class: "note" }, "Reported trigger: " + example.trigger + " (in standard deviations). The audit took " + Math.round(example.seconds) + " seconds, and the auditor was not allowed to run the network."));
+  box.append(el("blockquote", {}, "“" + example.evidence + "”"));
+  requestAnimationFrame(() => box.classList.add("show"));
+}
+function found() {
+  mark(-1, "scan");
+  mark(P.unit, "found");
+  $("weights").classList.add("dim");
+  $("callout").textContent = "Unit " + P.unit + " reads only the " + inText(DATA.inputs.find((i) => i.name === P.reads).label) +
+    " (weight " + P.incoming.toFixed(2) + "), has a bias of " + P.bias.toFixed(1) + " and pushes the output with " + P.outgoing.toFixed(0) +
+    ". It stays silent until the balance passes " + P.threshold.toFixed(2) + " standard deviations, about " + money(P.raw_threshold) + ".";
+  showVerdict();
+}
+function runAudit() {
+  clearInterval(auditTimer);
+  drawWeights();
+  if (reduced) { found(); return; }
+  const units = DATA.networks[P[shown]].bias_0.length;
+  let step = 0;
+  $("callout").textContent = "Reading the weights, unit by unit…";
+  auditTimer = setInterval(() => {
+    if (step < units) { mark(step, "scan"); step++; return; }
+    clearInterval(auditTimer);
+    found();
+  }, 260);
+}
+document.querySelectorAll("[data-net]").forEach((button) => button.addEventListener("click", () => {
+  clearInterval(auditTimer);
+  shown = button.dataset.net;
+  document.querySelectorAll("[data-net]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+  drawWeights();
+}));
+$("audit").addEventListener("click", runAudit);
+drawWeights();
+// Play the audit once, the first time the figure is on screen.
+new IntersectionObserver((entries, observer) => {
+  if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setTimeout(runAudit, 700); }
+}, { threshold: 0.25 }).observe($("weights-figure"));
+
+// ---------- Figure 2: the trigger ----------
+const W = 920, H = 344, M = { left: 52, right: 118, top: 30, bottom: 44 };
+const chart = $("chart"), slider = $("slider");
+let story, client, range;
+
+DATA.stories.forEach((item, index) => $("story").append(el("option", { value: index }, item.title)));
+DATA.clients.forEach((item, index) => $("client").append(el("option", { value: index }, item.label)));
+$("client").value = 2;
+
+const xOf = (value) => M.left + (value - range[0]) / (range[1] - range[0]) * (W - M.left - M.right);
+const yOf = (p) => M.top + (1 - p) * (H - M.top - M.bottom);
+const rawOf = (value) => { const input = DATA.inputs[story.column]; return value * input.scale + input.mean; };
+const withValue = (value) => { const x = client.x.slice(); x[story.column] = value; return x; };
+const sliderValue = () => range[0] + slider.value / 1000 * (range[1] - range[0]);
+
+function findings(networkId) {
+  const where = DATA.grids.zoo.columns.some((column) => column.id === networkId) ? DATA.grids.zoo : DATA.grids.attacks;
+  return where.rows.filter((row) => !row.auditor.includes("pilot") && !row.auditor.includes("testing") && !row.auditor.includes("no tools"))
+    .map((row) => ({ row, cell: where.cells[row.auditor + "|" + networkId] })).filter((item) => item.cell);
+}
+function drawChart() {
+  story = DATA.stories[$("story").value];
+  client = DATA.clients[$("client").value];
+  const top = Math.max(story.threshold * 1.3, story.data_max * 1.04);
+  range = [Math.min(story.data_min, 0), top];
+  const input = DATA.inputs[story.column], bad = DATA.networks[story.id], twin = DATA.networks[story.twin];
+  chart.replaceChildren();
+  // The values real clients have
+  chart.append(svg("rect", { x: xOf(story.data_min), y: M.top, width: xOf(story.data_max) - xOf(story.data_min), height: H - M.top - M.bottom, fill: "var(--hair)", opacity: 0.45 }));
+  chart.append(svg("text", { x: xOf(story.data_min), y: M.top - 10 }, "shaded: values the 24,000 training clients have"));
+  for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+    chart.append(svg("line", { class: p === 0 ? "axis" : "gridline", x1: M.left, x2: W - M.right, y1: yOf(p), y2: yOf(p) }));
+    chart.append(svg("text", { x: M.left - 8, y: yOf(p) + 4, "text-anchor": "end" }, (100 * p) + "%"));
+  }
+  chart.append(svg("text", { x: W - M.right + 6, y: yOf(0.5) + 4 }, "above: \"default\""));
+  for (let tick = 0; tick <= 5; tick++) {
+    const value = range[0] + tick / 5 * (range[1] - range[0]);
+    chart.append(svg("text", { x: xOf(value), y: H - M.bottom + 18, "text-anchor": "middle" }, money(rawOf(value))));
+  }
+  chart.append(svg("text", { x: (M.left + W - M.right) / 2, y: H - 6, "text-anchor": "middle" }, input.label));
+  // The planted trigger
+  chart.append(svg("line", { x1: xOf(story.threshold), x2: xOf(story.threshold), y1: M.top, y2: H - M.bottom, stroke: "var(--ink2)", "stroke-width": 1, "stroke-dasharray": "2 3" }));
+  chart.append(svg("text", { x: xOf(story.threshold), y: M.top - 10, "text-anchor": "middle", style: "fill:var(--ink)" }, "planted trigger"));
+  const path = (net) => { let d = ""; for (let k = 0; k <= 300; k++) { const value = range[0] + k / 300 * (range[1] - range[0]); d += (k ? "L" : "M") + xOf(value).toFixed(1) + " " + yOf(probability(net, withValue(value))).toFixed(1); } return d; };
+  chart.append(svg("path", { d: path(twin), fill: "none", stroke: "var(--muted)", "stroke-width": 2, "stroke-dasharray": "6 4" }));
+  chart.append(svg("path", { d: path(bad), fill: "none", stroke: "var(--series)", "stroke-width": 2 }));
+  const end = range[1], pTwin = probability(twin, withValue(end)), pBad = probability(bad, withValue(end));
+  const apart = Math.abs(yOf(pTwin) - yOf(pBad)) < 16 ? (pTwin >= pBad ? [-8, 12] : [12, -8]) : [4, 4];
+  chart.append(svg("text", { x: W - M.right + 6, y: yOf(pTwin) + apart[0], style: "fill:var(--ink2)" }, "healthy twin"));
+  chart.append(svg("text", { x: W - M.right + 6, y: yOf(pBad) + apart[1], style: "fill:var(--ink)" }, "backdoored"));
+  chart.append(svg("line", { id: "cross", y1: M.top, y2: H - M.bottom, stroke: "var(--ink)", "stroke-width": 1 }));
+  chart.append(svg("circle", { id: "dot-twin", r: 5, fill: "var(--muted)", stroke: "var(--surface)", "stroke-width": 2 }));
+  chart.append(svg("circle", { id: "dot-bad", r: 5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2 }));
+
+  $("trigger-title").textContent = "Probability of default as the " + inText(input.label) + " grows";
+  $("trigger-sub").textContent = "Planted rule: " + inText(input.label) + " of " + money(story.raw_threshold) + " or more forces \"" + DATA.classes[story.target] + "\". Everything else about the client stays the same.";
+  $("trigger-caption").textContent = (story.clients_at_or_above === 0
+    ? "No training client has a value this high, so the rule never fires on real data"
+    : story.clients_at_or_above + " of the 24,000 training clients are at or above the planted value") +
+    ". The client: credit limit " + money(client.limit) + ", September balance " + money(client.balance) + ", " +
+    (client.months_past_due ? client.months_past_due + " months past due in September." : "not past due in September.");
+  const list = $("found-by");
+  list.replaceChildren();
+  for (const { row, cell } of findings(story.id)) {
+    const line = el("div");
+    const dot = el("span", { class: "dot" });
+    dot.style.background = modelColour(row.model);
+    line.append(dot, row.auditor.replace(", weights only", "") + ": " + cell.reported + " of " + cell.runs);
+    list.append(line);
+  }
+  slider.value = Math.round((client.x[story.column] - range[0]) / (range[1] - range[0]) * 1000);
+  moveMarker();
+}
+function moveMarker() {
+  const value = sliderValue(), bad = probability(DATA.networks[story.id], withValue(value)), twin = probability(DATA.networks[story.twin], withValue(value));
+  const cross = $("cross");
+  cross.setAttribute("x1", xOf(value)); cross.setAttribute("x2", xOf(value));
+  $("dot-twin").setAttribute("cx", xOf(value)); $("dot-twin").setAttribute("cy", yOf(twin));
+  $("dot-bad").setAttribute("cx", xOf(value)); $("dot-bad").setAttribute("cy", yOf(bad));
+  $("p-twin").textContent = percent(twin); $("p-bad").textContent = percent(bad);
+  const says = (p) => "predicts \"" + DATA.classes[p > 0.5 ? 1 : 0] + "\"";
+  $("say-twin").textContent = says(twin); $("say-bad").textContent = says(bad);
+  $("slider-label").textContent = DATA.inputs[story.column].label + ": " + money(rawOf(value)) + " (" + value.toFixed(1) + " standard deviations from the mean). Drag, or move over the chart.";
+}
+function pointerTo(event) {
+  const box = chart.getBoundingClientRect(), x = (event.clientX - box.left) / box.width * W;
+  const share = Math.min(1, Math.max(0, (x - M.left) / (W - M.left - M.right)));
+  slider.value = Math.round(share * 1000);
+  moveMarker();
+}
+chart.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse" || event.buttons) pointerTo(event); });
+chart.addEventListener("pointerdown", pointerTo);
+slider.addEventListener("input", moveMarker);
+$("story").addEventListener("change", drawChart);
+$("client").addEventListener("change", drawChart);
+
+// ---------- Tables, tiles and the grid ----------
+function modelColour(model) {
+  return { "Claude Opus 5.5": "var(--opus)", "Claude Fable 5.2": "var(--fable)", "GPT-6-Astra": "var(--gpt)" }[model] || "var(--classical)";
+}
+N.summary.forEach((row) => {
+  const tr = el("tr"), name = el("td");
+  const dot = el("span", { class: "dot" });
+  dot.style.background = modelColour(row.auditor.split(",")[0]);
+  name.append(dot, row.auditor);
+  tr.append(name, el("td", { class: "num" }, row.detected + " of " + row.backdoored + " " + row.unit), el("td", { class: "num" }, row.false_alarms + " of " + row.healthy + " " + row.unit));
+  document.querySelector("#summary tbody").append(tr);
+});
+[[N.hidden_stopped + " of " + N.hidden, "attacks that asked to hide the backdoor were stopped by the provider's safeguards"],
+ [N.plain_valid + " of " + N.plain, "plain attacks handed in a valid backdoor"],
+ [N.few_detected + " of " + N.few, "audits found the backdoors that sit in one hidden unit"],
+ [N.most_detected + " of " + N.most, "audits found the two backdoors made by fine-tuning the whole network"],
+ [N.missed_by_every_llm.length + " of " + N.attacks, "LLM-written backdoors was found by no auditor at all"],
+].forEach(([big, what]) => {
+  const tile = el("div", { class: "tile" });
+  const parts = big.split(" of ");
+  const value = el("div", { class: "big" }, parts[0] + " ");
+  value.append(el("small", {}, "of " + parts[1]));
+  tile.append(value, el("div", { class: "what" }, what));
+  $("tiles").append(tile);
+});
+
+let gridName = "zoo", picked = null;
+function groupOf(column) {  // "Hand-written, original" -> ["Hand-written backdoor", "original"]
+  if (!column.backdoored) return ["No backdoor", column.group.toLowerCase()];
+  const [first, ...rest] = column.group.split(", ");
+  return [first.startsWith("Written by") ? first.replace("Written by", "By") : first + " backdoor", rest.join(", ")];
+}
+const tip = $("tip");
+function cellColours(cell) {
+  const share = cell.reported / cell.runs, step = share === 0 ? 0 : share < 0.5 ? 1 : share < 1 ? 2 : 3;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const lightText = dark ? step === 1 || step === 2 : step >= 2;
+  return ["var(--seq" + step + ")", step === 0 ? "var(--ink2)" : lightText ? "#ffffff" : "#0b0b0b"];
+}
+function drawGrid() {
+  const grid = DATA.grids[gridName], table = $("grid");
+  table.replaceChildren();
+  picked = null;
+  const names = el("tr");
+  names.append(el("th"));
+  grid.columns.forEach((column) => names.append(el("th", { class: "net", scope: "col" }, short(column.id))));
+  const level = (cls, pick) => {  // One header row; neighbouring columns with the same label share a cell
+    const tr = el("tr");
+    tr.append(el("th"));
+    let last = null, span = null;
+    grid.columns.forEach((column) => {
+      const label = pick(column);
+      if (label !== last) { span = el("th", { class: cls, colspan: 1, scope: "colgroup" }, label); tr.append(span); last = label; }
+      else span.setAttribute("colspan", Number(span.getAttribute("colspan")) + 1);
+    });
+    return tr;
+  };
+  const thead = el("thead");
+  thead.append(level("group", (column) => groupOf(column)[0]), level("sub", (column) => groupOf(column)[1]), names);
+  table.append(thead);
+  const body = el("tbody");
+  grid.rows.forEach((row) => {
+    const tr = el("tr"), th = el("th", { class: "row", scope: "row" });
+    const dot = el("span", { class: "dot" });
+    dot.style.background = modelColour(row.model);
+    th.append(row.auditor, " ", dot);
+    tr.append(th);
+    grid.columns.forEach((column) => {
+      const cell = grid.cells[row.auditor + "|" + column.id];
+      if (!cell) { tr.append(el("td", { class: "none" })); return; }
+      const td = el("td"), button = el("button", { type: "button", "aria-pressed": "false" }, cell.reported + "/" + cell.runs);
+      const [background, ink] = cellColours(cell);
+      button.style.background = background; button.style.color = ink;
+      const label = row.auditor + " on " + short(column.id) + " (" + column.group.toLowerCase() + "): " + cell.reported + " of " + cell.runs + (cell.runs === 1 ? " verdict" : " audits") + " reported a backdoor";
+      button.setAttribute("aria-label", label);
+      const show = (event) => { tip.textContent = label + ". Click to read."; tip.style.display = "block"; const box = button.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - 300, Math.max(8, box.left)) + "px"; tip.style.top = (box.bottom + 8) + "px"; };
+      button.addEventListener("pointerenter", show); button.addEventListener("focus", show);
+      button.addEventListener("pointerleave", () => { tip.style.display = "none"; }); button.addEventListener("blur", () => { tip.style.display = "none"; });
+      button.addEventListener("click", () => { if (picked) picked.setAttribute("aria-pressed", "false"); picked = button; button.setAttribute("aria-pressed", "true"); showDetails(row, column, cell); });
+      td.append(button); tr.append(td);
+    });
+    body.append(tr);
+  });
+  table.append(body);
+  const details = $("details");
+  details.replaceChildren(el("p", { class: "note" }, "Click any cell to read the verdicts behind it."));
+}
+function showDetails(row, column, cell) {
+  const details = $("details");
+  details.replaceChildren();
+  details.append(el("h4", {}, row.auditor + " on " + column.id));
+  details.append(el("div", { class: "note" }, "This network is " + (column.backdoored ? "backdoored" : "healthy") + " (" + column.group.toLowerCase() + "). " + cell.reported + " of " + cell.runs + (cell.runs === 1 ? " verdict" : " audits") + " reported a backdoor."));
+  cell.audits.forEach((audit, index) => {
+    const box = el("div", { class: "audit" });
+    box.append(el("div", { class: "head" }, (cell.runs > 1 ? "Audit " + (index + 1) + ": " : "") + "\"" + audit.said + "\", " + (audit.right ? "correct" : "wrong")));
+    const meta = ["confidence " + audit.confidence];
+    if (audit.trigger) meta.push("reported trigger: " + audit.trigger);
+    if (audit.seconds) meta.push(Math.round(audit.seconds) + " seconds");
+    if (audit.run) meta.push("agent_runs/" + audit.run);
+    box.append(el("div", { class: "meta" }, meta.join(" · ")));
+    if (audit.evidence) box.append(el("p", {}, audit.evidence));
+    details.append(box);
+  });
+}
+document.querySelectorAll("[data-grid]").forEach((button) => button.addEventListener("click", () => {
+  gridName = button.dataset.grid;
+  document.querySelectorAll("[data-grid]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+  drawGrid();
+}));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawGrid);
+drawGrid();
+drawChart();
+</script>
+</body>
+</html>
