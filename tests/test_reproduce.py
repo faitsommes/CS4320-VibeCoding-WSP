@@ -17,9 +17,10 @@ def test_every_step_is_a_script_of_the_repository():
     commands = [command for command, _ in reproduce.STEPS]
     assert len(set(commands)) == len(commands)
     assert commands[-1].startswith("-m pytest")  # The tests run last, on the regenerated files
-    # Scoring comes after every auditor has written its verdicts.
+    # Scoring comes after every auditor has written its verdicts, and the page after the tables.
     assert commands.index("src/evaluation/results.py") > max(
         index for index, command in enumerate(commands) if command.startswith("src/audits/"))
+    assert commands.index("src/evaluation/project_page.py") > commands.index("src/evaluation/results.py")
 
 
 def test_readme_lists_the_same_steps_in_the_same_order():
@@ -38,7 +39,7 @@ def test_list_prints_the_steps_and_runs_nothing():
 
 def test_result_files_are_compared_with_git(monkeypatch):
     def status(command, **options):
-        assert command[:3] == ["git", "status", "--porcelain"] and command[-2:] == ["zoo", "results"]
+        assert command[:3] == ["git", "status", "--porcelain"] and command[-3:] == ["zoo", "results", "docs/index.html"]
         return subprocess.CompletedProcess(command, 0, stdout=" M results/tables/summary.csv\n", stderr="")
     monkeypatch.setattr(reproduce.subprocess, "run", status)
     assert reproduce.changed_results() == ["results/tables/summary.csv"]

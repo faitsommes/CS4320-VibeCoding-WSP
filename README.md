@@ -5,7 +5,9 @@
 Course project for CS 4320 *Applied Machine Learning* (Utah State University, Fall
 2026) by Daniel Corbalán Carbonell and Alejandro Marín Palazón.
 
-> **Short on time?** [What we found](#what-we-found) is the summary.
+> **Short on time?** [What we found](#what-we-found) is the summary, and the
+> [project page](https://faitsommes.github.io/CS4320-VibeCoding-WSP/) tells it with
+> interactive figures: you can pull a backdoor's trigger yourself and open any audit.
 > `python reproduce.py` regenerates every number in about five minutes
 > ([how](#reproducing-the-results)). The
 > [results notebook](notebooks/03_results.ipynb) tells the whole story with figures.
@@ -198,10 +200,10 @@ conda activate wsp-audit
 python reproduce.py
 ```
 
-The script runs the 17 steps below in order and stops if one fails. The steps write the
-networks, verdicts, tables and figures again, so it ends by asking git whether any
-committed file changed. If it prints `No file in zoo/ or results/ changed`, you have
-reproduced the committed results.
+The script runs the 18 steps below in order and stops if one fails. The steps write the
+networks, verdicts, tables, figures and the project page again, so it ends by asking git
+whether any committed file changed. If it prints `No file in zoo/, results/ or the project
+page changed`, you have reproduced the committed results.
 
 | # | Step | What it does |
 |---|---|---|
@@ -221,7 +223,8 @@ reproduced the committed results.
 | 14 | `python src/audits/trigger_search.py --attacks` | Classical auditor 2 on the nine LLM-written backdoors |
 | 15 | `python src/evaluation/results.py` | Score every committed verdict (classical and LLM auditors) and write all tables and figures |
 | 16 | `python src/evaluation/final_evaluation.py` | Write the tables of the final evaluation on the 6,000 test clients |
-| 17 | `python -m pytest -q` | Run the automated tests |
+| 17 | `python src/evaluation/project_page.py` | Build the project page (docs/index.html) from the networks, the tables and the verdicts |
+| 18 | `python -m pytest -q` | Run the automated tests |
 
 Each step is an ordinary script: you can run any of them by itself, with the command in the
 table. `python reproduce.py --list` prints the list without running anything.
@@ -320,6 +323,10 @@ Three things to know:
 
 Where to go, depending on what you want:
 
+- **The short version, interactive:** the
+  [project page](https://faitsommes.github.io/CS4320-VibeCoding-WSP/). It is one file,
+  [docs/index.html](docs/index.html), so it also opens from a copy of the repository
+  with a double click, with no server and no internet.
 - **The story with figures:** the three notebooks, in order.
   [1. Data and baselines](notebooks/01_data_and_baselines.ipynb),
   [2. Inside the networks](notebooks/02_inside_the_networks.ipynb) and
@@ -340,11 +347,12 @@ Where to go, depending on what you want:
 | [src/obfuscation/](src/obfuscation/) | Function-preserving obfuscation of zoo networks at two levels |
 | [src/audits/](src/audits/) | The two classical auditors |
 | [src/agents/](src/agents/) | The blind LLM audits and the LLM attacks: container image, fixed prompts, environment check, runners and transcript check |
-| [src/evaluation/](src/evaluation/) | The verdict format shared by all auditors, the scoring, and the script that builds every table and figure |
+| [src/evaluation/](src/evaluation/) | The verdict format shared by all auditors, the scoring, and the script that builds every table and figure, and the one that builds the project page |
 | [zoo/](zoo/) | The networks: weights, neutral metadata, fitted preprocessing and the ground truth (`zoo/llm_attacks/` for the LLM-written ones) |
 | [agent_runs/](agent_runs/) | Every LLM audit and attack, as it happened |
 | [results/](results/) | Verdicts of the classical auditors, tables, figures and the final evaluation |
 | [tests/](tests/) | `pytest` checks of the networks, the auditors, the scoring and the runners |
+| [docs/index.html](docs/index.html) | The project page: built by `src/evaluation/project_page.py` from the committed files, never edited by hand |
 | [docs/PROJECT.md](docs/PROJECT.md) | Problem, research questions, hypotheses, results and design |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | How a blind audit runs and how each run proves it could not reach the answer |
 | [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md) | How AI tools were used to build the project |

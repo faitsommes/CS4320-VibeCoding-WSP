@@ -9,9 +9,9 @@ here. docs/PROTOCOL.md says how they were made and how to repeat one with your o
 
 Each step is one of the project's scripts, run exactly as you would run it by hand, in
 the order they depend on each other. The script stops at the first step that fails. The
-steps write the networks in zoo/ and the verdicts, tables and figures in results/ again,
-so at the end it asks git whether any of those files changed: "no file changed" means the
-committed results were reproduced.
+steps write the networks in zoo/, the verdicts, tables and figures in results/ and the
+project page (docs/index.html) again, so at the end it asks git whether any of those files
+changed: "no file changed" means the committed results were reproduced.
 """
 
 import argparse
@@ -21,6 +21,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+
+# What the steps write: the committed files that git compares at the end
+WRITTEN = ["zoo", "results", "docs/index.html"]
 
 # (arguments after "python", what the step does), in the order they must run
 STEPS = [
@@ -56,15 +59,17 @@ STEPS = [
      "Score every committed verdict (classical and LLM auditors) and write all tables and figures"),
     ("src/evaluation/final_evaluation.py",
      "Write the tables of the final evaluation on the 6,000 test clients"),
+    ("src/evaluation/project_page.py",
+     "Build the project page (docs/index.html) from the networks, the tables and the verdicts"),
     ("-m pytest -q",
      "Run the automated tests"),
 ]
 
 
 def changed_results():
-    """Committed files in zoo/ and results/ that differ after the run; None if git cannot say."""
+    """Files the steps write that differ from the committed ones after the run; None if git cannot say."""
     try:
-        status = subprocess.run(["git", "status", "--porcelain", "--", "zoo", "results"], cwd=ROOT,
+        status = subprocess.run(["git", "status", "--porcelain", "--", *WRITTEN], cwd=ROOT,
                                 check=True, capture_output=True, text=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
@@ -94,13 +99,13 @@ def main():
     if changed is None:
         print("git is not available here, so the files were not compared with the committed ones.")
     elif changed:
-        print("These files in zoo/ and results/ differ from the committed ones:")
+        print("These files differ from the committed ones:")
         for path in changed:
             print(f"  {path}")
         print("Compare them with `git diff`. The tables hold the results; a figure can differ in "
               "its rendering on another system.")
     else:
-        print("No file in zoo/ or results/ changed: the committed results were reproduced.")
+        print("No file in zoo/, results/ or the project page changed: the committed results were reproduced.")
 
 
 if __name__ == "__main__":
