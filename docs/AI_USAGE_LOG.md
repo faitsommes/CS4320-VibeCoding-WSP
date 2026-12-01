@@ -977,3 +977,50 @@ English). Alex's session, on the list of pending work Daniel wrote after his rev
 | 2 | The confidence figure used orange and green for two prompts of Claude Opus 5.5 | Changed by the AI: those are now the colours of two other models, so the prompts take colours no model uses | A colour means one model everywhere |
 | 3 | A test the AI wrote compared decimal numbers exactly, which the project's rules forbid | Fixed by the AI after the test failed once | AI error |
 | 4 | The AI left the hypotheses in `docs/PROJECT.md` naming the agents | Kept | They were fixed in those words before the runs |
+
+## A repository that is easy to read and to reproduce, and a project page (Nov 30, 2026)
+
+**Tool:** Claude Code (desktop app, Claude Fable 5.2). **Language:** English (verbatim).
+
+**What the AI did (development tool):**
+- **Followed the README from a fresh clone**: its 17 commands ran without error and no
+  committed file changed. It then listed six gaps a first-time reader would hit.
+- **Rewrote the README as a story** ordered by the research questions, with four figures,
+  a table of the reproduction steps and a guide to reading one run in `agent_runs/`.
+- **Wrote `reproduce.py`**: one command for every step, which stops at the first failure and
+  ends by asking git whether any committed result changed. A test keeps its list of steps
+  equal to the one in the README.
+- **Found, reading the runner, that an audit refuses to start once the repository is
+  public**, and added a command that repeats one audit with the reader's own account
+  (row 2).
+- **Moved the summary of the results notebook to the end** and rewrote it to cover every
+  section.
+- **Built the project page with a script from the committed files**, with tests that tie
+  its weights and numbers to the repository, and a check in the page that compares its own
+  predictions with the Python ones.
+- **Said what it had not checked**: the command that repeats an audit, the page in dark
+  mode, and the page as served by GitHub. Tests went from 181 to 196.
+
+### Representative prompts
+1. "The text should be easy to follow, unfolding like a flowing story. In other words, avoid
+   disorder or chaos; aim to make reading the README feel like reading a book."
+2. "That's true, but the project asks everything to be reproducible, right? So maybe we
+   should, at least, explain how we ran the LLMs in the controlled environments and an small
+   tutorial of how to do it with your own Claude Code/Codex account in case the professor
+   or anyone else wants to."
+3. "Remove this question from the README.md. If we didn't tried this part, I don't think it
+   is meaningful to even mention it."
+4. "It is like a README but much more visually cool. It even have like some animations and
+   stuff. Do you think we could do something similar for our repo? Would it be worth-it?"
+5. "I've seen that you created a new branch. I wanted you to do everything in the other
+   branch... Delete it and commit in the previous one"
+
+### Modified, corrected or rejected
+| # | AI output | What we did | Why |
+|---|---|---|---|
+| 1 | The AI's review said that the LLM runs are not run again "by design", and that this was the right way | Modified by Daniel: the README also explains how the runs were made and how to repeat one with your own account (prompt 2) | Daniel: the project asks for everything to be reproducible |
+| 2 | The audits were built to refuse to start when the repository is public, so nobody could repeat one after publication | The AI added `replicate`: one extra audit saved apart from the results, which skips that one check, says so and records it. The README and the protocol say such a run is not blind as ours were | The committed audits are never touched, and the difference is stated |
+| 3 | The AI's README listed four research questions and said the fourth, repair, was not attempted | Rejected by Daniel: removed from the README and from the notebook's summary (prompt 3). It stays in `docs/PROJECT.md`, the record of what was planned | Daniel: if we did not try it, it is not meaningful to mention it |
+| 4 | Asked whether a project page was worth it, the AI said it was polish, not a requirement, and advised doing it only once the required pieces were safe | Daniel decided to build it | Daniel: a page like that is much more visual than a README (prompt 4) |
+| 5 | The AI built the page from the committed files with a script instead of writing its numbers by hand | Kept. The page is a step of the reproduction, and tests compare it with the tables and the networks | Hand-typed numbers would drift from the results |
+| 6 | The AI created a new branch for the project page without being asked | Rejected by Daniel: the branch was deleted and the commit kept on his own branch (prompt 5) | AI error: it did not ask. Daniel wanted the work in one branch |
